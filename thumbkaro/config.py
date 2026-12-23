@@ -1,0 +1,65 @@
+"""Settings and where things are. Defaults: settings.json (in the repo). Yours: settings.local.json (private, never on
+GitHub). Keys are read at the moment they are needed and never printed."""
+import json
+import os
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CACHE = Path(os.environ.get('THUMBKARO_CACHE') or Path.home() / '.cache' / 'thumbkaro')
+FACE_MODEL = 'face_detection_yunet_2023mar.onnx'
+
+
+def _merge(a, b):
+    for k, v in b.items():
+        if isinstance(v, dict) and isinstance(a.get(k), dict):
+            _merge(a[k], v)
+        else:
+            a[k] = v
+    return a
+
+
+def settings():
+    s = json.loads((ROOT / 'settings.json').read_text(encoding='utf-8'))
+    local = ROOT / 'settings.local.json'
+    if local.exists():
+        _merge(s, json.loads(local.read_text(encoding='utf-8')))
+    return s
+
+
+def tool(name):
+    """The path of a tool from settings "tools", or a plain-words error that says how to set it."""
+    p = (settings().get('tools') or {}).get(name) or ''
+    if not p or not Path(p).exists():
+        raise SystemExit(f'The tool "{name}" is not set up: put its path in settings.local.json under "tools" '
+                         f'(docs/installation.md says where each tool comes from).' + (f' Not found: {p}' if p else ''))
+    return Path(p)
+
+
+def face_model():
+    p = CACHE / 'models' / FACE_MODEL
+    if not p.exists():
+        raise SystemExit('The small face finder is missing. Run: python install.py')
+    return str(p)
+
+
+def key(name):
+    """A key by its short name ("tmdb"): keys.json in the repo, then the environment, then the keys file named in
+    settings ("keys_file", for example a pen drive). Returns '' when there is none. Never prints it."""
+    f = ROOT / 'keys.json'
+    if f.exists():
+        v = json.loads(f.read_text(encoding='utf-8')).get(name)
+        if v:
+            return v
+    s = settings()
+    names = (s.get('key_names') or {}).get(name) or [name.upper() + '_API_KEY']
+    for n in names:
+        if os.environ.get(n):
+            return os.environ[n]
+    kf = s.get('keys_file') or ''
+    if kf and Path(kf).exists():
+        for line in Path(kf).read_text(encoding='utf-8', errors='ignore').splitlines():
+            m = re.match(r'\s*(?:export\s+)?([A-Za-z0-9_]+)\s*=\s*["\']?([^"\'\s#]+)', line)
+            if m and m.group(1) in names:
+                return m.group(2)
+    return ''

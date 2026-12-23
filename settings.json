@@ -1,0 +1,15 @@
+{
+  "size": [2560, 1440],
+  "font": "C:/Windows/Fonts/impact.ttf",
+  "versions": ["with-face", "without-face"],
+  "tools": {
+    "cutout_model": "",
+    "sharpen": "",
+    "sharpen_card": 0,
+    "picture_model": ""
+  },
+  "keys_file": "",
+  "key_names": {"tmdb": ["TMDB_API_KEY", "TMDB_API_KEY_2"]},
+  "references": "",
+  "face_bank": ""
+}

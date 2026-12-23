@@ -1,0 +1,133 @@
+"""The commands. `python run.py` alone lists them."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+HELP = """ThumbKaro: thumbnails made on your own computer, from real pictures.
+
+  python run.py faces <EditKaro project folder | folder of photos> [<out folder>]   your face: frames by feeling, to choose
+  python run.py frame <video> <seconds> <out.png>          one frame of a video as a picture
+  python run.py stills "<film or show>" <folder> [--show] [--year 2026]   official posters and stills, as sheets
+  python run.py stills --get P7 S12 <folder>               download the chosen ones in full size
+  python run.py channel <link to a channel's videos page> <folder>   what works there: its thumbnails by views
+  python run.py cut <picture> [<out.png>]                  cut a person or a thing out of its background
+  python run.py sharpen <picture> <out.png>                a small picture 4 times bigger and sharp
+  python run.py scene "<words>" <out.png> [--edit --ref a.jpg --ref b.jpg] [--seed 7] [--size 1280x720]
+                                                           a scene no real picture can give (never a real face)
+  python run.py blend <picture> <out.png> [--strength 0.25] ["<words>"]   one soft pass so pieces share one light
+  python run.py headset <scene> <your photo> <your cut-out> <out.png> [--grow 1.05] [--core <blended> <final>]
+  python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"]   the thumbnail from its recipe
+  python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"]   the checks before you see it
+  python run.py test                                       ThumbKaro's own tests
+
+Every thumbnail is made twice: one with your face, one without (settings "versions"). You choose.
+"""
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] in ('-h', '--help', 'help'):
+        print(HELP)
+        return 0
+    cmd, rest = argv[0], argv[1:]
+    p = argparse.ArgumentParser(prog=f'run.py {cmd}')
+
+    if cmd == 'faces':
+        p.add_argument('source'); p.add_argument('out', nargs='?'); p.add_argument('--each', type=int, default=3); p.add_argument('--raw')
+        a = p.parse_args(rest)
+        from . import faces
+        src = Path(a.source)
+        if (src / 'read' / 'face-hands.json').exists():
+            faces.from_project(src, a.out or src / 'final' / 'thumbnail' / 'faces', a.each, a.raw)
+        else:
+            faces.from_folder(src, a.out)
+    elif cmd == 'frame':
+        p.add_argument('video'); p.add_argument('seconds', type=float); p.add_argument('out')
+        a = p.parse_args(rest)
+        from . import faces
+        faces.frame(a.video, a.seconds, a.out)
+        print(a.out)
+    elif cmd == 'stills':
+        p.add_argument('--get', action='store_true'); p.add_argument('--show', action='store_true'); p.add_argument('--year')
+        p.add_argument('names', nargs='+')
+        a = p.parse_args(rest)
+        from . import stills
+        if a.get:
+            stills.get(a.names[:-1], a.names[-1])
+        else:
+            if len(a.names) != 2:
+                raise SystemExit('Like this: python run.py stills "<film or show>" <folder>')
+            stills.find(a.names[0], a.names[1], a.show, a.year)
+    elif cmd == 'channel':
+        p.add_argument('url'); p.add_argument('out'); p.add_argument('--most', type=int, default=36)
+        a = p.parse_args(rest)
+        from . import channel
+        channel.fetch(a.url, a.out, a.most)
+    elif cmd == 'cut':
+        p.add_argument('picture'); p.add_argument('out', nargs='?')
+        a = p.parse_args(rest)
+        from . import cutout
+        cutout.cut(a.picture, a.out)
+    elif cmd == 'sharpen':
+        p.add_argument('picture'); p.add_argument('out')
+        a = p.parse_args(rest)
+        from . import model
+        model.sharpen(a.picture, a.out)
+    elif cmd in ('scene', 'blend'):
+        from . import model
+        if cmd == 'scene':
+            p.add_argument('words'); p.add_argument('out'); p.add_argument('--edit', action='store_true')
+            p.add_argument('--ref', action='append', default=[])
+        else:
+            p.add_argument('picture'); p.add_argument('out'); p.add_argument('words', nargs='?', default='a sharp, detailed photograph, natural skin, cinematic light')
+            p.add_argument('--strength', type=float, default=0.25)
+        p.add_argument('--seed', type=int, default=7); p.add_argument('--size', default='1280x720')
+        a = p.parse_args(rest)
+        size = tuple(int(v) for v in a.size.lower().split('x'))
+        if cmd == 'scene':
+            if a.ref and not a.edit:
+                a.edit = True
+            model.draw(a.words, a.out, 'edit' if a.edit else 'scene', size, a.seed, a.ref)
+        else:
+            model.draw(a.words, a.out, 'scene', size, a.seed, start=a.picture, strength=a.strength)
+    elif cmd == 'headset':
+        p.add_argument('scene'); p.add_argument('photo'); p.add_argument('cutout'); p.add_argument('out')
+        p.add_argument('--grow', type=float, default=1.05); p.add_argument('--core', nargs=2)
+        a = p.parse_args(rest)
+        from . import headset
+        headset.set_head(a.scene, a.photo, a.cutout, a.out, a.grow, *(a.core or (None, None)))
+    elif cmd == 'build':
+        p.add_argument('recipe'); p.add_argument('--out'); p.add_argument('--no-words', action='store_true')
+        p.add_argument('--words', nargs='+')
+        a = p.parse_args(rest)
+        from . import compose
+        rp = Path(a.recipe)
+        recipe = json.loads(rp.read_text(encoding='utf-8'))
+        if a.words:
+            for w, text in zip(recipe.get('words') or [], a.words):
+                w['text'] = text
+            recipe['words'] = (recipe.get('words') or [])[:len(a.words)]
+        out = Path(a.out) if a.out else rp.with_name(f'thumbnail-{rp.stem}.jpg')
+        if a.no_words:
+            out = out.with_name(out.stem + '-no-words.jpg') if not a.out else out
+        img, facts = compose.build(recipe, rp.parent, with_words=not a.no_words)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        img.save(out, quality=93, subsampling=0)
+        out.with_suffix('.facts.json').write_text(json.dumps(facts, indent=1), encoding='utf-8')
+        print(f'{out} ({img.size[0]}x{img.size[1]}). Now: python run.py check "{out}"')
+    elif cmd == 'check':
+        p.add_argument('pictures', nargs='+'); p.add_argument('--title'); p.add_argument('--out')
+        a = p.parse_args(rest)
+        from . import check
+        check.check(a.pictures, a.title, a.out)
+    elif cmd == 'test':
+        import unittest
+        root = Path(__file__).resolve().parent.parent
+        suite = unittest.defaultTestLoader.discover(str(root / 'tests'), top_level_dir=str(root))
+        return 0 if unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful() else 1
+    else:
+        print(f'There is no command "{cmd}".\n')
+        print(HELP)
+        return 1
+    return 0

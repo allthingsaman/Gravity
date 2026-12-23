@@ -1,0 +1,18 @@
+# yours, private: never on GitHub
+settings.local.json
+CLAUDE.local.md
+keys.json
+private/
+.claude/settings.local.json
+
+# the Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# pictures and videos made or downloaded while working (thumbnails live outside the repo)
+output/
+work/
+*.mp4
+*.mov
+*.mkv
