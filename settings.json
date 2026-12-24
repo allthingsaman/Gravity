@@ -1,7 +1,7 @@
 {
   "size": [2560, 1440],
   "font": "C:/Windows/Fonts/impact.ttf",
-  "versions": ["with-face", "without-face"],
+  "versions": ["without-face", "with-face", "trend"],
   "tools": {
     "cutout_model": "",
     "sharpen": "",

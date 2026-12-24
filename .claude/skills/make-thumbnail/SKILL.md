@@ -1,6 +1,6 @@
 ---
 name: make-thumbnail
-description: Make YouTube thumbnails for one video with Gravity, start to end. Reads what the video is about (from the folder EditKaro left, or from the owner), thinks of ideas, finds real pictures (official stills, his own face), builds every thumbnail twice (one with his face, one without) from recipes, checks them at phone size, lets a fresh blind critic look, and shows them with what is weak. Use when the owner says "make a thumbnail for <video>", "thumbnail for my review", "new thumbnail", "change the words on the thumbnail", "the test ended" or gives a verdict on a thumbnail.
+description: Make YouTube thumbnails for one video with Gravity, start to end. Reads what the video is about (from the folder EditKaro left, or from the owner), thinks of ideas, finds real pictures (official stills, his own face), builds three thumbnails with three different ideas (without his face, with his face, one riding a trend in India) from recipes, checks them at phone size, lets a fresh blind critic look, and shows them with what is weak. Use when the owner says "make a thumbnail for <video>", "thumbnail for my review", "new thumbnail", "change the words on the thumbnail", "the test ended" or gives a verdict on a thumbnail.
 ---
 
 # Make a thumbnail
@@ -24,8 +24,12 @@ subfolder `pictures/` for sources. Nothing of it goes into this repo. Speak to h
 - Write 3 ideas, each one sentence ("the hero afraid of the villain's eye"), each with: the two things that meet,
   the feeling, the colour that rules, the words (or none) and why a viewer would click.
 - Choose the layout for each from `knowledge/layouts.md`.
-- Plan the two versions: **one with his face, one without.** They should differ in idea, not only in who is on the
-  left. A third, different idea is welcome when YouTube's test has room for it.
+- Plan the three versions, **three different ideas**: (1) without his face, (2) with his face, (3) the trend one:
+  something everyone in India is using right now (a meme, a format, a phrase), fitted honestly to this video.
+  Read `knowledge/what-works-india.md` for his kind of video, and look for the trend fresh every time
+  (`knowledge/trends.md` says where to look): a trend is over in days.
+- If nothing trending fits the video honestly, say so and make the third one the strongest other idea instead. A
+  forced meme is worse than none.
 - What works for this kind of video now: `python run.py channel "<a channel's videos page>" <folder>` shows a
   channel's thumbnails by views (he names channels he admires; their sheets are also the neighbours in the check).
 - Tell him the ideas in a few lines and go on (he can stop you). Ask only when you cannot find what an idea needs.
@@ -55,7 +59,7 @@ subfolder `pictures/` for sources. Nothing of it goes into this repo. Speak to h
 - The light's colour (`"light"`) is the scene's own; the person's `light_from` is the side of the bright thing.
 
 ## Step 5: check, then the critic
-- `python run.py check "<with>.jpg" "<without>.jpg" --title "<the exact title>"`, then LOOK at `check.jpg`: the
+- `python run.py check "<without>.jpg" "<with>.jpg" "<trend>.jpg" --title "<the exact title>" --like movies` (or `gaming`: the kind of channels it will stand between), then LOOK at `check.jpg`: the
   phone-size one among the others first. Fix every `LOOK` line or know why it is fine.
 - Start a fresh `gravity-critic` helper. Give it only: the title, one or two sentences on what the video is about,
   the paths of `check.jpg` and `check.json`. Never the idea, never your reasons.
@@ -63,9 +67,9 @@ subfolder `pictures/` for sources. Nothing of it goes into this repo. Speak to h
   fresh helper each time); what is still open after that, tell him.
 
 ## Step 6: show him
-- Both versions with their full paths, each also built with `--no-words`.
+- All three with their full paths, each also built with `--no-words`.
 - For each: the idea in one sentence, and **what is weak**, honestly. Say which one you would pick and why.
-- Remind him: YouTube's own test takes up to three thumbnails and chooses by watch time.
+- Remind him: all three go into YouTube's test; ask him for the result when it ends.
 - A change he asks for touches only what he points at ("other words": `build ... --words "ONE" "TWO"`).
 
 ## Step 7: learn

@@ -15,9 +15,13 @@ from . import config
 from .pictures import faces, read, write
 
 
-def _neighbours(n, seed):
+def _neighbours(n, seed, like=None):
+    """Thumbnails of other channels to stand between. `like`: only those whose folder's name has this word
+    ("movies", "gaming"), so a film review stands between film thumbnails."""
     ref = config.settings().get('references') or ''
     files = sorted(p for p in Path(ref).rglob('*.jpg') if p.parent.name == 'thumbs') if ref and Path(ref).exists() else []
+    if like:
+        files = [p for p in files if like.lower() in p.parent.parent.name.lower()] or files
     random.Random(seed).shuffle(files)
     out = []
     for p in files[:n]:
@@ -60,7 +64,7 @@ def facts_of(img, made=None, title=None):
     return out
 
 
-def check(paths, title=None, out=None):
+def check(paths, title=None, out=None, like=None):
     paths = [Path(p) for p in paths]
     imgs = [read(p) for p in paths]
     out = Path(out) if out else paths[0].with_name('check.jpg')
@@ -71,7 +75,7 @@ def check(paths, title=None, out=None):
         if fj.exists():
             made = json.loads(fj.read_text(encoding='utf-8'))
         big = cv2.resize(img, (960, 540), interpolation=cv2.INTER_AREA)
-        nb, real = _neighbours(9, seed=11 + n)
+        nb, real = _neighbours(9, seed=11 + n, like=like)
         nb[4] = cv2.resize(img, (320, 180), interpolation=cv2.INTER_AREA)       # in the middle of the others
         grid = np.vstack([np.hstack(nb[i:i + 3]) for i in (0, 3, 6)])
         grey = cv2.cvtColor(cv2.cvtColor(cv2.resize(img, (480, 270), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)

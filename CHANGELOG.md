@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.0 (24 Dec 2026): three thumbnails, and what works in India
+
+The owner's ask: "we cannot depend on what we like, we have to find what the audience likes", and three thumbnails
+for every video in YouTube's test.
+
+- **Three versions for every video** (settings `"versions"`): without his face, with his face, and one that rides a
+  trend of the moment in India. Three different ideas, never one layout with another face in it (the designer's
+  rules 27-29, the skill).
+- `trends "<film or game>" <folder>`: what India talks about this week, from four public pages without a login
+  (memes about the video's own subject in the news of the last 7 days, the gaming videos trending on YouTube in
+  India, new memes, the top searches). A list to choose from; `knowledge/trends.md` says when a trend fits a
+  thumbnail, six ways to ride it, and the risks.
+- `knowledge/what-works-india.md`: what the most watched thumbnails of big Hindi film and gaming channels look like
+  (their thumbnails looked at as pictures, December 2026), what the studies say and do not say, and what that means
+  for a small channel.
+- `knowledge/youtube-facts.md` checked again: how the test ends (winner, the same, no result; the first upload
+  stays), what stops it, what cannot be tested, the new changing thumbnails; "fewer words is better" corrected (the
+  newer, bigger counts do not show it).
+- `check --like movies` (or `gaming`): the phone-size neighbours come from the reference folders with that word in
+  their name.
+
 ## 0.1.0 (24 Dec 2026): the start
 
 The first working version, built from one long night of tests on a film review's thumbnail (task GR-001, phases 2

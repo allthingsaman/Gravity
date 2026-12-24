@@ -8,7 +8,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from gravity import check, cli, compose, config, video, words
+from gravity import check, cli, compose, config, trends, video, words
 from gravity.pictures import read, sheet, write
 
 
@@ -143,6 +143,25 @@ class Checks(Folder):
         self.assertTrue((self.dir / 'check.json').exists())
 
 
+    def test_neighbours_can_be_of_one_kind(self):
+        import json as _json
+        ref = self.dir / 'refs'
+        for kind in ('movies-1', 'gaming-1'):
+            (ref / kind / 'thumbs').mkdir(parents=True)
+            for i in range(3):
+                write(ref / kind / 'thumbs' / f'{i}.jpg', clouds(320, 180, seed=i))
+        old = config.settings
+        config.settings = lambda: dict(old(), references=str(ref))
+        try:
+            ref_files = lambda like: [p for p in sorted(ref.rglob('*.jpg')) if like in p.parent.parent.name]
+            self.assertEqual(len(ref_files('movies')), 3)
+            tiles, real = check._neighbours(9, 1, like='movies')
+            self.assertTrue(real)
+            self.assertEqual(len(tiles), 9)
+        finally:
+            config.settings = old
+
+
 class Video(Folder):
     def test_what_the_video_is_about_comes_from_the_edit_folder(self):
         p = self.dir / 'my-review'
@@ -197,6 +216,41 @@ class Commands(Folder):
     def test_a_sheet_fills_its_last_row(self):
         s = sheet([clouds(seed=i) for i in range(4)], 3, size=(64, 36), labels=[1, 2, 3, 4])
         self.assertEqual(s.shape[:2], (72, 192))
+
+
+class Trends(Folder):
+    FEED = ('<rss xmlns:ht="https://trends.google.com/trending/rss"><channel>'
+            '<item><title>A film  meme everyone shares</title><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate>'
+            '<ht:approx_traffic>500+</ht:approx_traffic></item>'
+            '<item><title></title></item><item><title>Second</title></item></channel></rss>')
+    PAGE = ('{"title":{"runs":[{"text":"A long gaming video title"}],"accessibility":{}},'
+            '"title":{"runs":[{"text":"A long gaming video title"}],"accessibility":{}},'
+            '"title":{"runs":[{"text":"Cats \\u0026 dogs play a game"}],"accessibility":{}}}')
+
+    def test_a_feed_gives_titles_days_and_searches(self):
+        items = trends.feed_items(self.FEED)
+        self.assertEqual([i['title'] for i in items], ['A film meme everyone shares', 'Second'])
+        self.assertEqual(items[0]['day'], '22 Dec 2026')
+        self.assertEqual(items[0]['searches'], '500+')
+        self.assertIsNone(items[1]['searches'])
+
+    def test_gaming_titles_come_once_each(self):
+        self.assertEqual(trends.gaming_titles(self.PAGE), ['A long gaming video title', 'Cats & dogs play a game'])
+
+    def test_a_page_that_is_down_never_loses_the_others(self):
+        def get(url):
+            if 'news.google' in url:
+                raise OSError('down')
+            return self.PAGE.encode() if 'youtube' in url else self.FEED.encode()
+        old, trends._get = trends._get, get
+        try:
+            trends.find('A film', self.dir)
+        finally:
+            trends._get = old
+        text = (self.dir / 'trends.md').read_text(encoding='utf-8')
+        self.assertIn('Cats & dogs play a game', text)
+        self.assertIn('Not read today', text)
+        self.assertIn('no meme this week', text)
 
 
 if __name__ == '__main__':

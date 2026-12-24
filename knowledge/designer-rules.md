@@ -26,7 +26,8 @@ made here is in [lessons.md](lessons.md); YouTube's numbers and rules are in [yo
 8. **Two things that meet.** The strongest scenes have two things facing, touching or about to collide (a face and
    what it fears, a hand and a thing, a hero and a villain), with different sizes: one huge, one smaller.
 9. **One or two faces, big.** The main face is a third of the height or more, a close-up with a clear feeling. Every
-   face is whole and uncovered. More than two faces only when the crowd IS the idea.
+   face is whole and uncovered. A third face only as "the trio" (one big figure in the centre, a smaller face on each
+   side: seen on the biggest hits of Hindi film channels); more only when the crowd IS the idea.
 10. **Eyes lead.** A face looks at the camera or at the other thing in the picture, never out of the frame.
 11. **Three depths when the scene allows:** something near the camera, the face, a soft simple background.
 12. **One colour rules** (the film's, the game's, the mood's), plus one warm accent for the words. The background
@@ -46,10 +47,16 @@ made here is in [lessons.md](lessons.md); YouTube's numbers and rules are in [yo
 
 ## 3. The words
 
-19. **Fewer is better: none, or up to 4.** Big enough to read at phone size.
+19. **One message: none, or 2 to 4 words; up to 6 only when the idea needs them.** Big enough to read at phone
+    size. One block of words, never a second line that names the kind of video ("Ending Explained", "Honest
+    Review": that is the title's job). The counts do not show that fewer words win; they show that no hit has a
+    sentence ([what-works-india.md](what-works-india.md)).
 20. **They add what the picture cannot say:** the verdict held back, the question, the one word of the feeling.
 21. **In a box or with a dark edge,** slightly tilted, one warm colour (yellow on black, black on yellow, white on
-    red). Roman letters for Hindi.
+    red). Roman capitals for Hindi. One letter style in a picture, and the same style and place from video to video,
+    so the channel is recognised before a word is read.
+21a. **No arrows and circles,** except one for a small hidden detail the eye would miss. Never an arrow at the
+    biggest face.
 22. **The bottom right corner stays empty:** the video's length sits there.
 23. **Words go on last,** after the one finish over the whole picture.
 
@@ -59,10 +66,17 @@ made here is in [lessons.md](lessons.md); YouTube's numbers and rules are in [yo
     tiny. Two seconds: where does the eye land?
 25. **A fresh critic looks at it blind** (the `gravity-critic` helper) and what it calls a must is fixed first.
 26. **Say honestly what is weak.** Never praise your own picture. Name the weak points when showing it.
-27. **Always two versions: one with his face, one without.** He chooses. They must differ in idea, not only in who
-    is on the left.
-28. **YouTube can test three thumbnails** against each other and choose by watch time. Offer clearly different
-    ones; the result goes into [lessons.md](lessons.md).
+27. **Always three versions,** for YouTube's three-way test: (1) without his face, (2) with his face, (3) one that
+    rides a trend of the moment in India (a meme, a format, a phrase everyone is using), fitted to the video. The
+    three are three different ideas, never one layout with another face in it. Which one wins, video after video,
+    shows what this channel's viewers like.
+28. **What the audience clicks decides, not what we like.** YouTube's test chooses by watch time; its result goes
+    into [lessons.md](lessons.md) and outweighs every opinion here, the owner's and the designer's.
+29. **Fewer hooks, not more.** One hook that is read in a second beats four that are not. A thumbnail with many
+    lines of words, labels and arrows is the most common mistake of a creator designing for himself: big Hindi film
+    channels carry one message of about 4 words where he carried three messages of about 10.
+30. **The topic and the day make the hit; the thumbnail makes it easy to click.** Never promise a hit from a
+    picture. Say which topic and which title the picture serves.
 
 ## 5. Never
 

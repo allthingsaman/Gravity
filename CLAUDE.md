@@ -41,7 +41,10 @@ Every thumbnail follows `knowledge/designer-rules.md`, after his own wishes in `
 - **Real people and characters are real pictures,** never drawn by a model. His face is his real face.
 - **It must look like ONE picture:** one light, one colour, a background with depth; never a cut-out on a flat
   colour, never an outline of light all around a person.
-- **Every thumbnail is made twice: one with his face, one without.** He chooses (or tests both on YouTube).
+- **Every video gets three thumbnails, three different ideas:** one without his face, one with it, and one that
+  rides a trend of the moment in India. He puts all three into YouTube's test. What works for the audience
+  decides, not what he or Claude likes: follow what is working, and say so when his own taste goes against it
+  (he asked for that guidance: his own thumbnails were cluttered with hooks).
 - **Judged at phone size among other thumbnails,** then by a fresh blind critic, before he sees it. Say honestly
   what is weak; never praise your own picture.
 - **His verdict and the test's result go into `knowledge/lessons.md`** every time, so the same mistake is not made

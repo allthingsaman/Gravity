@@ -12,6 +12,7 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures.
   python run.py stills "<film or show>" <folder> [--show] [--year 2026]   official posters and stills, as sheets
   python run.py stills --get P7 S12 <folder>               download the chosen ones in full size
   python run.py channel <link to a channel's videos page> <folder>   what works there: its thumbnails by views
+  python run.py trends ["<film or game of the video>"] [<folder>] [--no-gaming]   what India talks about this week, for the trend thumbnail
   python run.py cut <picture> [<out.png>]                  cut a person or a thing out of its background
   python run.py sharpen <picture> <out.png>                a small picture 4 times bigger and sharp
   python run.py scene "<words>" <out.png> [--edit --ref a.jpg --ref b.jpg] [--seed 7] [--size 1280x720]
@@ -19,10 +20,10 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures.
   python run.py blend <picture> <out.png> [--strength 0.25] ["<words>"]   one soft pass so pieces share one light
   python run.py headset <scene> <your photo> <your cut-out> <out.png> [--grow 1.05] [--core <blended> <final>]
   python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"]   the thumbnail from its recipe
-  python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"]   the checks before you see it
+  python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"] [--like movies]   the checks before you see it
   python run.py test                                       Gravity's own tests
 
-Every thumbnail is made twice: one with your face, one without (settings "versions"). You choose.
+Every video gets three thumbnails: without your face, with it, and one that rides a trend (settings "versions").
 """
 
 
@@ -70,6 +71,11 @@ def main(argv=None):
         a = p.parse_args(rest)
         from . import channel
         channel.fetch(a.url, a.out, a.most)
+    elif cmd == 'trends':
+        p.add_argument('subject', nargs='?'); p.add_argument('out', nargs='?'); p.add_argument('--no-gaming', action='store_true')
+        a = p.parse_args(rest)
+        from . import trends
+        trends.find(a.subject, a.out, not a.no_gaming)
     elif cmd == 'cut':
         p.add_argument('picture'); p.add_argument('out', nargs='?')
         a = p.parse_args(rest)
@@ -123,10 +129,10 @@ def main(argv=None):
         out.with_suffix('.facts.json').write_text(json.dumps(facts, indent=1), encoding='utf-8')
         print(f'{out} ({img.size[0]}x{img.size[1]}). Now: python run.py check "{out}"')
     elif cmd == 'check':
-        p.add_argument('pictures', nargs='+'); p.add_argument('--title'); p.add_argument('--out')
+        p.add_argument('pictures', nargs='+'); p.add_argument('--title'); p.add_argument('--out'); p.add_argument('--like')
         a = p.parse_args(rest)
         from . import check
-        check.check(a.pictures, a.title, a.out)
+        check.check(a.pictures, a.title, a.out, a.like)
     elif cmd == 'test':
         import unittest
         root = Path(__file__).resolve().parent.parent
