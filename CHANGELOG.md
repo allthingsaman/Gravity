@@ -23,4 +23,8 @@ and 3 in part).
 - The `make-thumbnail` skill, the blind `gravity-critic` helper, the knowledge files (the designer's rules, the
   craft handbook of 186 rules, layouts, YouTube's facts, the lessons).
 - Every thumbnail is made twice: with his face and without (settings `"versions"`).
+- After the blind critic's first real look (24 Dec): the person's edge light is low by default (0.16; a bright line
+  looked like a sticker) and the cut-out's edge is pulled in; the far side of the face gets clearly darker and the
+  near side more of the light's colour (`side_shade`, `side_light`); clothes are calmed (video noise); a
+  painted-over mic or hand takes the cloth's own colour; the `light` layer can also `lift` shadows and `shade` a part.
 - Named Gravity on 24 Dec 2026 (the working name before was ThumbKaro).

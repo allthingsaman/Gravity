@@ -60,12 +60,14 @@ the top. So a recipe works at any size.
 | `at` | where the face's middle goes |
 | `light_from` | `"right"` or `"left"`: where the scene's light comes from. The far side of the face gets a little darker, the near edge gets the light's colour |
 | `hide_mic`, `hide_hands` | paints dark cloth over a clip-on mic on the collar, and over hands cut by the bottom edge |
-| `brightness`, `contrast`, `saturation`, `face_lift`, `edge_light` | fine tuning; the usual values work for a dark scene |
+| `side_shade`, `side_light` | how much darker the far side of the face gets (0.24), how much of the light's colour the near side gets (0.20) |
+| `edge_light`, `edge_glow`, `wrap` | the thin light on the edge that faces the light (0.16: keep it low, a bright line looks like a sticker), its glow, the background's colour on the edges |
+| `brightness`, `contrast`, `saturation`, `face_lift`, `face_crisp` | fine tuning; the usual values work for a dark scene |
 
 ### light: a pool of light painted on what is there
 | key | what it does |
 |---|---|
-| `mode` | `"dodge"`: makes what is there brighter (a face that sits too dark). `"screen"`: adds coloured light |
+| `mode` | `"dodge"`: makes what is there brighter (a face that sits too dark). `"lift"`: opens the shadows (both eyes of a half-lit face). `"shade"`: makes a part darker (a room that competes). `"screen"`: adds coloured light |
 | `at`, `size`, `strength` | where, how wide and tall, how strong |
 | `colour` | for `screen`: red, green, blue (0 to 255). Left out: the scene's light |
 

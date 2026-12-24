@@ -141,10 +141,16 @@ def picture(F, L):
 
 def light(F, L):
     """A pool of light painted on the picture so far: "dodge" makes what is there brighter (a face that sits too
-    dark), "screen" adds coloured light (the scene's colour on a cheek)."""
+    dark), "lift" opens its shadows, "shade" makes a part darker, "screen" adds coloured light (the scene's colour on
+    a cheek)."""
     sp = _spot(F, L['at'], L['size'])[..., None] * L.get('strength', 0.2)
-    if L.get('mode', 'dodge') == 'dodge':
+    mode = L.get('mode', 'dodge')
+    if mode == 'dodge':
         F.pic = np.clip(F.pic * (1 + sp), 0, 1)
+    elif mode == 'lift':                 # opens the shadows more than the lights (both eyes of a half-lit face)
+        F.pic = np.clip(F.pic, 0, 1) ** (1 - np.clip(sp, 0, 0.8))
+    elif mode == 'shade':                # makes a part darker (a room that competes with the face)
+        F.pic = F.pic * (1 - np.clip(sp, 0, 1))
     else:
         col = np.array(L['colour'][::-1], np.float32) / 255 if L.get('colour') else F.light
         F.pic = screen(F.pic, np.clip(sp, 0, 1) * col)
@@ -174,23 +180,27 @@ def person(F, L):
     interp = cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC
     h_rgb = cv2.warpAffine(him, A, (W, H), flags=interp, borderMode=cv2.BORDER_REPLICATE).astype(np.float32) / 255
     h_al = cv2.warpAffine(cut[..., 3], A, (W, H), flags=interp, borderMode=cv2.BORDER_REPLICATE).astype(np.float32) / 255
-    h_al = cv2.GaussianBlur(cv2.erode(h_al, np.ones((3, 3), np.uint8)), (0, 0), 1.2)     # the body runs on to the frame's edge
+    h_al = cv2.GaussianBlur(cv2.erode(h_al, np.ones((5, 5), np.uint8)), (0, 0), 1.6)     # the edge pulled in a little and softened; the body runs on to the frame's edge
     ed = eye_d * k
     mouth = (pts[3] + pts[4]) / 2 * k + A[:, 2]
-    cloth = np.zeros_like(h_rgb) + np.array(L.get('cloth', [0.035, 0.035, 0.04]), np.float32)
+    # the cloth's own colour, from the chest just above where the hands begin (so a painted-over part is not a black block)
+    band = (h_al > 0.9) & (yy > mouth[1] + ed * 1.40) & (yy < mouth[1] + ed * 1.65) & (np.abs(xx - mouth[0]) < ed * 1.2)
+    tone = np.median(h_rgb[band], axis=0) if band.sum() > 50 and not L.get('cloth') else np.array(L.get('cloth', [0.035, 0.035, 0.04]), np.float32)
+    cloth = np.zeros_like(h_rgb) + tone.astype(np.float32)
     if L.get('hide_mic'):            # a clip-on mic on the collar: painted over with the shirt's dark cloth
         mic = np.zeros((H, W), np.float32)
         cv2.ellipse(mic, (int(mouth[0] + ed * 0.05), int(mouth[1] + ed * 1.55)), (int(ed * 0.36), int(ed * 0.42)), 0, 0, 360, 1, -1)
         mic = cv2.GaussianBlur(mic, (0, 0), ed * 0.05)[..., None]
         h_rgb = h_rgb * (1 - mic) + cloth * mic
     if L.get('hide_hands'):          # hands low in the frame, cut by its edge: the same cloth over them
-        hands = ((yy > mouth[1] + ed * 2.05) & (np.abs(xx - mouth[0]) < ed * 1.7)).astype(np.float32)
-        hands = cv2.GaussianBlur(hands, (0, 0), ed * 0.06)[..., None]
+        hands = ((yy > mouth[1] + ed * 1.82) & (np.abs(xx - mouth[0]) < ed * 2.7)).astype(np.float32)
+        hands = cv2.GaussianBlur(hands, (0, 0), ed * 0.10)[..., None]
         h_rgb = h_rgb * (1 - hands) + cloth * hands
     # skin a little smoother before anything sharpens it (pores and video noise turn to speckles otherwise)
     sm8 = cv2.bilateralFilter((h_rgb * 255).astype(np.uint8), 0, 26, ed * 0.035).astype(np.float32) / 255
     fz = np.exp(-(((xx - cx) / (ed * 1.45)) ** 2 + ((yy - cy) / (ed * 1.8)) ** 2))[..., None]
-    h_rgb = h_rgb * (1 - 0.6 * fz) + sm8 * (0.6 * fz)
+    calm = np.maximum(0.6 * fz, 0.75 * np.clip((yy - (mouth[1] + ed * 0.9)) / (ed * 0.5), 0, 1)[..., None])    # the face a little, the clothes more (video noise)
+    h_rgb = h_rgb * (1 - calm) + sm8 * calm
     # brightness and contrast for the scene
     b, ct = L.get('brightness', 1.04), L.get('contrast', 1.14)
     h_rgb = np.clip((h_rgb * b - 0.45) * ct + 0.45, 0, 1)
@@ -199,30 +209,31 @@ def person(F, L):
     # the face is what people look at: a little brighter, warmer and crisper than the rest (dodge, not smoothing)
     fc = np.exp(-(((xx - cx) / (ed * 1.25)) ** 2 + ((yy - cy) / (ed * 1.55)) ** 2))[..., None]
     loc = cv2.GaussianBlur(h_rgb, (0, 0), ed * 0.10)
-    h_rgb = np.clip(h_rgb + fc * 0.35 * (h_rgb - loc), 0, 1)
+    h_rgb = np.clip(h_rgb + fc * L.get('face_crisp', 0.18) * (h_rgb - loc), 0, 1)
     h_rgb = np.clip(h_rgb * (1 + L.get('face_lift', 0.16) * fc) * (1 + fc * np.array([-0.03, 0.0, 0.05], np.float32)), 0, 1)
     g2 = cv2.cvtColor(h_rgb, cv2.COLOR_BGR2GRAY)[..., None]
     h_rgb = np.clip(g2 + (h_rgb - g2) * (1 + 0.14 * fc), 0, 1)
     # the scene's light comes from one side: the far side of the face falls into shadow, its colour touches the near
     side = np.tanh((xx - cx) * d / (ed * 1.15))
-    h_rgb *= (0.86 + 0.14 * side)[..., None]
-    h_rgb = screen(h_rgb, (np.clip(side, 0, 1) * 0.10)[..., None] * LIGHT * g * 1.6)
+    sh = L.get('side_shade', 0.24)
+    h_rgb *= (1 - sh + sh * side)[..., None]
+    h_rgb = screen(h_rgb, (np.clip(side, 0, 1) * L.get('side_light', 0.20))[..., None] * LIGHT * g * 1.6)
     # an edge light only on the edges that face the light, soft and wide
     soft = cv2.GaussianBlur(h_al, (0, 0), 5)
     rim = h_al * np.clip(soft - np.roll(soft, int(-16 * d), axis=1), 0, 1) * 1.6
     rim = cv2.GaussianBlur(rim, (0, 0), 7)
     rim *= np.clip((H * 0.80 - yy) / (H * 0.15), 0, 1)              # none low on the body
-    h_rgb = screen(h_rgb, (rim * L.get('edge_light', 0.42))[..., None] * LIGHT)
+    h_rgb = screen(h_rgb, (rim * L.get('edge_light', 0.16))[..., None] * LIGHT)
     bloom = cv2.GaussianBlur(rim, (0, 0), 22)
     # the background's colour wraps a little around the edges
     wrap = cv2.GaussianBlur(F.pic, (0, 0), 14)
     inner = np.clip(cv2.GaussianBlur(1 - h_al, (0, 0), 7) * 2.0, 0, 1) * h_al
-    h_rgb = screen(h_rgb, wrap * inner[..., None] * 0.45)
+    h_rgb = screen(h_rgb, wrap * inner[..., None] * L.get('wrap', 0.30))
     # a soft dark shape behind, so the person stands off what is behind
     shadow = cv2.GaussianBlur(np.roll(h_al, int(40 * d), axis=1), (0, 0), 60)[..., None]
     pic = F.pic * (1 - 0.55 * shadow)
     pic = h_rgb * h_al[..., None] + pic * (1 - h_al[..., None])
-    F.pic = screen(pic, (bloom * 0.12)[..., None] * LIGHT)
+    F.pic = screen(pic, (bloom * L.get('edge_glow', 0.03))[..., None] * LIGHT)
     F.facts['faces'].append({'who': L.get('who', 'the owner'), 'from': 'person', 'centre': [round(cx), round(cy)],
                              'eye_distance': round(ed), 'height': round(ed * 2.9)})
 
