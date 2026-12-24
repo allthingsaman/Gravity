@@ -74,7 +74,54 @@ trend one = [trends.md](trends.md), or one of the formats that repeat on these c
 the film's poster like a review card; a "leak look" (rough stills on purpose); a subtitle line on a film still, like
 a paused scene; one face hidden by pixels as a mystery; a crying face or crying emoji; one huge face with no words.
 
-## 4. The owner's own channel, honestly (his 24 most watched, from 2022)
+## 4. Hindi gaming channels and live streams
+
+Seen on seven channels, 168 thumbnails, and one channel's 24 live streams. The owner's face is on every gaming and
+live thumbnail of his; this is the kind of video where the material agrees with that.
+
+| What | How often | Does it separate the hits from the rest? |
+|---|---|---|
+| **The topic makes the hit:** a new game's first episode, a game's return, a game everyone is playing this week | 7 of 7 | yes, it is the only thing that does |
+| **Episode 1 wins, later episodes slide with the same design** (one series: 9.0, 3.2, 2.6, 1.9 times the usual) | 5 of 7 | so the first episode of a series deserves the most work |
+| **The host's face on every thumbnail,** one signature feeling, and ONE clear other thing beside it | 7 of 7; no faceless thumbnail in 192 | cannot be told: nobody leaves it out |
+| **0 to 4 words, usually 3;** about 5 in 168 have more than 5 | 7 of 7 | no |
+| **Latin letters only;** the face lit even in a dark scene | 7 of 7 | no |
+| **The game's logo** in a corner | 5 of 7, and every live stream | no. It tells which game at a glance |
+| **Bright and full of colour** | 5 of 7 | hardly |
+| White and yellow or orange capitals with a dark edge or bar | 4 of 7 | no |
+| A bigger face, fewer things, words against no words | | **not visible** |
+
+- **Busy, but only two things are big:** a gaming thumbnail carries 3 to 6 things (logo, number, a badge), yet the
+  eye gets the face and the subject. Small things may sit in corners; nothing may compete with the two.
+- **None of them do:** a plain screenshot, a sentence, Hindi letters, a pale or empty picture, a group of small
+  characters as the subject.
+- **Without his face:** no big Hindi gaming channel does it, so there is nothing to learn from them, for or against.
+  World-wide a face is on only about half of gaming thumbnails. His test (version 1 against version 2) is the answer.
+
+**A gameplay video:**
+- his real cut-out face at the left or right edge, the head 55 to 75 % of the height and about a third of the
+  width, one strong feeling, looking at the scene, well lit;
+- ONE subject from the game the viewer knows, in the game's real look, doing one thing, on the other 60 to 65 %;
+- the game's logo in a top corner; "#7" or "PART 7" in a bottom corner for a series (not the bottom right: rule 22);
+- 0 to 3 words (4 at most), thick capitals, white with yellow or orange, a dark edge or bar, never over the face;
+- bright; for a horror game a dark scene with a lit face and one warm light.
+
+**A live stream** (seen on one channel only: weaker):
+- his face in the centre, the head 45 to 60 %, happy, not shocked, set into the game's world (simple: his cut-out
+  over the game's own art);
+- one or two of the game's lead characters, or the day's one object;
+- a red LIVE badge in one top corner, the game's big logo in the other;
+- no words, or 2 to 4 on a special day (the first stream, a challenge);
+- bright daylight; no emoji, no arrows, no split screen.
+- A scheduled live stream cannot be put into YouTube's test: it gets the one best thumbnail; its recording can be
+  tested afterwards.
+
+**Formats that repeat in gaming right now** (for the trend version; look again with `python run.py trends`): the
+host standing between a new game's two heroes for its first episode; the host painted into the game's world; a
+made-up store page of the game with a DELETE button; an opinion label over the game ("MID GAME"); a dark outline
+with a red question mark.
+
+## 5. The owner's own film channel, honestly (his 24 most watched, from 2022)
 
 He said: "I think that we have to put more hooks on the thumbnail... there are lots of cluttered thumbnails". The
 count says he is right, and says where the clutter is.
@@ -112,7 +159,7 @@ count says he is right, and says where the clutter is.
 5. **The picture says the feeling, the title says the name.** His own face with a real feeling is one of the three
    versions, because nothing here shows whether it helps: his test will.
 
-## 5. What the world-wide counts add (see youtube-facts.md)
+## 6. What the world-wide counts add (see youtube-facts.md)
 
 - How busy: the middle wins. Too plain and too busy both lose (the one study with real experiments).
 - Words up to about 6 are fine; "fewer is always better" is not shown. So 2-4 words is the Hindi channels' habit,
@@ -122,7 +169,7 @@ count says he is right, and says where the clutter is.
   trailers in December 2025, and removes misleading thumbnails in India first. A what-if picture only when the video
   is about that what-if.
 
-## 6. Still unknown: his tests will answer
+## 7. Still unknown: his tests will answer
 
 Write each result into [lessons.md](lessons.md) and change this file when three tests agree.
 - Does his face help on his channel? (version 1 against version 2, every video)

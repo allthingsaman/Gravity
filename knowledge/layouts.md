@@ -17,6 +17,11 @@ looked at as pictures), and which ones Gravity can build today. A layout is a st
 | 10 | Series template | a game series, a live stream series | the same frame every episode: a top strip with the game's logo, the episode number, the host at the side over a bright scene | not yet (needs a logo layer and the number; planned with the gaming work) |
 | 11 | Face right, thing left, words low left | gaming, live streams | the host's face as tall as the frame on the right, one thing on the left, 2-4 words bottom left, often an emoji | yes: layout 1 mirrored (`light_from: "left"`) |
 
+The counts behind these (which layouts the most watched Hindi film and gaming videos use, and how a live stream's
+thumbnail differs from a video's) are in [what-works-india.md](what-works-india.md), sections 3 and 4. One more
+layout from there: **the trio** (one big figure in the centre, a smaller face or a round ringed picture on each side,
+3 words at the bottom): three `picture` layers and one word line; it needs no host.
+
 ## What the designers do (80 of their posts studied)
 
 - They sketch first: an outline per figure, a cross on each face for where it looks, notes for the prop, the light
