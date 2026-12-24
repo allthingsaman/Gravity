@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CACHE = Path(os.environ.get('THUMBKARO_CACHE') or Path.home() / '.cache' / 'thumbkaro')
+CACHE = Path(os.environ.get('GRAVITY_CACHE') or Path.home() / '.cache' / 'gravity')
 FACE_MODEL = 'face_detection_yunet_2023mar.onnx'
 
 

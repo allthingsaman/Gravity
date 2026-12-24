@@ -1,0 +1,86 @@
+# Recipes: how a thumbnail is written down
+
+A thumbnail in Gravity is a small text file, the **recipe**, beside its pictures. `python run.py build <recipe>`
+makes the picture from it, the same every time. To change a thumbnail, change a number or a word in the recipe and
+build again (about 5 seconds). Nothing is lost: the recipe is the thumbnail.
+
+Places and sizes are **parts of the frame**, from 0 to 1: `"at": [0.27, 0.44]` is 27 % from the left and 44 % from
+the top. So a recipe works at any size.
+
+```json
+{
+  "size": [2560, 1440],
+  "light": [77, 255, 107],
+  "layers": [ ... ],
+  "words": [ ... ],
+  "tilt": 3
+}
+```
+
+- **size**: the picture's width and height.
+- **light**: the colour of the scene's light (red, green, blue, each 0 to 255). It tints the shadows, the glow, and
+  the edge of a person that faces the light.
+- **layers**: what the picture is made of, the bottom one first.
+- **words**: put on last. Leave it out for no words.
+- **tilt**: how much the words lean, in degrees.
+
+## The layers
+
+### backdrop: what is behind everything
+| key | what it does |
+|---|---|
+| `picture` | a real picture with soft shapes (smoke, clouds, a room). Left out: a plain dark colour |
+| `crop` | the part to use: left, top, right, bottom (0 to 1) |
+| `shapes` | `true` (the usual): only the light-and-dark shapes are kept, in one deep colour. `false`: the picture as it is (with `blur`, `brightness`) |
+| `tone` | the deep colour (red, green, blue, 0 to 1) |
+| `level` | how bright (0.20 is dark) |
+| `blur`, `strength` | how soft the shapes are, how strong |
+| `spot` | a little light behind the main face: `at`, `size`, `floor` (how dark far away), `gain`. `null`: none |
+
+### picture: a real still, poster or prop
+| key | what it does |
+|---|---|
+| `picture` | the file, beside the recipe |
+| `crop`, `mirror` | the part to use; `true` flips it left to right (never when it has words or a logo in it) |
+| `width` or `height` | its size as a part of the frame's (1.34 = bigger than the frame: a close-up) |
+| `anchor` | one point of the picture (an eye, a face's middle), as parts of the picture |
+| `at` | where that point goes in the frame |
+| `align` | `"right"` or `"left"`: stick to that edge of the frame instead of using `at`'s first number |
+| `fade_left`, `fade_right`, `fade_top`, `fade_bottom` | melt that edge into what is under it (0.16 = over 16 % of the frame) |
+| `brightness`, `contrast`, `saturation` | 1 = as it is |
+| `toward_light` | lays the scene's colour over the picture's own (0.14 = a little), so two stills share one air |
+| `glow` | light coming out of the anchor point (a glowing eye): a list of `size` and `strength` |
+| `has_face`, `who` | says a face is in it, for the checks |
+
+### person: someone photographed apart (the owner)
+| key | what it does |
+|---|---|
+| `picture`, `cutout` | the photo and its cut-out (`python run.py cut`) |
+| `eye_distance` | the face's size: the distance between the eyes as a part of the frame's width (0.10 = a face about half the height) |
+| `at` | where the face's middle goes |
+| `light_from` | `"right"` or `"left"`: where the scene's light comes from. The far side of the face gets a little darker, the near edge gets the light's colour |
+| `hide_mic`, `hide_hands` | paints dark cloth over a clip-on mic on the collar, and over hands cut by the bottom edge |
+| `brightness`, `contrast`, `saturation`, `face_lift`, `edge_light` | fine tuning; the usual values work for a dark scene |
+
+### light: a pool of light painted on what is there
+| key | what it does |
+|---|---|
+| `mode` | `"dodge"`: makes what is there brighter (a face that sits too dark). `"screen"`: adds coloured light |
+| `at`, `size`, `strength` | where, how wide and tall, how strong |
+| `colour` | for `screen`: red, green, blue (0 to 255). Left out: the scene's light |
+
+## The words
+| key | what it does |
+|---|---|
+| `text` | the words, in capitals usually |
+| `style` | `yellow-bar`, `black-bar`, `white-bar`, `red-bar` (letters on a rounded bar), `outline`, `outline-yellow` (big letters with a dark edge) |
+| `size` | the letters' height as a part of the frame's height (0.165 = big, 0.084 = a second line) |
+| `at` | the top left corner of the bar |
+
+## The finish
+One grade over the whole picture, so all pieces look like one photo: clarity, the light's colour in the shadows,
+contrast, dark corners, a little grain. It has good usual values. To change one, add
+`"finish": {"dark_corners": 0.4, "grain": 0.008, "contrast": 1.06, "clarity": 0.22, "sharpness": 0.22}`.
+
+## Starting points
+`recipes/face-and-thing.json` (a face and one thing) and `recipes/two-stills.json` (two real stills that meet).

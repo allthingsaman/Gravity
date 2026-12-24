@@ -16,7 +16,10 @@ STYLES = {                     # letters, bar (None = no bar, letters with an ed
 
 def _box(text, size, style, font_path, H):
     fill, back = STYLES[style]
-    f = ImageFont.truetype(font_path, size)
+    try:
+        f = ImageFont.truetype(font_path, size)
+    except OSError:                      # the font file is not on this computer: PIL's own, so nothing stops
+        f = ImageFont.load_default(size)
     l, t, r, b = f.getbbox(text)
     if back:
         pad = int(size * 0.10 + H * 0.0075)        # small words get a little more room in their bar

@@ -1,0 +1,203 @@
+"""Gravity's fast tests: made-up pictures, no big tools, no internet. Run: python run.py test"""
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from gravity import check, cli, compose, config, video, words
+from gravity.pictures import read, sheet, write
+
+
+def clouds(w=640, h=360, seed=1):
+    """A made-up picture with soft light and dark shapes, like smoke."""
+    rng = np.random.default_rng(seed)
+    small = rng.random((9, 16, 3)).astype(np.float32)
+    return (cv2.resize(small, (w, h), interpolation=cv2.INTER_CUBIC).clip(0, 1) * 255).astype(np.uint8)
+
+
+def recipe(**more):
+    r = {'size': [640, 360], 'light': [77, 255, 107],
+         'layers': [{'kind': 'backdrop', 'picture': 'smoke.jpg'},
+                    {'kind': 'picture', 'picture': 'thing.jpg', 'width': 0.6, 'align': 'right', 'anchor': [0.5, 0.4],
+                     'at': [0.7, 0.4], 'fade_left': 0.16, 'glow': [{'size': 0.1, 'strength': 0.3}]},
+                    {'kind': 'light', 'mode': 'dodge', 'at': [0.3, 0.4], 'size': [0.1, 0.2], 'strength': 0.3}],
+         'words': [{'text': 'BIG', 'style': 'yellow-bar', 'size': 0.165, 'at': [0.04, 0.60]}]}
+    r.update(more)
+    return r
+
+
+class Folder(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        write(self.dir / 'smoke.jpg', clouds(seed=1))
+        write(self.dir / 'thing.jpg', clouds(400, 500, seed=2))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+
+class Build(Folder):
+    def test_a_recipe_becomes_a_picture_of_the_right_size(self):
+        img, facts = compose.build(recipe(), self.dir)
+        self.assertEqual(img.size, (640, 360))
+        self.assertEqual(facts['words'][0]['text'], 'BIG')
+        self.assertEqual(len(facts['anchors']), 1)
+
+    def test_the_same_recipe_gives_the_same_picture(self):
+        a, _ = compose.build(recipe(), self.dir)
+        b, _ = compose.build(recipe(), self.dir)
+        self.assertTrue((np.asarray(a) == np.asarray(b)).all())
+
+    def test_words_are_on_the_picture_and_no_words_leaves_them_off(self):
+        with_w, facts = compose.build(recipe(), self.dir)
+        without, _ = compose.build(recipe(), self.dir, with_words=False)
+        x, y, w, h = facts['words'][0]['box']
+        a = np.asarray(with_w)[y:y + h, x:x + w].astype(int)
+        b = np.asarray(without)[y:y + h, x:x + w].astype(int)
+        yellow = ((a[..., 0] > 200) & (a[..., 1] > 170) & (a[..., 2] < 90)).mean()
+        self.assertGreater(yellow, 0.2)
+        self.assertLess(((b[..., 0] > 200) & (b[..., 1] > 170) & (b[..., 2] < 90)).mean(), 0.01)
+
+    def test_a_picture_melts_into_the_background_on_its_faded_side(self):
+        r = recipe(words=[], finish={'grain': 0, 'dark_corners': 0})
+        with_thing, _ = compose.build(r, self.dir)
+        r2 = recipe(words=[], finish={'grain': 0, 'dark_corners': 0})
+        r2['layers'] = [r2['layers'][0]]
+        alone, _ = compose.build(r2, self.dir)
+        a, b = np.asarray(with_thing).astype(int), np.asarray(alone).astype(int)
+        left = np.abs(a[:, :200] - b[:, :200]).mean()         # far left: only the background (and the light pool)
+        right = np.abs(a[:, 500:] - b[:, 500:]).mean()        # far right: the picture
+        self.assertLess(left, right)
+
+    def test_a_missing_picture_is_said_in_plain_words(self):
+        r = recipe()
+        r['layers'][1]['picture'] = 'not-there.jpg'
+        with self.assertRaises(SystemExit) as e:
+            compose.build(r, self.dir)
+        self.assertIn('not there', str(e.exception))
+
+    def test_an_unknown_layer_and_an_unknown_word_style_are_named(self):
+        r = recipe()
+        r['layers'].append({'kind': 'sparkles'})
+        with self.assertRaises(SystemExit) as e:
+            compose.build(r, self.dir)
+        self.assertIn('sparkles', str(e.exception))
+        r = recipe(words=[{'text': 'X', 'style': 'rainbow', 'at': [0.1, 0.1]}])
+        with self.assertRaises(SystemExit) as e:
+            compose.build(r, self.dir)
+        self.assertIn('rainbow', str(e.exception))
+
+    def test_a_person_needs_a_real_cut_out(self):
+        write(self.dir / 'me.png', clouds(seed=3))
+        write(self.dir / 'me-cut.png', clouds(seed=3))          # no see-through part
+        r = recipe()
+        r['layers'].append({'kind': 'person', 'picture': 'me.png', 'cutout': 'me-cut.png', 'at': [0.3, 0.4]})
+        with self.assertRaises(SystemExit) as e:
+            compose.build(r, self.dir)
+        self.assertIn('cut-out', str(e.exception))
+
+    def test_every_word_style_draws(self):
+        from PIL import Image
+        for style in words.STYLES:
+            img = Image.new('RGB', (640, 360), (20, 40, 20))
+            placed = words.put_all(img, [{'text': 'HELLO', 'style': style, 'size': 0.15, 'at': [0.1, 0.3]}])
+            self.assertGreater(np.asarray(img).max(), 200, style)
+            self.assertEqual(placed[0]['letters'], 54)
+
+
+class Checks(Folder):
+    def _facts(self, made=None, title=None):
+        img = np.full((720, 1280, 3), 20, np.uint8)
+        img[100:500, 100:500] = 220
+        return {what: (ok, val) for ok, what, val in check.facts_of(img, made, title)}
+
+    def test_words_in_the_bottom_right_corner_are_flagged(self):
+        f = self._facts({'words': [{'text': 'OOPS', 'box': [1100, 640, 150, 60], 'letters': 60}]})
+        corner = next(v for k, v in f.items() if 'corner' in k)
+        self.assertFalse(corner[0])
+        self.assertIn('OOPS', corner[1])
+        f = self._facts({'words': [{'text': 'FINE', 'box': [40, 500, 300, 100], 'letters': 80}]})
+        self.assertTrue(next(v for k, v in f.items() if 'corner' in k)[0])
+
+    def test_too_many_words_too_small_and_the_title_repeated_are_flagged(self):
+        made = {'words': [{'text': 'THE BIG FILM REVIEW TODAY', 'box': [40, 500, 600, 40], 'letters': 30}]}
+        f = self._facts(made, title='The big film review | today')
+        self.assertFalse(next(v for k, v in f.items() if 'few words' in k)[0])
+        self.assertFalse(next(v for k, v in f.items() if 'smallest letters' in k)[0])
+        self.assertFalse(next(v for k, v in f.items() if 'title does not' in k)[0])
+        f = self._facts({'words': [{'text': 'EK GALTI', 'box': [40, 500, 400, 120], 'letters': 100}]}, title='The big film review')
+        self.assertTrue(all(v[0] for k, v in f.items() if 'words' in k or 'letters' in k or 'title' in k))
+
+    def test_the_sheet_is_made_for_two_thumbnails(self):
+        a, b = self.dir / 'a.jpg', self.dir / 'b.jpg'
+        write(a, clouds(1280, 720, 4)); write(b, clouds(1280, 720, 5))
+        report = check.check([a, b])
+        self.assertEqual(len(report), 2)
+        sh = read(self.dir / 'check.jpg')
+        self.assertEqual(sh.shape[:2], (2 * (540 + 270), 960 + 960))
+        self.assertTrue((self.dir / 'check.json').exists())
+
+
+class Video(Folder):
+    def test_what_the_video_is_about_comes_from_the_edit_folder(self):
+        p = self.dir / 'my-review'
+        (p / 'read').mkdir(parents=True); (p / 'final').mkdir()
+        (p / 'project.json').write_text(json.dumps({'video_name': 'A film review', 'genre': 'review', 'language': 'hinglish',
+                                                    'duration': 600, 'film': {'title': 'The Film', 'year': 2026}}), encoding='utf-8')
+        (p / 'read' / 'reader.json').write_text(json.dumps({
+            'video': {'about': 'A review', 'main_point': 'Good but short', 'mood': 'informative'},
+            'hooks': [{'why': 'the line about one mistake'}],
+            'subjects': [{'name': 'The Hero', 'kind': 'character', 'actor': 'An Actor', 'moments': [1, 2]},
+                         {'name': 'The Film', 'kind': 'film', 'moments': [1]}]}), encoding='utf-8')
+        (p / 'final' / 'post-texts.json').write_text(json.dumps({'youtube': {'title': 'Ek galti | The Film Review'}}), encoding='utf-8')
+        text = video.about(p)
+        for part in ('Ek galti | The Film Review', 'Good but short', 'The Hero', 'An Actor', 'one mistake', 'The Film (2026)'):
+            self.assertIn(part, text)
+        self.assertLess(text.index('The Hero'), text.index('**The Film** (film)'))       # most moments first
+        self.assertTrue((p / 'final' / 'thumbnail' / 'about-the-video.md').exists())
+
+    def test_a_folder_that_is_not_an_edit_says_so(self):
+        with self.assertRaises(SystemExit) as e:
+            video.about(self.dir)
+        self.assertIn('EditKaro', str(e.exception))
+
+
+class Commands(Folder):
+    def test_build_writes_the_picture_and_its_facts_and_other_words(self):
+        rp = self.dir / 'with-face.json'
+        rp.write_text(json.dumps(recipe()), encoding='utf-8')
+        self.assertEqual(cli.main(['build', str(rp), '--words', 'NEW']), 0)
+        out = self.dir / 'thumbnail-with-face.jpg'
+        self.assertTrue(out.exists())
+        self.assertEqual(json.loads(out.with_suffix('.facts.json').read_text(encoding='utf-8'))['words'][0]['text'], 'NEW')
+        self.assertEqual(cli.main(['build', str(rp), '--no-words']), 0)
+        self.assertTrue((self.dir / 'thumbnail-with-face-no-words.jpg').exists())
+
+    def test_an_unknown_command_lists_the_commands(self):
+        self.assertEqual(cli.main(['dance']), 1)
+
+    def test_a_missing_tool_is_said_in_plain_words(self):
+        with self.assertRaises(SystemExit) as e:
+            config.tool('a_tool_nobody_has')
+        self.assertIn('settings.local.json', str(e.exception))
+
+    def test_a_key_comes_from_the_environment_and_none_is_empty(self):
+        os.environ['GRAVITYTEST_API_KEY'] = 'abc123'
+        try:
+            self.assertEqual(config.key('gravitytest'), 'abc123')
+        finally:
+            del os.environ['GRAVITYTEST_API_KEY']
+        self.assertEqual(config.key('gravitytest'), '')
+
+    def test_a_sheet_fills_its_last_row(self):
+        s = sheet([clouds(seed=i) for i in range(4)], 3, size=(64, 36), labels=[1, 2, 3, 4])
+        self.assertEqual(s.shape[:2], (72, 192))
+
+
+if __name__ == '__main__':
+    unittest.main()

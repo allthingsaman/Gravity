@@ -1,0 +1,63 @@
+# Gravity
+
+This repo makes **YouTube thumbnails** on the owner's own computer, from real pictures: the film's or game's official
+stills, the owner's own face, and (only for what no real picture can give) a scene from a picture model that runs on
+his graphics card. Later it also writes the title and the description. Named Gravity because a good thumbnail pulls
+the eye and holds it.
+
+When the owner asks for a thumbnail ("make a thumbnail for <video>", "thumbnail for my review", "a new thumbnail
+idea"), **use the `make-thumbnail` skill** (`.claude/skills/make-thumbnail/SKILL.md`) and follow it end to end.
+
+Status: **0.1.0 (24 Dec 2026), the start.** Works: reading what the video is about from the folder EditKaro left
+(`video`), his face by feeling from that folder (`faces`), official stills of a film or show (`stills`), a channel's
+thumbnails by views (`channel`), cut-outs (`cut`), sharpening (`sharpen`), the picture model (`scene`, `blend`), his
+real head into a drawn scene (`headset`), the builder (`build`: a thumbnail from a recipe), the checks (`check`),
+the blind critic (`gravity-critic`). Not yet: the face bank from his posed clip, titles and descriptions, the
+gaming series layout, learning from test results by itself. The plan and its phases: task GR-001 in Vishwakarma-HQ.
+
+## The owner's standing rules (always)
+1. **Research online first.** Before choosing a tool or model, or when a problem forces a choice, look up the
+   current best options. Decide, and write down why (`docs/research.md`).
+2. **Ask before changing behaviour.** Once something works, a change to what it does needs a short plain-words plan
+   first (what changes, why, the way back, the cost). Wait for his yes.
+3. **Never run `sudo` yourself.** Give him the exact commands in one block.
+4. **Git: commit locally only.** He pushes himself. Never use `gh`, never push, never add an AI co-author line.
+5. **Do only what was asked.** No big downloads or long jobs without his go-ahead.
+6. **One heavy job at a time** (about 15 GB of memory, a 4 GB graphics card): the picture model, the cut-out model
+   and the sharpening program never run together. Use the graphics card wherever a tool can.
+7. **Warn, never block** (copyright, a risky picture): he decides.
+8. **Simple words** in every doc and message: he is a creator, not a designer and not a programmer.
+9. **No other creators', channels' or rival tools' names in this repo.** Comparisons and sources stay in the chat
+   and in the private research folder. Tools Gravity actually uses are fine.
+10. **Never commit or upload** his photos, his recordings, downloaded stills or finished thumbnails. They live
+    outside the repo, in the video's own folder.
+11. **Keys are never printed** and never written into a file in the repo (`keys.json` and `settings.local.json` are
+    private). His own photos never leave the computer.
+
+## The design rules (always)
+Every thumbnail follows `knowledge/designer-rules.md`, after his own wishes in `CLAUDE.local.md`. In short:
+- **One idea, one scene, a reason to click.** Read what the video is about and its exact title first; the words on
+  the picture never repeat the title.
+- **Real people and characters are real pictures,** never drawn by a model. His face is his real face.
+- **It must look like ONE picture:** one light, one colour, a background with depth; never a cut-out on a flat
+  colour, never an outline of light all around a person.
+- **Every thumbnail is made twice: one with his face, one without.** He chooses (or tests both on YouTube).
+- **Judged at phone size among other thumbnails,** then by a fresh blind critic, before he sees it. Say honestly
+  what is weak; never praise your own picture.
+- **His verdict and the test's result go into `knowledge/lessons.md`** every time, so the same mistake is not made
+  twice. A new rule for everyone needs his yes (rule 2).
+
+## Project rules
+- **New work is a task first** in Vishwakarma-HQ, cloned next to this folder (`../Vishwakarma-HQ`, folder
+  `Gravity/`, task code GR). Pull it and read its `HOW-WE-WORK.md` first: it wins over these lines. Task and spec,
+  his yes, then built in a fresh window opened in this folder. Small fixes and README work need no task.
+- Run everything through `python run.py <command>` from the repo root (it uses `.venv`).
+- A thumbnail's files live in the video's own folder, outside this repo: for a video edited with EditKaro,
+  `<EditKaro output>/<project>/final/thumbnail/` (pictures, recipes, results); for any other video, a folder he
+  names. Gravity reads EditKaro's folders and never changes anything in them outside `final/thumbnail/`.
+- Gravity stands alone: no code imported from the other repos. Data is shared as files.
+- The big tools (the cut-out model, the sharpening program, the picture model) are on his D drive; their paths are
+  in `settings.local.json`. C has little space: download nothing big to C.
+- After changing code: `python run.py test`, and a test for what changed. Record changes in `CHANGELOG.md`.
+- Keep the docs (`docs/`) in step with what the code does, in simple words.
+- When he asks to add something to his preferences, add a line to `CLAUDE.local.md` in his own words.

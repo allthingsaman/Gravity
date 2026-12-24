@@ -4,8 +4,9 @@ import json
 import sys
 from pathlib import Path
 
-HELP = """ThumbKaro: thumbnails made on your own computer, from real pictures.
+HELP = """Gravity: thumbnails made on your own computer, from real pictures.
 
+  python run.py video <EditKaro project folder>            what the video is about (EditKaro already understood it)
   python run.py faces <EditKaro project folder | folder of photos> [<out folder>]   your face: frames by feeling, to choose
   python run.py frame <video> <seconds> <out.png>          one frame of a video as a picture
   python run.py stills "<film or show>" <folder> [--show] [--year 2026]   official posters and stills, as sheets
@@ -19,7 +20,7 @@ HELP = """ThumbKaro: thumbnails made on your own computer, from real pictures.
   python run.py headset <scene> <your photo> <your cut-out> <out.png> [--grow 1.05] [--core <blended> <final>]
   python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"]   the thumbnail from its recipe
   python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"]   the checks before you see it
-  python run.py test                                       ThumbKaro's own tests
+  python run.py test                                       Gravity's own tests
 
 Every thumbnail is made twice: one with your face, one without (settings "versions"). You choose.
 """
@@ -33,7 +34,12 @@ def main(argv=None):
     cmd, rest = argv[0], argv[1:]
     p = argparse.ArgumentParser(prog=f'run.py {cmd}')
 
-    if cmd == 'faces':
+    if cmd == 'video':
+        p.add_argument('project'); p.add_argument('--out')
+        a = p.parse_args(rest)
+        from . import video
+        video.about(a.project, a.out)
+    elif cmd == 'faces':
         p.add_argument('source'); p.add_argument('out', nargs='?'); p.add_argument('--each', type=int, default=3); p.add_argument('--raw')
         a = p.parse_args(rest)
         from . import faces

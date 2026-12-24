@@ -1,4 +1,4 @@
-"""Sets ThumbKaro up: its own Python environment (.venv), the libraries, and the small face finder (230 KB).
+"""Sets Gravity up: its own Python environment (.venv), the libraries, and the small face finder (230 KB).
 Run:  python install.py      (python3 on macOS and Linux). Safe to run again.
 The big tools (the cut-out model, the sharpening program, the picture model) are yours to place: docs/installation.md."""
 import os
@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PY = ROOT / '.venv' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
-CACHE = Path(os.environ.get('THUMBKARO_CACHE') or Path.home() / '.cache' / 'thumbkaro')
+CACHE = Path(os.environ.get('GRAVITY_CACHE') or Path.home() / '.cache' / 'gravity')
 FACE = 'face_detection_yunet_2023mar.onnx'
 FACE_URL = 'https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/' + FACE
 

@@ -1,0 +1,18 @@
+{
+  "size": [2560, 1440],
+  "light": [77, 255, 107],
+  "layers": [
+    {"kind": "backdrop", "picture": "smoke.jpg", "crop": [0, 0.30, 0.36, 1], "blur": 7, "level": 0.20,
+     "tone": [0.58, 0.92, 0.60], "spot": {"at": [0.25, 0.34], "size": [0.26, 0.50], "floor": 0.38, "gain": 0.80}},
+    {"kind": "picture", "picture": "thing.jpg", "width": 0.60, "align": "right", "anchor": [0.5, 0.35],
+     "at": [0.72, 0.40], "fade_left": 0.16, "contrast": 1.12,
+     "glow": [{"size": 0.10, "strength": 0.30}]},
+    {"kind": "person", "picture": "face.png", "cutout": "face-cut.png", "eye_distance": 0.100,
+     "at": [0.270, 0.44], "light_from": "right"}
+  ],
+  "words": [
+    {"text": "TWO WORDS", "style": "yellow-bar", "size": 0.165, "at": [0.035, 0.640]},
+    {"text": "A SMALL LINE", "style": "black-bar", "size": 0.084, "at": [0.048, 0.850]}
+  ],
+  "tilt": 3
+}
