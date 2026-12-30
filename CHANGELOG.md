@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 (30 Dec 2026): titles and descriptions
+
+Task GR-001, phase 4. Nothing about the thumbnails' building changed.
+
+- `texts "<edit folder>"`: what Claude reads before writing: what the video is about, the thumbnails with their words, the
+  texts there are, and every line of the finished video with its time.
+- `texts ... --check`: YouTube's limits (`MUST`) and our rules (`LOOK`, you decide): a title that names no film or game, two
+  titles that are nearly the same, words that stand on its own thumbnail already, a promise without a line of the video, first
+  lines that don't say what the video is, text copied from another video, a leftover like "[YOUR EMAIL]", chapters. The
+  length of a title is only shown.
+- It makes `texts.html` (the three pairs, the description, the tags, each with a copy button, and how to put them into
+  YouTube's test) and `post-texts.json` in the form EditKaro's `post` takes. EditKaro's own files are never changed.
+- Settings `"texts"`: `titles` (3; 1 = one title as before), `letters` ("roman"), `description_language` ("" = not
+  checked, "english").
+- The `write-titles` skill, the `gravity-title-reader` helper (a stranger's look at the three titles),
+  `knowledge/packaging-playbook.md` (the rules, each with where it comes from) and `knowledge/packaging.md` (what YouTube says, 1,926 titles of Hindi channels counted, what the big studies add).
+- The owner's face in a gaming thumbnail is the usual choice, not a rule: one of the three is always without it.
+
 ## After 0.2.0 (28 Dec 2026): a bright scene
 
 Found while making the first gaming thumbnails (a bright evening sky instead of a dark room). Two new keys;

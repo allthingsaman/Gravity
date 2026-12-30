@@ -11,7 +11,7 @@ You put all three into YouTube's own test, and the audience decides.
 It is part of the Vishwakarma family of creator tools. A video edited there hands over what it already understood
 (the title, the main point, who is in it, your expressions), so you explain nothing twice.
 
-## What it does today (0.1.0)
+## What it does today (0.3.0)
 
 - **Knows the video:** reads the edit's folder: the title, the main point, the mood, the strongest lines, every
   film and character named.
@@ -31,9 +31,12 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
   gaming videos trending on YouTube, the top searches), read fresh for every video, for the third thumbnail.
 - **Knows what works in India:** the most watched thumbnails of big Hindi film and gaming channels, looked at as
   pictures, and what the studies do and do not show.
+- **Three titles and a description:** each title takes another road (the moment, what people search, a question), is true
+  to a line of the video and goes with one of the three thumbnails. Code checks YouTube's limits and the rules, and makes
+  a page with copy buttons.
 - **It learns:** your verdict and every test's result are written down and read before the next thumbnail.
 
-Not yet: the face bank from a posed clip, titles and descriptions, the series layout for games and live streams.
+Not yet: the face bank from a posed clip, the series layout for games and live streams.
 
 ## Start
 
@@ -42,7 +45,8 @@ python install.py
 python run.py
 ```
 
-Then open Claude Code in this folder and say: **make a thumbnail for <your video>**.
+Then open Claude Code in this folder and say: **make a thumbnail for <your video>**, or **write the titles for
+<your video>**.
 
 - [docs/installation.md](docs/installation.md): the tools and where they go
 - [docs/usage.md](docs/usage.md): every command

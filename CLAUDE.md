@@ -2,17 +2,19 @@
 
 This repo makes **YouTube thumbnails** on the owner's own computer, from real pictures: the film's or game's official
 stills, the owner's own face, and (only for what no real picture can give) a scene from a picture model that runs on
-his graphics card. Later it also writes the title and the description. Named Gravity because a good thumbnail pulls
+his graphics card. It also writes the titles and the description. Named Gravity because a good thumbnail pulls
 the eye and holds it.
 
 When the owner asks for a thumbnail ("make a thumbnail for <video>", "thumbnail for my review", "a new thumbnail
-idea"), **use the `make-thumbnail` skill** (`.claude/skills/make-thumbnail/SKILL.md`) and follow it end to end.
+idea"), **use the `make-thumbnail` skill** (`.claude/skills/make-thumbnail/SKILL.md`) and follow it end to end. When he asks for a
+title or a description ("write the titles", "a better title", "I don't like the title"): **the `write-titles` skill**.
 
-Status: **0.1.0 (24 Dec 2026), the start.** Works: reading what the video is about from the folder EditKaro left
+Status: **0.3.0 (30 Dec 2026).** Works: reading what the video is about from the folder EditKaro left
 (`video`), his face by feeling from that folder (`faces`), official stills of a film or show (`stills`), a channel's
 thumbnails by views (`channel`), cut-outs (`cut`), sharpening (`sharpen`), the picture model (`scene`, `blend`), his
 real head into a drawn scene (`headset`), the builder (`build`: a thumbnail from a recipe), the checks (`check`),
-the blind critic (`gravity-critic`). Not yet: the face bank from his posed clip, titles and descriptions, the
+the blind critic (`gravity-critic`), the trends of the week (`trends`), three titles and a description with their checks and
+a page to copy from (`texts`, GR-001 phase 4). Not yet: the face bank from his posed clip, the
 gaming series layout, learning from test results by itself. The plan and its phases: task GR-001 in Vishwakarma-HQ.
 
 ## The owner's standing rules (always)
@@ -49,6 +51,13 @@ Every thumbnail follows `knowledge/designer-rules.md`, after his own wishes in `
   what is weak; never praise your own picture.
 - **His verdict and the test's result go into `knowledge/lessons.md`** every time, so the same mistake is not made
   twice. A new rule for everyone needs his yes (rule 2).
+
+## The rules for titles and descriptions (always)
+`knowledge/packaging-playbook.md`, after his own wishes. In short: three titles with three angles, each paired with one
+thumbnail whose words it doesn't repeat; each true to a line of the finished video; the strongest words first, the game or
+film named; length is free up to 100 letters and gives no warning; no episode number in gaming; the first two lines of the
+description say what the video is. His test decides. EditKaro's `final/` is never written: the texts wait in
+`final/thumbnail/` in the form EditKaro takes.
 
 ## Project rules
 - **New work is a task first** in Vishwakarma-HQ, cloned next to this folder (`../Vishwakarma-HQ`, folder

@@ -68,3 +68,17 @@ his own stream.
 - The with-face and without-face versions still share one layout and one right half.
 - His photo in 4a is a talking frame, not a posed reaction: the face bank will give real expressions.
 - Both 4a and 4b are dark beside bright gaming thumbnails (brightness 0.20 of 1).
+
+# Titles
+
+One row per video: what was written, his words, what the test said. Rules: [packaging-playbook.md](packaging-playbook.md).
+
+| Video | Titles | His words | Test |
+|---|---|---|---|
+| Eight gaming videos from his streams (28 Dec 2026), first round | half English sentences, or a summary of the video, some with the episode number | "I don't like their title ... use creative titles" | - |
+| The same eight, second round | a set-up and its turn in Hinglish about one real moment, one emoji, the game's name last, no number; descriptions in English | no objection so far: ask him | waiting: one title each, no test yet |
+| One gaming video and one film review, as a try (30 Dec 2026) | the first with three titles for three thumbnails; a stranger's look changed three of the six (a word with two meanings, "the bag" said without its story, a promise that was one joke) | not shown yet | - |
+
+**What came of it**
+- A summary is no title. One moment is.
+- Hinglish hook, English description (his wish, 28 Dec).
