@@ -22,7 +22,9 @@ itself refuses has to be changed.
    correct one. [O, C]
 8. **Capitals and emoji change nothing measurable.** One emoji for the feeling, one or two words in capitals for
    weight; more is noise. [C, Y]
-9. **No empty words:** "gameplay", "full video", "must watch", "epic", "part of my journey". [D]
+9. **A stranger understands it at once.** No word with a second meaning, no "the bag" that says nothing before the video is
+   seen, and the promise is a part of the video worth the click, not one line of it. [D]
+9a. **No empty words:** "gameplay", "full video", "must watch", "epic", "part of my journey". [D]
 
 ## Three titles, three angles
 
@@ -32,7 +34,7 @@ thumbnail that says its other half.
 | Angle | What it does | When |
 |---|---|---|
 | `moment` | one strange or funny thing that really happened, set-up and turn ("Lanka Jalane Gaya, Poonch Jal Gayi") | the usual first choice in gaming |
-| `search` | what people type: "<Film> Movie Review", "<Game> Hindi" with one word of why | the usual first choice for a film in its first days |
+| `search` | what people type: "<Film> Movie Review", "<Game> Hindi" with one word of why | one of the three for every film |
 | `question` | a question the video answers | good in gaming; in film when the video really decides something |
 | `stakes` | what could be lost, before it is known how it ends | a mission, a boss, a challenge |
 | `verdict` | what he thinks, held back a little ("10/10 ho sakti thi, bas ek galti") | reviews |
@@ -49,8 +51,9 @@ The title he would bet on goes first: with no winner in the test, the first one 
 
 ## Films, series, anime
 
-14. **One of the three is the plain searched title,** and in the film's first days it goes first: "<Film> Movie Review",
-    "<Film> Ending Explained", with "Spoiler" when there are spoilers. [C]
+14. **One of the three is the plain searched title:** "<Film> Movie Review", "<Film> Ending Explained", with "Spoiler" when
+    there are spoilers. It is the strongest on big channels. On a small one it stands among hundreds with the same words, so
+    it is tested, not put first by itself. [C, D]
 15. **The verdict is hinted, not given away.** The rating stays in the video. [D]
 16. Names of real people only for what the video says about them. [D]
 

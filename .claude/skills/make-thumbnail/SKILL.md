@@ -18,7 +18,9 @@ subfolder `pictures/` for sources. Nothing of it goes into this repo. Speak to h
 - A video edited with EditKaro: `python run.py video "<project folder>"`. It prints the exact title, the main
   point, the mood, the strongest lines and who is in it, and saves `about-the-video.md`.
 - Any other video: ask once, in one message: the exact title, what the video is about, its main point or verdict.
-- No title yet: ask for it. The words on the picture must not repeat it.
+- No title yet: write three with the `write-titles` skill first (title and thumbnail are planned as pairs). The words on
+  the picture must not repeat their title. Titles there already (`texts.json` in the thumbnail folder): make the three
+  thumbnails for those three.
 
 ## Step 2: think (no pictures yet)
 - Write 3 ideas, each one sentence ("the hero afraid of the villain's eye"), each with: the two things that meet,
@@ -69,7 +71,8 @@ subfolder `pictures/` for sources. Nothing of it goes into this repo. Speak to h
 ## Step 6: show him
 - All three with their full paths, each also built with `--no-words`.
 - For each: the idea in one sentence, and **what is weak**, honestly. Say which one you would pick and why.
-- Remind him: all three go into YouTube's test; ask him for the result when it ends.
+- Remind him: all three go into YouTube's test, each with its own title (`python run.py texts "<project>" --check` makes
+  the page with the pairs); ask him for the result when it ends.
 - A change he asks for touches only what he points at ("other words": `build ... --words "ONE" "TWO"`).
 
 ## Step 7: learn

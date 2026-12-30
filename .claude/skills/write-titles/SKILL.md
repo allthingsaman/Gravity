@@ -25,7 +25,7 @@ into this repo, and nothing else in EditKaro's folder is changed. Speak to him i
 - Write down 6 to 10 moments for yourself: what is strange, funny, lost, at stake, or finally decided. Each with its line.
 - From the best of them write about ten titles, in the video's language. Say each aloud as he would tell it to a friend.
   Throw away what explains, what could stand on any video, and what gives the ending away.
-- Keep **three with three angles** (the playbook's table). A film in its first days: one is the plain searched title.
+- Keep **three with three angles** (the playbook's table). For a film one is the plain searched title.
   Let their lengths differ. Put the one you would bet on first: with no winner in the test, the first one stays.
 - **Pair each with a thumbnail** (`without-face`, `with-face`, `trend`): the picture shows one half, the title says the
   other. Thumbnails already made: choose the title that fits each. Not made yet: write in one line what the picture
@@ -43,6 +43,9 @@ into this repo, and nothing else in EditKaro's folder is changed. Speak to him i
   and `from` (the line its promise comes from).
 - `python run.py texts "<project folder>" --check`. Change every `MUST`. Read every `LOOK` and decide: change it, or know
   why it stays. **Read the line printed beside each title: does the video keep that promise?**
+- **A stranger reads them:** one fresh `gravity-title-reader` helper gets the three titles in mixed order and two or three
+  sentences on what is in the video, nothing else. Change what it finds unclear or doubtful; its own wordings are ideas,
+  not orders (it knows the video from three sentences: check each word against the lines). One round.
 - The check then makes `texts.html` (his page) and `post-texts.json` (what EditKaro's `post` can take).
 
 ## Step 5: show him
