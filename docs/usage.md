@@ -25,6 +25,8 @@ the sources. Nothing of yours goes into this repo.
 | `headset <scene> <photo> <cut-out> <out.png>` | your real head over the stand-in in a drawn scene | 5 s |
 | `build <recipe.json>` | the thumbnail from its recipe (`--no-words`, `--words "ONE" "TWO"`, `--out <file>`) | 5 s |
 | `check <a.jpg> <b.jpg> <c.jpg> --title "<title>" --like movies` | the sheet `check.jpg` and the measured facts; `--like` picks the neighbours from reference folders with that word in their name (movies, gaming) | 5 s |
+| `texts "<edit folder>"` | what Claude reads before it writes the titles and the description: what the video is about, the texts and thumbnails there are, every line of the finished video with its number and its time; saved as `texts-input.md` | 2 s |
+| `texts "<edit folder or any folder>" --check` | the checks on `texts.json` (below); when nothing is broken it makes `texts.html`, the page to copy from, and `post-texts.json`, the file EditKaro can take | 2 s |
 | `test` | Gravity's own tests | seconds |
 
 ## The settings
@@ -35,10 +37,46 @@ the sources. Nothing of yours goes into this repo.
 | `size` | the thumbnail's size (2560 x 1440) |
 | `font` | the words' font file |
 | `versions` | which versions are made for every video: `["without-face", "with-face", "trend"]` |
+| `texts.titles` | how many titles are written for a video: 3, one for each thumbnail; `1` = one title, as before |
+| `texts.letters` | `"roman"`: Hindi is written in Roman letters, and the check tells you about Hindi letters; `"any"`: it says nothing |
+| `texts.description_language` | `"english"`: the check tells you when the description reads as Hinglish; empty: any language |
 | `tools` | the paths of the big tools (`docs/installation.md`) |
 | `keys_file`, `key_names` | a file with your keys and the names to look for in it |
 | `references` | the folder of other channels' thumbnails for the check |
 | `face_bank` | the folder of your posed expressions |
+
+## Titles and the description
+Say **"write the titles for <video>"**. Claude reads `texts-input.md` and writes `texts.json` into the video's
+`final/thumbnail/` folder (for a video that was not edited with EditKaro: into the folder you name):
+
+```json
+{"subject": ["Lanka Ka Pul", "Ramayan"],
+ "kind": "review",
+ "youtube": {
+   "titles": [{"text": "Paanch Din Mein Samundar Paar | Ramayan", "angle": "moment", "thumbnail": "without-face", "from": "L170"},
+              {"text": "Lanka Ka Pul Kaise Bana?", "angle": "search", "thumbnail": "with-face", "from": "L4"},
+              {"text": "Kumbhakarna Ko Kaun Jagayega | Ramayan", "angle": "question", "thumbnail": "trend", "from": ["L221", "L223"]}],
+   "description": "the text only: no chapters, no hashtags, no credits",
+   "hashtags": ["#Ramayan"], "tags": ["ramayan", "lanka ka pul"]},
+ "facebook": {"text": "..."},
+ "chapters": [{"at": "L4", "title": "Nal has a plan"}]}
+```
+
+- `subject`: the names people search for; a title has to say one of them. `kind`: `gaming` allows capitals.
+- `from`: the line of the video the title's promise comes from (one or several). The check prints that line beside the
+  title, so you can see that the video keeps the promise.
+- `chapters`: line numbers. The times in the finished video are worked out, with the opening and every stop counted.
+
+`--check` says **MUST** when YouTube would refuse or ignore something, or when it is unfinished: an empty title or one over
+100 letters, `<` or `>`, a description over 5,000 letters with everything in it, more than 60 hashtags or one with a
+space, tags over 500 letters together, chapters YouTube would not show, a `[YOUR EMAIL]` left in. Then no page is made.
+**LOOK** is a rule of ours and you decide: two titles that say the same, a title that repeats its thumbnail, a promise
+without a line, "Episode 4" before the hook, a description copied from another video, and a few more. The length of a
+title is only shown.
+
+`texts.html` opens with a double click: the three titles beside their thumbnails, the description with its chapter times,
+the tags and the Facebook text, each with a Copy button, and how to test all three in YouTube Studio. `post-texts.json`
+is what EditKaro's `post` reads from the `final/` folder; Gravity never puts it there itself.
 
 ## His head in a drawn scene
 Only when an idea needs a scene no real picture gives, with you inside it.
