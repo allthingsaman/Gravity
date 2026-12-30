@@ -42,6 +42,7 @@ the top. So a recipe works at any size.
 |---|---|
 | `picture` | the file, beside the recipe |
 | `crop`, `mirror` | the part to use; `true` flips it left to right (never when it has words or a logo in it) |
+| `cutout` | the picture's cut-out (`python run.py cut`): only the character's shape is laid in, not the still's own background. For a game or film character who stands in a new scene |
 | `width` or `height` | its size as a part of the frame's (1.34 = bigger than the frame: a close-up) |
 | `anchor` | one point of the picture (an eye, a face's middle), as parts of the picture |
 | `at` | where that point goes in the frame |
@@ -62,6 +63,7 @@ the top. So a recipe works at any size.
 | `hide_mic`, `hide_hands` | paints dark cloth over a clip-on mic on the collar, and over hands cut by the bottom edge |
 | `side_shade`, `side_light` | how much darker the far side of the face gets (0.24), how much of the light's colour the near side gets (0.20) |
 | `edge_light`, `edge_glow`, `wrap` | the thin light on the edge that faces the light (0.16: keep it low, a bright line looks like a sticker), its glow, the background's colour on the edges |
+| `shadow` | the soft dark shape behind the person (0.55 fits a dark scene). In a bright scene (a sky) set it low, about 0.10: there it looks like a dirty cloud |
 | `brightness`, `contrast`, `saturation`, `face_lift`, `face_crisp` | fine tuning; the usual values work for a dark scene |
 
 ### light: a pool of light painted on what is there

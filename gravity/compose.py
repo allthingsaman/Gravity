@@ -120,6 +120,15 @@ def picture(F, L):
     if L.get('fade_bottom'):
         la *= (np.clip(((y0 + mh - H * start) - yr) / (H * L['fade_bottom']), 0, 1) ** 1.4)[:, None]
     la = cv2.GaussianBlur(la, (0, 0), 6)
+    if L.get('cutout'):              # a character cut out of its still (python run.py cut): only that shape is laid in
+        cut = read(F.file(L['cutout']), cv2.IMREAD_UNCHANGED)
+        if cut.ndim != 3 or cut.shape[2] != 4:
+            raise SystemExit(f'{L["cutout"]} is not a cut-out (it has no see-through part). Make it with: python run.py cut')
+        ca = cv2.resize(_prepare(cut, L)[..., 3], (mw, mh), interpolation=interp)
+        ca = cv2.GaussianBlur(cv2.erode(ca, np.ones((5, 5), np.uint8)), (0, 0), 1.6).astype(np.float32) / 255
+        shape = np.zeros((H, W), np.float32)
+        shape[ys:ye, xs:xe] = ca[ys - y0:ye - y0, xs - x0:xe - x0]
+        la *= shape
     layer = layer * L.get('brightness', 1.0)
     if L.get('saturation') is not None:
         g = cv2.cvtColor(np.clip(layer, 0, 1), cv2.COLOR_BGR2GRAY)[..., None]
@@ -231,7 +240,7 @@ def person(F, L):
     h_rgb = screen(h_rgb, wrap * inner[..., None] * L.get('wrap', 0.30))
     # a soft dark shape behind, so the person stands off what is behind
     shadow = cv2.GaussianBlur(np.roll(h_al, int(40 * d), axis=1), (0, 0), 60)[..., None]
-    pic = F.pic * (1 - 0.55 * shadow)
+    pic = F.pic * (1 - L.get('shadow', 0.55) * shadow)       # in a bright scene (a sky) set it low: there it is a dirty cloud
     pic = h_rgb * h_al[..., None] + pic * (1 - h_al[..., None])
     F.pic = screen(pic, (bloom * L.get('edge_glow', 0.03))[..., None] * LIGHT)
     F.facts['faces'].append({'who': L.get('who', 'the owner'), 'from': 'person', 'centre': [round(cx), round(cy)],

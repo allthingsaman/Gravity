@@ -1,5 +1,16 @@
 # Changelog
 
+## After 0.2.0 (28 Dec 2026): a bright scene
+
+Found while making the first gaming thumbnails (a bright evening sky instead of a dark room). Two new keys;
+recipes without them build exactly as before.
+
+- A `picture` layer takes a `cutout` (the file `python run.py cut` made from the same picture): only the
+  character's shape is laid in, so a game or film character can stand in a new scene without the still's own
+  background around it.
+- A `person` layer takes `shadow`: how strong the soft dark shape behind the person is (0.55 as before). On a
+  bright sky that shape is a dirty cloud; about 0.10 there.
+
 ## 0.2.0 (24 Dec 2026): three thumbnails, and what works in India
 
 The owner's ask: "we cannot depend on what we like, we have to find what the audience likes", and three thumbnails

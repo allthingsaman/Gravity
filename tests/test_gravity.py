@@ -101,6 +101,25 @@ class Build(Folder):
             compose.build(r, self.dir)
         self.assertIn('cut-out', str(e.exception))
 
+    def test_a_picture_with_a_cut_out_lays_in_only_its_shape(self):
+        cut = np.dstack([clouds(400, 500, seed=2), np.zeros((500, 400), np.uint8)])
+        cut[:, :200, 3] = 255                                    # only the left half of the thing is the character
+        write(self.dir / 'thing-cut.png', cut)
+        r = recipe(words=[], finish={'grain': 0, 'dark_corners': 0})
+        r['layers'] = [r['layers'][0], {'kind': 'picture', 'picture': 'thing.jpg', 'cutout': 'thing-cut.png',
+                                        'width': 0.5, 'align': 'right', 'anchor': [0.5, 0.5], 'at': [0.7, 0.5]}]
+        with_cut, _ = compose.build(r, self.dir)
+        r2 = recipe(words=[], finish={'grain': 0, 'dark_corners': 0})
+        r2['layers'] = [r2['layers'][0]]
+        alone, _ = compose.build(r2, self.dir)
+        a, b = np.asarray(with_cut).astype(int), np.asarray(alone).astype(int)
+        self.assertLess(np.abs(a[:, 520:] - b[:, 520:]).mean(), 1)        # the see-through half: the background shows
+        self.assertGreater(np.abs(a[:, 340:440] - b[:, 340:440]).mean(), 5)   # the character's half is laid in
+        write(self.dir / 'thing-cut.png', clouds(400, 500, seed=2))        # no see-through part
+        with self.assertRaises(SystemExit) as e:
+            compose.build(r, self.dir)
+        self.assertIn('cut-out', str(e.exception))
+
     def test_every_word_style_draws(self):
         from PIL import Image
         for style in words.STYLES:

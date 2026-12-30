@@ -34,7 +34,37 @@ Add to it every time he gives a verdict or a test ends. A rule that holds for ev
 - In a picture made of two stills, the face is what must be bright; the room behind it must be darker than it.
 - The two versions were the same layout with another face on the left: they should differ in idea (rule 27).
 
-**Still open**
+## A gaming video: the girlfriend comes out of jail, his pocket is empty (28 December 2026)
+
+The first thumbnail in a bright scene (an evening sky), and the first with a game character cut out of a frame of
+his own stream.
+
+| Version | What it was | His words | Numbers |
+|---|---|---|---|
+| 1, with his face | his own idea: he on the left with two thumbs up and a straight face, the girlfriend in orange jail clothes on the right, a prison gate at dusk behind (drawn by the picture model, no people), the words "GIFT KAHAN HAI?" | waiting for his verdict | - |
+
+**What the blind critic caught** (two rounds, 6 and 6.5 of 10)
+- A person from a room photo in front of a plain sky still reads as a studio backdrop, even when the sky has
+  depth further right. Something of the scene must stand right behind him (here: palms and a wire fence).
+- Two lights give a paste away faster than anything: he flat and cool from the front, she in hard orange sun. The
+  sun's side and colour were taken from the game picture (it cannot be mirrored without her looking away), and he
+  was lit to match it: warm on the sun's side, darker and violet on the other, the shirt's red calmed.
+- A game character half in shadow is a brown patch at phone size. Her shadows were opened, and a frame was taken
+  where more of her face is in the light.
+- She looked at the camera in the picture he had picked, so the question had no speaker. A frame a few seconds
+  later in his stream has her looking sideways toward him: looked for in the stream itself, found.
+- The whole frame of the stream held more of her body than the small crop: look at the source before making a
+  small crop big.
+- Still open after two rounds: the critic wants a face with a feeling (panic, a forced grin) instead of the
+  straight face. The straight face is his idea and the joke; his test decides. Also open: the screen's reflection
+  in his glasses, his hands a little blurred from moving, her skin soft because the frame is small.
+
+**What I changed in his idea, and told him**
+- The sun comes from the left, not the right: her real picture is lit from the left.
+- The words sit top centre, not top right: her head needs the right side to be big enough to read.
+- No wallet with a moth: from the chest up there is no ground for it to lie on, and it would be a fourth thing.
+
+**Still open** (the film review above)
 - The with-face and without-face versions still share one layout and one right half.
 - His photo in 4a is a talking frame, not a posed reaction: the face bank will give real expressions.
 - Both 4a and 4b are dark beside bright gaming thumbnails (brightness 0.20 of 1).
