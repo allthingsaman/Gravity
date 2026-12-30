@@ -13,7 +13,8 @@ def _load(p):
         return None
 
 
-def about(project, out=None):
+def text_of(project):
+    """What the video is about, as text (nothing is printed or saved)."""
     project = Path(project)
     pj = _load(project / 'project.json')
     if pj is None:
@@ -50,7 +51,11 @@ def about(project, out=None):
     has_faces = (project / 'read' / 'face-hands.json').exists()
     L += ['', '## His face', ('EditKaro measured his feelings in this video: `python run.py faces "' + str(project) + '"` makes the frames.')
           if has_faces else 'No reading of his face in this folder: use the face bank.']
-    text = '\n'.join(L) + '\n'
+    return '\n'.join(L) + '\n'
+
+
+def about(project, out=None):
+    project, text = Path(project), text_of(project)
     out = Path(out) if out else project / 'final' / 'thumbnail' / 'about-the-video.md'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding='utf-8')
