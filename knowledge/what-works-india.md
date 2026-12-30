@@ -76,8 +76,9 @@ a paused scene; one face hidden by pixels as a mystery; a crying face or crying 
 
 ## 4. Hindi gaming channels and live streams
 
-Seen on seven channels, 168 thumbnails, and one channel's 24 live streams. The owner's face is on every gaming and
-live thumbnail of his; this is the kind of video where the material agrees with that.
+Seen on seven channels, 168 thumbnails, and one channel's 24 live streams. The owner's face is the usual
+choice on his gaming and live thumbnails, not a rule: these seven channels always show the host, world-wide only about
+one gaming thumbnail in five shows a real face, and one of his three is always without it (30 Dec 2026).
 
 | What | How often | Does it separate the hits from the rest? |
 |---|---|---|

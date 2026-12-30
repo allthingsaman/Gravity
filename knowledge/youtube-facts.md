@@ -55,7 +55,7 @@ Things change: check these again when a thumbnail depends on one (the rule of th
 **Rules that can hurt**
 - A thumbnail that makes viewers expect something the video does not have can be removed (then a warning, then a
   strike). In India very misleading titles and thumbnails are removed, news first.
-- Blood or gore meant to shock can put an age limit on the video.
+- Blood or gore meant to shock can put an age limit on the video, and a video with an age limit cannot be tested.
 - Film stills and posters in a review are used under fair use / fair dealing, decided case by case. Strikes for a
   thumbnail are rare but possible. Gravity warns, the owner decides.
 
