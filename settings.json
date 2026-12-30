@@ -2,6 +2,7 @@
   "size": [2560, 1440],
   "font": "C:/Windows/Fonts/impact.ttf",
   "versions": ["without-face", "with-face", "trend"],
+  "texts": {"titles": 3, "letters": "roman", "description_language": ""},
   "tools": {
     "cutout_model": "",
     "sharpen": "",

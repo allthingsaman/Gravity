@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-HELP = """Gravity: thumbnails made on your own computer, from real pictures.
+HELP = """Gravity: thumbnails made on your own computer, from real pictures, and the titles and the description that go with them.
 
   python run.py video <EditKaro project folder>            what the video is about (EditKaro already understood it)
   python run.py faces <EditKaro project folder | folder of photos> [<out folder>]   your face: frames by feeling, to choose
@@ -21,6 +21,8 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures.
   python run.py headset <scene> <your photo> <your cut-out> <out.png> [--grow 1.05] [--core <blended> <final>]
   python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"]   the thumbnail from its recipe
   python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"] [--like movies]   the checks before you see it
+  python run.py texts <EditKaro project folder>            what Claude reads before it writes the titles and the description
+  python run.py texts <project or folder> --check          the checks on texts.json, then the page to copy from (texts.html)
   python run.py test                                       Gravity's own tests
 
 Every video gets three thumbnails: without your face, with it, and one that rides a trend (settings "versions").
@@ -133,6 +135,15 @@ def main(argv=None):
         a = p.parse_args(rest)
         from . import check
         check.check(a.pictures, a.title, a.out, a.like)
+    elif cmd == 'texts':
+        p.add_argument('project'); p.add_argument('--check', action='store_true')
+        a = p.parse_args(rest)
+        from . import texts
+        if hasattr(sys.stdout, 'reconfigure'):
+            sys.stdout.reconfigure(encoding='utf-8')       # titles hold emoji; a Windows window may not know them by itself
+        if a.check:
+            return texts.check(a.project)
+        texts.write_input(a.project)
     elif cmd == 'test':
         import unittest
         root = Path(__file__).resolve().parent.parent

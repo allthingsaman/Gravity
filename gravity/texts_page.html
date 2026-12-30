@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}}</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f4f1;--card:#fff;--ink:#1c1b19;--soft:#66625b;--line:#dedad2;--button:#1c1b19;--on:#fff;--look:#8a5200}
+@media (prefers-color-scheme:dark){:root{--bg:#161513;--card:#211f1c;--ink:#f1eee8;--soft:#a8a297;--line:#38352f;--button:#f1eee8;--on:#161513;--look:#f0b45c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI","Nirmala UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.1rem;margin:0 0 16px;color:var(--soft);font-weight:600}
+h2{font-size:1.5rem;line-height:1.25;margin:0;overflow-wrap:anywhere}
+h3{font-size:1.1rem;margin:0}
+.pair,section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.seen img,.none{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;object-fit:cover}
+.none{display:grid;place-items:center;border:1px dashed var(--line);color:var(--soft)}
+.which{margin:0 0 6px;color:var(--soft)}
+.which b{display:inline-block;min-width:1.7em;margin-right:6px;padding:0 6px;border-radius:6px;background:var(--button);color:var(--on);text-align:center}
+.row,.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row{margin:12px 0 0;color:var(--soft)}
+.head{justify-content:space-between}
+.said,.note{margin:12px 0 0;color:var(--soft);font-size:.92rem;overflow-wrap:anywhere}
+.text{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+button{min-height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--button);color:var(--on);font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible{outline:3px solid var(--look);outline-offset:2px}
+.look h3{color:var(--look)}
+ul,ol{margin:10px 0 0;padding-left:1.4em}
+li{margin:4px 0;overflow-wrap:anywhere}
+@media (min-width:720px){.pair{grid-template-columns:320px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Titles and description, ready to copy</h1>
+{{pairs}}
+{{look}}
+{{description}}
+{{tags}}
+{{facebook}}
+{{how}}
+</main>
+<script>
+function byHand(text) {                       // a page opened by a double click may not use the clipboard directly
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.style.cssText = 'position:fixed;top:0;left:-9999px';
+  document.body.appendChild(box);
+  box.select();
+  let done = false;
+  try { done = document.execCommand('copy'); } catch (e) { done = false; }
+  box.remove();
+  return done;
+}
+document.addEventListener('click', async function (e) {
+  const button = e.target.closest('button[data-copy]');
+  if (!button) return;
+  const text = document.getElementById(button.dataset.copy).textContent;
+  let done = true;
+  try { await navigator.clipboard.writeText(text); } catch (err) { done = byHand(text); }
+  button.focus();
+  button.textContent = done ? 'Copied' : 'Mark the text and copy it';
+  setTimeout(function () { button.textContent = 'Copy'; }, 1800);
+});
+</script>
+</body>
+</html>
