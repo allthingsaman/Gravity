@@ -299,6 +299,13 @@ class Files(Texts):
             self.assertIn(part, page)
         self.assertNotIn('Have a look at', page)
 
+    def test_the_facebook_text_on_the_page_names_the_makers_too(self):
+        self.save(self.dir / 'final' / 'post.json', {'clips': [{'text': {'youtube': {'description': 'Text\n\n0:00 One\n0:30 Two\n\nMusic:\n"Veena" by Narad'}}}]})
+        self.run_check(lambda t: None)
+        page = (self.folder / 'texts.html').read_text(encoding='utf-8')
+        self.assertIn('Five days, one bridge.\n\nMusic:\n&quot;Veena&quot; by Narad', page)
+        self.assertEqual(json.loads((self.folder / 'post-texts.json').read_text(encoding='utf-8'))['facebook'], {'text': 'Five days, one bridge.'})   # EditKaro adds them
+
     def test_a_title_with_quotes_and_curly_brackets_stays_as_it_is(self):
         pair = {'letter': 'A', 'title': '"Pul" & {{tags}} 😴', 'thumbnail': '', 'picture': None, 'said': []}
         page = texts_page.html([pair], 'Text', '', [], '', [{'about': 'Title A', 'what': 'many', 'value': '<3>'}])

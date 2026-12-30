@@ -373,7 +373,8 @@ def check(target):
               'said': [by[n] for n in edit.numbers(t.get('from')) if n in by]} for k, t in enumerate(data['titles'])]
     notes = ['EditKaro adds the music and clip credits when it hands the video over.'] if project and not credit else []
     notes += [edit.NO_TIMES] if kept is None else []
-    texts_page.write(folder / 'texts.html', pairs, full, ' '.join(notes), data['tags'], data['facebook'], looks)
+    facebook = '\n\n'.join(x for x in (data['facebook'], credit) if x) if data['facebook'] else ''      # EditKaro adds the credits there too
+    texts_page.write(folder / 'texts.html', pairs, full, ' '.join(notes), data['tags'], facebook, looks)
     print(f'\nNo MUST, {len(looks)} LOOK. The page to copy from: {folder / "texts.html"}\nFor EditKaro: {folder / "post-texts.json"}')
     return 0
 
