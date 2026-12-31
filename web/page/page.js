@@ -73,6 +73,16 @@ function ahead(p) {                       /* where the hand is, seen from the pi
   const t = a.times / b.times, [px, py] = p.pivot;
   return (x, y) => [px + (x - px) * t, py + (y - py) * t];
 }
+let copy = null;                          /* the picture without what lies in front of the piece: its copy must not carry a second head or a second word along */
+function alone(p, w, h) {
+  if (copy && copy.of === pic.kept && copy.id === p.id) return copy.sheet;
+  const c = document.createElement('canvas'), d = c.getContext('2d'), k = pic.kept.naturalWidth / w;
+  c.width = pic.kept.naturalWidth; c.height = pic.kept.naturalHeight; d.drawImage(pic.kept, 0, 0); d.scale(k, k);
+  d.globalCompositeOperation = 'destination-out'; d.lineWidth = 6; d.lineJoin = 'round';
+  for (const q of pieces.slice(pieces.indexOf(p) + 1)) if (q.lines && !q.hidden) { const s = line(q, still); d.fill(s); d.stroke(s); }
+  copy = {of: pic.kept, id: p.id, sheet: c};
+  return c;
+}
 function paint() {
   const w = over.clientWidth, h = over.clientHeight, k = window.devicePixelRatio || 1;
   if (over.width !== Math.round(w * k) || over.height !== Math.round(h * k)) { over.width = Math.round(w * k); over.height = Math.round(h * k); }
@@ -83,7 +93,7 @@ function paint() {
   const f = ahead(p), s = line(p, f);
   if (f !== still && pic.kept) {
     const [x0, y0] = f(0, 0), [x1, y1] = f(1, 1);
-    g.save(); g.clip(s); g.globalAlpha = .85; g.drawImage(pic.kept, x0 * w, y0 * h, (x1 - x0) * w, (y1 - y0) * h); g.restore();
+    g.save(); g.clip(s); g.globalAlpha = .85; g.drawImage(alone(p, w, h), x0 * w, y0 * h, (x1 - x0) * w, (y1 - y0) * h); g.restore();
     for (const q of pieces.slice(pieces.indexOf(p) + 1)) if (q.lines && !q.hidden) { g.save(); g.clip(line(q, still)); g.drawImage(pic.kept, 0, 0, w, h); g.restore(); }      /* what is in front stays in front */
   }
   edge(s, 2, '#ffd21f');
