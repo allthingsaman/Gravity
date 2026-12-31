@@ -301,9 +301,10 @@ def L_person(layer):
     return layer['kind'] == 'person'
 
 
-def same_finish(pic, layers, dot=1.0, grain=0.012, seed=7):
+def same_finish(pic, layers, dot=1.0, grain=0.012, seed=7, part=1):
     """The last step: black, shadow colour and grain of the main photo for every layer. `layers`: bottom first, each {'kind', 'who', 'al' (0 to 1, as
-    large as the picture), 'photo': a real picture or only shapes}. Returns (picture, facts)."""
+    large as the picture), 'photo': a real picture or only shapes}. Returns (picture, facts). `part` below 1: the picture is built smaller than it is;
+    then its grain is finer than its dots and stays out."""
     pic = pic.astype(np.float32)
     seen, main = visible(layers)
     facts = []
@@ -343,6 +344,8 @@ def same_finish(pic, layers, dot=1.0, grain=0.012, seed=7):
                 k = 1 - s * (1 - np.where(c > most, (most + (c - most) * 0.55) / np.maximum(c, 1e-3), 1.0))
                 g = (pic @ GREY)[..., None]
                 pic = g + (pic - g) * k[..., None]
+    if part < 1:
+        return pic, facts
     # the grain
     y = pic @ GREY
     light = cv2.GaussianBlur(y, (0, 0), 4 * dot)

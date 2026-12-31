@@ -25,13 +25,13 @@ def _oval(shape, face, up=0.0, side=0.0):
     return m
 
 
-def inside(img, to, W, H):
+def inside(img, to, W, H, found=None):
     """The faces in a real picture, found in the picture itself (in the finished one a cloud can look like a face), as boxes in the small frame.
-    `to`: (x0, y0, x1, y1) where the picture lies in the frame, in dots."""
+    `to`: (x0, y0, x1, y1) where the picture lies in the frame, in dots. `found`: the faces in it, when somebody looked already."""
     h, w = img.shape[:2]
     k, out = LOOK / W, []
     sx, sy = (to[2] - to[0]) / w * k, (to[3] - to[1]) / h * k
-    for f in faces(img, least=0.6):
+    for f in faces(img, least=0.6) if found is None else found:
         x, y, bw, bh = f['box']
         box = (to[0] * k + x * sx, to[1] * k + y * sy, bw * sx, bh * sy)
         c = f['points'].mean(0)

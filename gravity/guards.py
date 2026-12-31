@@ -465,7 +465,7 @@ def look(F, img):
         person = L.get('kind') == 'person'
         found = faces(laid, least=0.6)[:1 if person or L.get('cutout') else 3]
         who = L.get('who') or ('the owner' if person else f'the face in {L["picture"]}' if found else L['picture'])
-        out += _ends(F, s, cv2.resize(seen, (s['shape'].shape[1], s['shape'].shape[0]), interpolation=cv2.INTER_AREA), img, who)
+        out += [] if s.get('held') else _ends(F, s, cv2.resize(seen, (s['shape'].shape[1], s['shape'].shape[0]), interpolation=cv2.INTER_AREA), img, who)
         for f in found:
             c = f['points'].mean(0)
             if not (0 <= c[0] < w and 0 <= c[1] < h) or seen[int(c[1]), int(c[0])] < 0.5 or f['box'][3] < short * 0.10:
