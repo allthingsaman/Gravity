@@ -1,0 +1,18 @@
+{
+  "size": [2560, 1440],
+  "one_picture": true,
+  "light": [255, 205, 170],
+  "layers": [
+    {"kind": "backdrop", "picture": "smoke.jpg", "blur": 9, "level": 0.24, "tone": [0.80, 0.62, 0.55],
+     "spot": {"at": [0.20, 0.35], "size": [0.24, 0.60], "floor": 0.45, "gain": 0.9}},
+    {"kind": "picture", "picture": "one.png", "cutout": "one-cut.png", "height": 1.22, "anchor": [0.55, 0.28], "at": [0.215, 0.40],
+     "brightness": 1.12, "has_face": true, "who": "the one"},
+    {"kind": "strips", "box": [0.43, 0, 1, 1], "gap": 0.007, "lean": 0.06, "brightness": 0.95, "saturation": 0.85, "strips": [
+      {"picture": "many-1.jpg", "anchor": [0.50, 0.35], "at": [0.50, 0.40], "has_face": true, "who": "the first"},
+      {"picture": "many-2.jpg", "anchor": [0.50, 0.35], "at": [0.50, 0.40], "has_face": true, "who": "the second"},
+      {"picture": "many-3.jpg", "anchor": [0.50, 0.35], "at": [0.50, 0.40], "has_face": true, "who": "the third"},
+      {"picture": "many-4.jpg", "anchor": [0.50, 0.35], "at": [0.50, 0.40], "has_face": true, "who": "the fourth"}
+    ]}
+  ],
+  "finish": {"dark_corners": 0.35, "clarity": 0.14, "sharpness": 0.14}
+}

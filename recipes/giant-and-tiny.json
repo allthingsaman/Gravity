@@ -1,0 +1,14 @@
+{
+  "size": [2560, 1440],
+  "one_picture": true,
+  "light": [255, 190, 110],
+  "layers": [
+    {"kind": "picture", "picture": "giant.jpg", "width": 1.62, "anchor": [0.49, 0.33], "at": [0.64, 0.33],
+     "brightness": 1.12, "contrast": 1.10, "has_face": true, "who": "the giant"},
+    {"kind": "light", "mode": "lift", "at": [0.64, 0.33], "size": [0.10, 0.22], "strength": 0.30},
+    {"kind": "light", "mode": "shade", "at": [0.5, 1.0], "size": [0.9, 0.22], "strength": 0.55},
+    {"kind": "picture", "picture": "tiny.png", "cutout": "tiny-cut.png", "height": 0.62, "anchor": [0.50, 0.17], "at": [0.185, 0.555],
+     "brightness": 1.35, "has_face": true, "who": "the tiny one"}
+  ],
+  "finish": {"dark_corners": 0.35, "clarity": 0.14, "sharpness": 0.14}
+}
