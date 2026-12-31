@@ -276,7 +276,7 @@ def picture(F, L):
 def light(F, L):
     """A pool of light painted on the picture so far: "dodge" makes what is there brighter (a face that sits too
     dark), "lift" opens its shadows, "shade" makes a part darker, "screen" adds coloured light (the scene's colour on
-    a cheek)."""
+    a cheek), "away" takes a small spot of light out (a lamp's mirror image in the camera, beside a face)."""
     sp = _spot(F, L['at'], L['size'])[..., None] * L.get('strength', 0.2)
     mode = L.get('mode', 'dodge')
     if mode == 'dodge':
@@ -285,6 +285,13 @@ def light(F, L):
         F.pic = np.clip(F.pic, 0, 1) ** (1 - np.clip(sp, 0, 0.8))
     elif mode == 'shade':                # makes a part darker (a room that competes with the face)
         F.pic = F.pic * (1 - np.clip(sp, 0, 1))
+    elif mode == 'away':                 # the spot takes the brightness and colour of what lies around it; its own grain stays
+        far = _spot(F, L['at'], [v * 1.6 for v in L['size']])[..., None]
+        around, wide = np.clip((0.5 - far) * 4, 0, 1), max(F.W * L['size'][0], F.H * L['size'][1]) * 0.9
+        fill = cv2.GaussianBlur(F.pic * around, (0, 0), wide) / np.maximum(cv2.GaussianBlur(around, (0, 0), wide), 1e-4)[..., None]
+        grain = np.clip(F.pic - cv2.GaussianBlur(F.pic, (0, 0), 1.5 * F.dot), -0.03, 0.03)
+        k = np.clip(_spot(F, L['at'], L['size'])[..., None] * 2.2, 0, 1) * min(L.get('strength', 1.0), 1.0)
+        F.pic = np.clip(F.pic * (1 - k) + (fill + grain) * k, 0, 1)
     else:
         col = np.array(L['colour'][::-1], np.float32) / 255 if L.get('colour') else F.light
         F.pic = screen(F.pic, np.clip(sp, 0, 1) * col)

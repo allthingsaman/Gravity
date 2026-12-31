@@ -196,6 +196,20 @@ class Finish(unittest.TestCase):
         self.assertLess(np.abs(out[200:600, 600:640].mean() - pic[200:600, 600:640].mean()), 0.03)          # the bright part stays
 
 
+class Away(unittest.TestCase):
+    def test_a_spot_of_light_goes_and_the_rest_stays(self):
+        F = compose.Frame({'size': [640, 360], 'layers': []}, '.')
+        rng = np.random.default_rng(2)
+        clean = np.clip(np.linspace(0.15, 0.30, 640, dtype=np.float32)[None, :, None] + rng.normal(0, 0.012, (360, 640, 1)).astype(np.float32), 0, 1) * np.float32([1, 1, 1])
+        spot = np.exp(-(((F.xx - 320) / 12) ** 2 + ((F.yy - 180) / 12) ** 2))[..., None] * np.float32([0.7, 0.45, 0.1])
+        F.pic = np.clip(clean + spot, 0, 1)
+        was = F.pic.copy()
+        compose.light(F, {'mode': 'away', 'at': [0.5, 0.5], 'size': [0.035, 0.06]})
+        self.assertLess(np.abs(cv2.GaussianBlur(F.pic - clean, (0, 0), 3)).max(), 0.05)                    # as if the lamp had never been there
+        self.assertLess(np.abs(F.pic - was)[:, :220].max(), 1e-4)                                          # nothing changed further away
+        self.assertGreater((F.pic - cv2.GaussianBlur(F.pic, (0, 0), 1.5))[170:190, 310:330].std(), 0.004)  # and the grain is still there
+
+
 class Built(Guarded):
     def place(self, **recipe):
         r = self.recipe(eye_distance=0.10, at=[0.45, 0.45])
