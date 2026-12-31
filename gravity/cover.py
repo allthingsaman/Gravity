@@ -2,7 +2,8 @@
 
 The input is a finished clip from ClipKaro's output folder (settings "clips"; only read), an edit of EditKaro, or any video file. ClipKaro keeps
 the same clip without its captions beside the finished one ("clips" next to "edited"): the frames come from there, so no half sentence stands on
-them. The best frame = the sharpest one with the strongest feeling and open eyes; code sorts, a look at the sheet decides. That is an honest
+them. The best frame = the sharpest one with the strongest feeling and open eyes that look at the viewer, no screen in the glasses, no half word
+(moment.py says that beside each frame); code sorts, a look at the sheet decides. That is an honest
 cover of its own (half of the big channels use nothing else), and the start of a designed one: recipes/cover-*.json, knowledge/vertical.md."""
 import json
 import re
@@ -11,7 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import config, feeling, guards, origin
+from . import config, feeling, guards, moment, origin
 from .faces import frame
 from .pictures import faces, sheet, write
 
@@ -99,7 +100,7 @@ def _look(img):
     m = np.zeros(grey.shape, bool)
     m[max(0, int(y)):int(y + bh), max(0, int(x)):int(x + bw)] = True
     g = feeling.guess(img, [v / k for v in f[0]['box']])
-    return {'face': True, 'sharp': guards.crisp(grey, m), 'feeling': g.get('feeling', ''), 'strong': round(1 - g['all'].get('calm', 0), 2) if g else 0.5,
+    return {'face': True, **moment.look(small, f[0]['points']), 'sharp': guards.crisp(grey, m), 'feeling': g.get('feeling', ''), 'strong': round(1 - g['all'].get('calm', 0), 2) if g else 0.5,
             'height': bh / small.shape[0], 'at': [(x + bw / 2) / small.shape[1], (y + bh / 2) / small.shape[0]], 'points': (f[0]['points'] / k).tolist()}
 
 
@@ -107,7 +108,7 @@ def mark(s):
     """How good a frame is as a cover, 0 to 1: a blurred one is worth nothing, then the feeling, then how large the face is."""
     if not s['face']:
         return float(np.clip((s['sharp'] - 1.7) / 0.9, 0, 1)) * (0.4 + min(s['light'] / 0.25, 1) * 0.3 + min(s['colour'] / 25, 1) * 0.3)
-    return float(np.clip((s['sharp'] - guards.FACE_SOFT + 0.2) / 0.6, 0, 1)) * (0.35 + 0.65 * s['strong']) * (0.6 + 0.4 * min(s['height'] / 0.22, 1)) * s.get('awake', 1)
+    return float(np.clip((s['sharp'] - guards.FACE_SOFT + 0.2) / 0.6, 0, 1)) * (0.35 + 0.65 * s['strong']) * (0.6 + 0.4 * min(s['height'] / 0.22, 1)) * s.get('awake', 1) * moment.worth(s)
 
 
 def _samples(video, most=240):
@@ -136,7 +137,9 @@ def best(video, out, most=12, apart=0.8):
     out, seen = Path(out), []
     for t, img in _samples(video):
         s = _look(img)
-        seen.append({'time': t, 'mark': mark(s), **s})
+        seen.append({'time': t, **s})
+    for s in moment.mid_word(seen):
+        s['mark'] = mark(s)
     with_face = [s for s in seen if s['face']]
     if len(with_face) >= max(3, len(seen) * 0.05):
         seen = with_face                                 # there is a face in it: that is what a cover shows
@@ -152,7 +155,7 @@ def best(video, out, most=12, apart=0.8):
                 img = frame(video, max(0, s['time'] + d))
             except SystemExit:
                 continue
-            q = _look(img)
+            q = {**_look(img), **({'word': s['word']} if 'word' in s else {})}
             if q['face'] == s['face']:
                 near.append((mark(q), max(0, s['time'] + d), img, q))
         if not near:
@@ -170,13 +173,29 @@ def best(video, out, most=12, apart=0.8):
         write(p, img)
         origin.mark(p, **{'from': 'owner'})
         tiles.append(img)
-        labels.append(f'{n} {s.get("feeling", "")} {s["time"]:.1f}s')
-        s.pop('points', None)
+        says = moment.words(s)
+        labels.append('\n'.join([f'{n} {s.get("feeling", "")} {s["time"]:.1f}s', *(says.split(', ') if says else [])]))
+        for k in ('points', 'wide', 'open', 'mouth'):
+            s.pop(k, None)
+        if says:
+            s['says'] = says
         rows.append({'n': n, 'file': p.name, **{k: round(v, 2) if isinstance(v, float) else v for k, v in s.items()}})
     h, w = tiles[0].shape[:2]
     write(out / 'frames.jpg', sheet(tiles, 6 if h > w else 3, (216, round(216 * h / w)) if h > w else (640, round(640 * h / w)), labels), 90)
     (out / 'frames.json').write_text(json.dumps(rows, indent=1), encoding='utf-8')
     return rows
+
+
+def _tell(rows):
+    """One line about the eyes, the glasses and the mouth on the sheet."""
+    seen = [r for r in rows if r.get('eyes') is not None]
+    if not seen:
+        if rows[0]['face']:
+            print('The sheet does not say where his eyes look: the points model of the face mover is not here (docs/installation.md).')
+        return
+    good = [r['n'] for r in seen if r['eyes'] == 'camera' and round(r['mirror'], 2) < moment.MIRROR and not r.get('word')]
+    print(('Eyes to the viewer, clean glasses and no half word: ' + ', '.join(str(n) for n in good) + '.') if good else
+          'No frame has all three: eyes to the viewer, clean glasses, no half word. Each one says what it lacks; another stretch of the recording may be better.')
 
 
 def _awake(img, s):
@@ -248,6 +267,7 @@ def start(source, out=None, number=None, most=12):
     rows = best(info['clean'], folder, most)
     print(f'{len(rows)} frames in {folder}. LOOK at frames.jpg and choose by number ('
           + ('the strongest first' if rows[0]['face'] else 'no face in this clip: the sharpest and most colourful ones') + ').')
+    _tell(rows)
     print(f'The frame itself as the cover: python run.py cover "{folder}" --take <number>. A designed one: recipes/cover-thing-words-face.json (gaming) or '
           'recipes/cover-still-and-face.json (film).')
     return folder

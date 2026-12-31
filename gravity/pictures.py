@@ -96,8 +96,10 @@ def sheet(tiles, cols, size=(640, 360), labels=None):
     for i, t in enumerate(tiles):
         t = cv2.resize(t[..., :3], size, interpolation=cv2.INTER_AREA)
         if labels:
-            cv2.putText(t, str(labels[i]), (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4)
-            cv2.putText(t, str(labels[i]), (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 1)
+            for n, line in enumerate(str(labels[i]).split('\n')):
+                at, big = (8, 22 + n * 20), 0.5 if n else 0.6
+                cv2.putText(t, line, at, cv2.FONT_HERSHEY_SIMPLEX, big, (0, 0, 0), 4)
+                cv2.putText(t, line, at, cv2.FONT_HERSHEY_SIMPLEX, big, (0, 255, 255), 1)
         out.append(t)
     while len(out) % cols:
         out.append(np.zeros_like(out[0]))
