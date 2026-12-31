@@ -24,6 +24,8 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
                                                            [--shirt] [--soft] [--fingers] [--colour 0.4]   a cleaner join (off = as before)
   python run.py alike <pictures of the person> -- <picture> ... [--source <the one it was made from>] [--sheet faces.jpg]
                                                            is it still the same person? a number for each picture
+  python run.py feel <feeling> <out.png> --game "<game>" --who "<character>"   the feeling the idea needs: a real picture, else a moved one
+  python run.py feel <feeling> <out.png> --from <picture> [--turn 10] [--nod -5]   shock, anger, grin, laugh, fear, calm (only turned)
   python run.py gate "<character>" <picture> --real <official pictures> [--source <the one it was made from>] [--drawn]
                                                            a known character must be that character: the number, then a blind look
   python run.py gate --look <folder>                       what the blind looks said: passes, or dropped
@@ -154,6 +156,16 @@ def main(argv=None):
         from . import alike
         r = alike.alike(a.pictures, b.pictures, a.source or b.source, a.sheet or b.sheet)
         return 0 if all(x['same'] for x in r['pictures']) else 1
+    elif cmd == 'feel':
+        p.add_argument('feeling'); p.add_argument('out'); p.add_argument('--from', dest='picture'); p.add_argument('--game'); p.add_argument('--who')
+        p.add_argument('--turn', type=float, default=0); p.add_argument('--nod', type=float, default=0); p.add_argument('--strength', type=float)
+        p.add_argument('--move', action='store_true'); p.add_argument('--real', nargs='+', default=[]); p.add_argument('--cpu', action='store_true')
+        p.add_argument('--game-character', action='store_true')
+        a = p.parse_args(rest)
+        from . import mover
+        r = mover.feel(a.feeling, a.out, a.picture, a.game, a.who, a.move, turn=a.turn, nod=a.nod, strength=a.strength,
+                       real=a.real, game_character=a.game_character, cpu=a.cpu)
+        return 0 if r else 1
     elif cmd == 'gate':
         p.add_argument('who', nargs='?'); p.add_argument('picture', nargs='?'); p.add_argument('--real', nargs='+', default=[])
         p.add_argument('--source'); p.add_argument('--drawn', action='store_true'); p.add_argument('--out'); p.add_argument('--look')

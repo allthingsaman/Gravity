@@ -5,6 +5,7 @@
   "texts": {"titles": 3, "letters": "roman", "description_language": ""},
   "headset": {"shirt": false, "soft": false, "fingers": false, "colour": 0.75},
   "gate": true,
+  "move_faces": true,
   "tools": {
     "cutout_model": "",
     "sharpen": "",

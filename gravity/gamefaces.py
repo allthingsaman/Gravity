@@ -169,7 +169,7 @@ def _save(folder, d):
     (folder / 'faces.json').write_text(json.dumps(d, indent=1, ensure_ascii=False), encoding='utf-8')
     for r in d['pictures']:
         if r.get('file'):
-            origin.mark(folder / r['file'], **{'from': 'game', 'kind': r['kind'], 'who': d.get('who', ''), 'page': r['page']})
+            origin.mark(folder / r['file'], **{'from': 'game', 'kind': r['kind'], 'who': d.get('who', ''), 'page': r.get('page', '')})
 
 
 def _pages(game, who, new):
