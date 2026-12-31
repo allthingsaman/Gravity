@@ -71,6 +71,16 @@ class Counting(unittest.TestCase):
         self.assertTrue(alike.judge(real, _print(1, 0.1), 0.75, source=0)['same'])
         self.assertFalse(alike.judge(real, _print(1, 1.5), 0.75, source=0)['same'])
 
+    def test_a_number_that_should_not_decide_alone_says_so_and_changes_no_verdict(self):
+        def r(best, to_source=None):
+            return {'best': best, 'to_source': to_source, 'same': best >= 0.77}
+        self.assertEqual(alike.note(r(0.90), 0.77), '')
+        self.assertEqual(alike.note(r(0.40), 0.77), '')
+        self.assertEqual(alike.note(r(0.40, 0.45), 0.77), '')
+        self.assertIn('near the mark', alike.note(r(0.78), 0.77))
+        self.assertIn('near the mark', alike.note(r(0.75), 0.77))
+        self.assertIn('strong feeling', alike.note(r(0.70, 0.89), 0.77))
+
     def test_the_command_wants_both_sides(self):
         for args in (['alike', 'a.jpg', 'b.jpg'], ['alike', '--', 'b.jpg'], ['alike', 'a.jpg', '--']):
             with self.assertRaises(SystemExit) as e:

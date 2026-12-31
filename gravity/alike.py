@@ -18,6 +18,7 @@ from .pictures import faces, read, sheet, write
 
 FLOOR = 0.75        # never a pass under this, however far apart the person's own pictures are
 LOOK = 1280         # the longest side the face is searched at
+WOBBLE = 0.03       # the same picture cut or sized a little differently gives numbers this far apart: so near the mark, look
 FACE = 224          # a bigger face is made this wide first: the model looks at 112 px, and big steps would flicker
 
 _rec = None
@@ -72,6 +73,15 @@ def judge(prints, one, mark, source=None):
             'same': best >= mark}
 
 
+def note(r, mark):
+    """When the number alone should not decide: a few plain words, else nothing. It never changes the verdict."""
+    if not r['same'] and r['to_source'] is not None and r['to_source'] >= mark and r['best'] < r['to_source']:
+        return 'close to the one it was made from: a strong feeling does this to real people too. Look at both'
+    if abs(r['best'] - mark) < WOBBLE:
+        return 'so near the mark that the next measure may say the other thing. Look at both'
+    return ''
+
+
 def alike(real, pictures, source=None, sheet_to=None, say=print):
     """`real`: pictures of the person. `pictures`: the ones to judge. `source`: the one of `real` they were made from."""
     real, pictures = [Path(p) for p in real], [Path(p) for p in pictures]
@@ -104,13 +114,15 @@ def alike(real, pictures, source=None, sheet_to=None, say=print):
         v, crop = print_of(read(p))
         if v is None:
             say(f'{p.name}: no face found')
-            out.append({'picture': str(p), 'best': None, 'to_source': None, 'same': False, 'numbers': []})
+            out.append({'picture': str(p), 'best': None, 'to_source': None, 'same': False, 'numbers': [], 'note': ''})
             continue
         r = judge(prints, v, mark, at)
-        r['picture'] = str(p)
+        r['picture'], r['note'] = str(p), note(r, mark)
         out.append(r)
         say(f'{p.name}: {r["best"]:.2f}  {"the same person" if r["same"] else "UNDER the mark: not proven the same person"}'
             + (f'  (to the picture it was made from: {r["to_source"]:.2f})' if r['to_source'] is not None else ''))
+        if r['note']:
+            say(f'  {r["note"]}')
         tiles.append(crop); labels.append(f'{r["best"]:.2f}' + ('' if r['same'] else ' under'))
     if sheet_to:
         write(sheet_to, sheet(tiles, 6, (224, 224), labels))

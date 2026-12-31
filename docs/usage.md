@@ -88,6 +88,10 @@ is what EditKaro's `post` reads from the `final/` folder; Gravity never puts it 
   hero's own official pictures gave 0.77 to 0.82, another character of the game 0.34 to 0.43.
 - "Under the mark" means **not proven**, not "another person": a strongly tilted head, dark glasses or a tiny face pull even
   a real picture down to 0.6 or 0.7.
+- Two notes tell you when the number should not decide alone: **near the mark** (within 0.03: the same picture, cut a
+  little differently, moves that much), and **close to the one it was made from** though under the mark with the others.
+  That second one is normal for a strong feeling: real people filmed calm and then shocked, laughing or angry gave 0.62 to
+  0.92 with themselves. The verdict stays the same; look at both pictures.
 - A pass is not a proof by itself: two of 21 faces the picture model drew (close relatives, not him) got 0.79 and 0.80. Use
   it on a real face that was moved, sharpened or set in; for a drawn face always look at the two side by side as well.
 - It measures who it is, nothing else: a face can pass and still look bent, blurred or pasted. Look at it too.

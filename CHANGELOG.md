@@ -5,7 +5,8 @@
 - `alike <real pictures of the person> -- <picture> ...`: is it still the same person? A number from code. The pass mark is the
   lowest number the person's own pictures give among each other, never under 0.75; the picture it was made from is shown,
   not counted (`--source`); `--sheet` puts the faces side by side. One more small model (39 MB, Apache 2.0), fetched by
-  `install.py`; settings `"tools"` -> `"face_match"` when it is already somewhere else.
+  `install.py`; settings `"tools"` -> `"face_match"` when it is already somewhere else. It says when the number should not
+  decide alone (near the mark; or close to the source and under the mark with the others, as a strong feeling does).
 - `headset` has four switches for a cleaner join of a real head and a drawn body: `--shirt` (the photo's own shirt is taken
   out by its colour), `--soft` (longer fades at the jaw and the sides), `--fingers` (drawn fingers stay in front of the
   hair), `--colour 0.4` (less colour change). Settings `"headset"`. All off: the same picture as 0.3.0, dot for dot (a
