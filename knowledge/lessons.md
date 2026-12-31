@@ -71,6 +71,42 @@ his own stream.
 - The words sit top centre, not top right: her head needs the right side to be big enough to read.
 - No wallet with a moth: from the chest up there is no ground for it to lie on, and it would be a fourth thing.
 
+**His verdict** (31 Dec 2026)
+- "Very bad": the background, he and the girl do not match; his photo was used as it is, she was a screenshot with her hair
+  cut. "Very low level mistakes ... any kid would identify that this thumbnail is rubbish." It needs "a thumbnail editor
+  mindset": the pieces must be made for one scene (one light, one look, one sharpness), not found and laid side by side.
+- The film review: with his face bad; without his face "okayish".
+
+## A gaming video: the hero pulls a stranger's house down (31 December 2026), three versions without his face
+
+The first thumbnails where Gravity made its own picture instead of laying found pieces side by side.
+
+| Version | What it was | The blind critic | His words |
+|---|---|---|---|
+| A | the hero with his hands on his head, the house sliding down the hill behind him, "YE KISKA GHAR THA?!" | 5 of 10 | "All three are bad." |
+| B | the house's owner with a bat, the hero small and scared, a bill, "EMI CHALEGI?" | 5.5 of 10, the critic's pick | |
+| C | a "for sale" board in the ruins | 4 of 10 | |
+
+**What he said while they were made** (each is a rule now; GR-002 builds them)
+- A drawn man who is not the game's hero is "a random person in shock". Fetch the hero's official pictures first.
+- The look of the game **while it is played**, not its drawn loading pictures: a realistic game gets a realistic thumbnail,
+  an anime game an anime one. "Thumbnail should express the game itself."
+- Never his stream's frames for a character's face: too poor. The game maker's own pictures.
+- "95% sure that they are the same person, then only you can go ahead": measured since then (the same person among official
+  pictures 0.78 to 0.81; the model's redrawn faces 0.52 to 0.79 = a close relative; the real head on a drawn body 0.92 to 0.95).
+- An old game's picture may be made sharper, never changed into another face.
+- The mouth was shut in a scene of shock: the feeling of the face must fit the scene. The laptop cannot do this yet without
+  losing the face: the trial night of GR-002 measures the ways.
+- "There is no meaning of just generating random thumbnail": research and a plan first, then build.
+- The mark to reach is 9.5, and the critic must judge whether the thumbnail suits the video.
+
+**What I learned making them**
+- Words that describe the face make it worse ("stubble" drew a beard): say what changes, never what he looks like.
+- No repaint over a face, however light: at strength 0.16 the likeness fell from 0.95 to 0.7 to 0.8.
+- A head set on a body needs the shirt taken out of the cut-out, and the drawn fingers kept in front of the hair.
+- A small head in coloured night light turns that colour when the colour match is at full strength.
+- The house in A was a wooden cabin; the game's is glass and steel. A place from a game needs its official picture too.
+
 **Still open** (the film review above)
 - The with-face and without-face versions still share one layout and one right half.
 - His photo in 4a is a talking frame, not a posed reaction: the face bank will give real expressions.
