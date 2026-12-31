@@ -74,7 +74,7 @@ class Table:
     """The recipes that are open, and what the page shows beside them."""
     def __init__(self, key, like=None):
         self.key, self.port, self.like = key, 0, like
-        self.paths, self.desks, self.beside, self.lock = {}, {}, {}, threading.RLock()
+        self.paths, self.desks, self.beside, self.lock, self.last = {}, {}, {}, threading.RLock(), []
         self.seen = self.worked = time.time()
         self.known = None                    # a file that remembers the recipes, so an address works again after a restart
 
@@ -106,6 +106,11 @@ class Table:
         with self.lock:
             if name not in self.desks:
                 self.desks[name] = hand.Desk(path)
+            if name not in self.last[-1:]:
+                self.last = [n for n in self.last if n != name][-1:] + [name]
+                for n, d in self.desks.items():              # only the last two keep their prepared layers: 500 MB each
+                    if n not in self.last:
+                        d.shelf.clear()
             self.worked = time.time()
             return self.desks[name]
 

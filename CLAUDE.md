@@ -10,7 +10,7 @@ idea"), **use the `make-thumbnail` skill** (`.claude/skills/make-thumbnail/SKILL
 title or a description ("write the titles", "a better title", "I don't like the title"): **the `write-titles` skill**. "A cover for this Short / Reel": the
 `make-thumbnail` skill too, its part about covers.
 
-Status: **0.7.0 (1 Jan 2027; GR-002 phases 1 to 4, and 5a).** Works: reading what the video is about from the folder EditKaro left
+Status: **0.8.0 (1 Jan 2027; GR-002 phases 1 to 5).** Works: reading what the video is about from the folder EditKaro left
 (`video`), his face by feeling from that folder (`faces`), official stills of a film or show (`stills`), a channel's
 thumbnails by views (`channel`), cut-outs (`cut`), sharpening (`sharpen`), the picture model (`scene`, `blend`), his
 real head into a drawn scene (`headset`), the builder (`build`: a thumbnail from a recipe), the checks (`check`),
@@ -22,9 +22,10 @@ the guards against broken faces (`guards.py`, in every `build`; `guard` before a
 big model at a time on the whole computer (`memory.py`: always load a big model through it, also in tests). Since 0.6.0: covers for Shorts and Reels
 (`cover`, `"shape": "vertical"`; `shape.py` is the one place that knows which shape a picture has: ask it, never write 1280 or 16:9 anywhere else;
 `knowledge/vertical.md`; one cover for a clip, never promise views). Since 0.7.0: one picture (`one.py`, `"one_picture": true` in every new recipe: speckles, the light of the
-place, one grain; without the word a recipe builds dot for dot as before), `"ground"`, measured air (`air.py`), and which frame of him (`moment.py`). Not
-yet: the face bank from his posed clip, the page to finish by
-hand, the gaming series layout. The plans: tasks GR-001 and GR-002 in Vishwakarma-HQ.
+place, one grain; without the word a recipe builds dot for dot as before), `"ground"`, measured air (`air.py`), and which frame of him (`moment.py`). Since 0.8.0: the page to
+finish a thumbnail by hand (`page "<folder>"`; `page.py`, `hand.py`, `web/page/`; every picture on it comes from `compose.build` at a small size, never a second way of drawing;
+`shelf.py` keeps the layers; ports 8900 to 8909), his version is `<name>-by-hand.json` and no rule ever undoes what is in it, the layers `grey` and `strips`, `*word*`. Not
+yet: the face bank from his posed clip, the gaming series layout, letters for Hindi words. The plans: tasks GR-001 and GR-002 in Vishwakarma-HQ.
 
 ## The owner's standing rules (always)
 1. **Research online first.** Before choosing a tool or model, or when a problem forces a choice, look up the

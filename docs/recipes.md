@@ -2,7 +2,7 @@
 
 A thumbnail in Gravity is a small text file, the **recipe**, beside its pictures. `python run.py build <recipe>`
 makes the picture from it, the same every time. To change a thumbnail, change a number or a word in the recipe and
-build again (about 5 seconds). Nothing is lost: the recipe is the thumbnail.
+build again (about 5 seconds). Nothing is lost: the recipe is the thumbnail. Prefer the mouse? `python run.py page "<the folder>"` ([usage.md](usage.md), "Finish it by hand").
 
 Places and sizes are **parts of the frame**, from 0 to 1: `"at": [0.27, 0.44]` is 27 % from the left and 44 % from
 the top. So a recipe works at any size.
@@ -44,6 +44,7 @@ One of them off: `"one_picture": {"light": false}` (also `speckles`, `edge`, `fi
 `"place_light": 1.4` on a person makes the light of the place stronger, `0` takes it away.
 
 ## The layers
+Every layer takes `"hide": true` (left out, but still in the recipe; words too) and `who` (its name in the checks and on the page).
 
 ### backdrop: what is behind everything
 | key | what it does |
@@ -78,6 +79,7 @@ One of them off: `"one_picture": {"light": false}` (also `speckles`, `edge`, `fi
 | key | what it does |
 |---|---|
 | `picture`, `cutout` | the photo and its cut-out (`python run.py cut`) |
+| `mirror` | `true` flips him left to right (his light and the soft shapes go with him). Not when there are letters on his shirt |
 | `eye_distance` | the face's size: the distance between the eyes as a part of the frame's width (0.10 = a face about half the height) |
 | `at` | where the face's middle goes |
 | `light_from` | `"right"` or `"left"`: where the scene's light comes from. The far side of the face gets a little darker, the near edge gets the light's colour |
@@ -106,6 +108,31 @@ its folds and its shade stay.
 | `bend` | for a bent paper: the middle of every line lies lower than its ends (0.03 = by 3 % of the sheet's height; -0.03 = higher) |
 | `fingers` | `true`: a thumb that lies on the paper stays in front of the letters |
 
+### grey: everything so far loses its colour
+Lay it after the things that shall be grey and before the one thing that keeps its colour: that thing is all a viewer sees. For a thing **inside** a still (a red
+coat in a crowd): the still, then `grey`, then the thing's cut-out once more at the same place.
+| key | what it does |
+|---|---|
+| `strength` | 1 = quite grey (the usual), 0.8 = a little colour is left |
+| `tone` | a slight colour in the grey (red, green, blue, 0 to 1), `[0.95, 1, 1.05]` = a little cold |
+| `brightness`, `contrast` | 1 = as it is |
+
+### strips: "1 against N"
+Pictures side by side, a thin dark line between them. Each photo fills its strip by itself and is cut at its sides, never squeezed. Up to 4 on a thumbnail: more
+faces are too small on a phone.
+| key | what it does |
+|---|---|
+| `strips` | the pictures, two or more, from the left. Each one takes `picture`, `crop`, `mirror`, `brightness`, `contrast`, `saturation`, `has_face`, `who`, `hide`, and the four below |
+| ... `anchor` | the point of its photo that matters: the face's middle |
+| ... `at` | where that point goes in its strip, as far as the photo reaches |
+| ... `size` | 1 = just fills the strip (the usual), 1.4 = closer |
+| ... `wide` | how wide this strip is beside the others (1; 1.5 = half as wide again) |
+| `box` | the part of the frame they fill: left, top, right, bottom. Left out: the whole frame |
+| `lean` | how much the lines lean: 0 = straight, 0.06 = a little |
+| `gap`, `line` | how wide the line between them is (0.006), its colour (red, green, blue, 0 to 255) |
+| `rows` | `true`: under each other instead of side by side (for a cover) |
+| `brightness`, `contrast`, `saturation` | for all of them; a strip's own number is stronger |
+
 ### Two photos that melt into each other
 A sharp picture that fades out over another sharp picture looks like fog that nobody asked for. `build` asks about it ("do you see two places
 melting into each other?"), and the critic gets the same question. The better way is `ground`, or one of the two as a soft `backdrop`.
@@ -120,12 +147,13 @@ Every face and body that is laid in is looked at first ([usage.md](usage.md), "N
 ## The words
 | key | what it does |
 |---|---|
-| `text` | the words, in capitals usually |
+| `text` | the words, in capitals usually. A `*word*` between stars takes a second colour: `"KAUN *JEETEGA?*"` |
+| `second` | that second colour (red, green, blue, 0 to 255). Left out: the one that suits the style |
 | `style` | `yellow-bar`, `black-bar`, `white-bar`, `red-bar` (letters on a rounded bar), `outline`, `outline-yellow` (big letters with a dark edge) |
 | `size` | the letters' height as a part of the frame's shorter side: a thumbnail's height, a cover's width (0.165 = big, 0.084 = a second line) |
 | `at` | the top left corner of the bar |
 | `align` | `"middle"`: `at` is the middle of the top edge, so the line stands in the middle whatever it says |
-| `fit` | `true`: a line that would run out of the frame gets smaller (and `build` says so). The usual: on a cover yes, on a thumbnail no |
+| `fit` | `true`: a line that would run out of the frame gets smaller (and `build` says so). The usual: on a cover yes, on a thumbnail no. `0.44`: smaller until it fits a box this wide (a part of the frame's width). `[0.44, 0.3]`: this wide and this high. Its dark edge counts too; words never get larger by it |
 
 ## The finish
 One grade over the whole picture: clarity, the light's colour in the shadows,
@@ -133,7 +161,13 @@ contrast, dark corners, a little grain. It has good usual values. To change one,
 `"finish": {"dark_corners": 0.4, "grain": 0.008, "contrast": 1.06, "clarity": 0.22, "sharpness": 0.22}`.
 
 ## Starting points
-`recipes/face-and-thing.json` (a face and one thing) and `recipes/two-stills.json` (two real stills that meet). For a cover:
+`recipes/face-and-thing.json` (a face and one thing) and `recipes/two-stills.json` (two real stills that meet). Since 0.8.0 four more:
+- `recipes/giant-and-tiny.json`: one fills the frame, the other stands small before it. Both look at each other, or the small one looks up.
+- `recipes/half-head.json`: a head cut by the frame fills one half, the other half is nearly empty: two words, or nothing. Only a still of 1920 dots or more is sharp enough.
+- `recipes/grey-but-one.json`: everything grey except one thing.
+- `recipes/strips-one-against-many.json`: one in front, the many in strips behind.
+
+For a cover:
 `recipes/cover-thing-words-face.json` (gaming: the thing above on its own ground, two lines of words, the host below) and `recipes/cover-still-and-face.json` (film: a still
-fills the frame, the host in front). On a cover the face and the words stay between 0.22 and 0.78 of the height, and words do not lean (`"tilt"` is 0 there). All four have `"one_picture": true`; with it the numbers `side_shade`, `side_light` and `edge_light` count only
+fills the frame, the host in front). On a cover the face and the words stay between 0.22 and 0.78 of the height, and words do not lean (`"tilt"` is 0 there). All of them have `"one_picture": true`; with it the numbers `side_shade`, `side_light` and `edge_light` count only
 where the place has no clear light side.

@@ -11,7 +11,7 @@ You put all three into YouTube's own test, and the audience decides.
 It is part of the Vishwakarma family of creator tools. A video edited there hands over what it already understood
 (the title, the main point, who is in it, your expressions), so you explain nothing twice.
 
-## What it does today (0.7.0)
+## What it does today (0.8.0)
 
 - **Knows the video:** reads the edit's folder: the title, the main point, the mood, the strongest lines, every
   film and character named.
@@ -33,6 +33,8 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
   the light of the place, the same grain and the same black by itself, and a wide picture in a high cover keeps its own ground.
 - **A thumbnail is a recipe:** a small text file beside its pictures. Change a word or a place and build again in
   seconds; the same recipe always gives the same picture.
+- **Finish it by hand:** a page on your own computer where you drag, enlarge and mirror the pieces, change the words, and see it at phone size at once. What you see is
+  what is saved; the first version stays.
 - **Checks before you look:** at phone size among other channels' thumbnails, in grey, tiny; the face's size, the
   brightness, the words' size, the corner where the video's length sits, words that repeat the title.
 - **A blind critic with a mark:** a fresh helper that knows what the video is about, not the idea. First question: does this

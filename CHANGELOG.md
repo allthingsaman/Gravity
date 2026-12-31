@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.0 (1 Jan 2027): finish it by hand (GR-002, phase 5b)
+
+The best pictures got 8 to 8.5 of 10, and he could change nothing himself.
+- **`page "<the thumbnail's folder>"`** prints one address: the picture with its pieces. Click a piece, drag it, make it larger, mirror it, lighter or darker, bring it
+  forward or back, hide it; type other words, give one word another colour. Beside it, always: phone size between other thumbnails, and a cover's cuts. A key for
+  nearly everything (`?` lists them), undo as far as you like, Ctrl+S saves his own version beside the first one, in full size; the guards' findings stand on the page in
+  simple words and stop nothing.
+- **What he sees is what he gets:** the page has no drawing of its own, every picture on it comes from the builder at a small size. The builder keeps the picture up to
+  every layer in memory (`shelf.py`), so a step takes about 0.3 seconds. It listens on this computer only and asks for a fixed key (`page.py`, `hand.py`, `web/page/`).
+- **Four layouts:** `giant-and-tiny`, `half-head`, `grey-but-one`, `strips-one-against-many` in `recipes/`, with two new kinds of layer: **`grey`** (everything so far
+  loses its colour) and **`strips`** (pictures side by side).
+- **Words:** `"KAUN *JEETEGA?*"` = the word between stars takes a second colour (`second`); `fit` also takes a box, `0.44` or `[0.44, 0.3]`, and the dark edge counts.
+- **In a recipe:** `"hide": true` on a layer or on words, `"mirror": true` on a person.
+- **The sheet of best frames names a blurred hand** ("hand blurred", "hand soft").
+- **`check` never puts the judged picture beside itself,** also when it lies among the neighbours at another size.
+- A recipe that exists builds as before, dot for dot (held against 13 real recipes, pictures and facts, and by tests).
+
 ## 0.7.0 (1 Jan 2027): it looks like one photo (GR-002, phase 5a)
 
 Four real pictures were held back for the same reason: every part was good, but one saw that they came from different cameras.

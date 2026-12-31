@@ -364,6 +364,19 @@ class Door(ByHand):
         later.remember(kept)
         self.assertEqual(later.paths, {self.r: self.file.resolve()})
 
+    def test_only_the_last_two_recipes_keep_their_layers_in_memory(self):
+        table = page.Table('k')
+        for n in range(3):
+            (self.dir / f'try-{n}.json').write_text(json.dumps(self.first), encoding='utf-8')
+        names = [table.open(self.dir / f'try-{n}.json') for n in range(3)]
+        for n in names:
+            table.desk(n).shelf.put('a', np.zeros(4))
+        kept = lambda: [table.desks[n].shelf.get('a') is not None for n in names]
+        self.assertEqual(kept(), [False, True, True])
+        table.desk(names[1])                                 # going back and forth between two loses nothing
+        table.desk(names[2])
+        self.assertEqual(kept(), [False, True, True])
+
     def test_the_command_prints_one_address_and_opens_nothing(self):
         said = io.StringIO()
         doc = {'port': self.table.port, 'key': 'the-key'}

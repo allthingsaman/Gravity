@@ -16,6 +16,10 @@ looked at as pictures), and which ones Gravity can build today. A layout is a st
 | 9 | A subtitle line | a line of dialogue as the hook | a film-like frame and one subtitle line | yes: a `picture` layer and one `outline` word line |
 | 10 | Series template | a game series, a live stream series | the same frame every episode: a top strip with the game's logo, the episode number, the host at the side over a bright scene | not yet (needs a logo layer and the number; planned with the gaming work) |
 | 11 | Face right, thing left, words low left | gaming, live streams | the host's face as tall as the frame on the right, one thing on the left, 2-4 words bottom left, often an emoji | yes: layout 1 mirrored (`light_from: "left"`) |
+| 12 | A giant against a tiny one | power against courage, "who wins" | one real close-up fills the frame, the other one stands small before it; no words needed | yes: `recipes/giant-and-tiny.json` |
+| 13 | Half a head | a villain, a secret, a verdict | a face cut by the frame fills one half, the other half nearly empty, 0-2 words | yes: `recipes/half-head.json` (needs a still of 1920 dots or more) |
+| 14 | Everything grey but one | "the only one who", a return, a death | the whole scene without colour, one thing or face with it | yes: `recipes/grey-but-one.json` |
+| 15 | Strips, 1 against N | one against a team, a ranking | one big in front, 2-4 faces in strips beside him | yes: `recipes/strips-one-against-many.json` |
 
 The counts behind these (which layouts the most watched Hindi film and gaming videos use, and how a live stream's
 thumbnail differs from a video's) are in [what-works-india.md](what-works-india.md), sections 3 and 4. One more

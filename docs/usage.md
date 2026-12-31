@@ -34,6 +34,7 @@ the sources. Nothing of yours goes into this repo.
 | `alike <real pictures of the person> -- <picture> ...` | is it still the same person? A number for each picture (1 = the same picture), against the lowest number the person's own pictures give among each other, never under 0.75. `--source <picture>`: the real picture it was made from (shown, not counted when there are others). `--sheet faces.jpg`: the faces side by side | 2 s |
 | `gate "<character>" <thumbnail> --game "<game>" --source <the head it was made from>` | a character everybody knows must be that character: the number first, then the question for a blind look. `--drawn` when the face was drawn. `gate --look <folder>`: takes the answers in | 5 s |
 | `build <recipe.json>` | the thumbnail from its recipe (`--no-words`, `--words "ONE" "TWO"`, `--out <file>`). A broken face stops it: below, "No broken faces". `--anyway`: build it all the same | 5 s |
+| `page "<the thumbnail's folder, or its recipe>"` | the page where you finish a thumbnail by hand: it prints one address to click. `--open` opens the browser too, `--like gaming` picks whose thumbnails stand beside it, `--stop` closes it. Below: "Finish it by hand" | 2 s |
 | `cover` | your newest finished clips (setting `clips`) | 1 s |
 | `cover "<clip.mp4 or clip folder or edit folder>"` | step one of a cover for a Short or Reel: what the clip says, and its best frames on a numbered sheet (`--clip 2`: which clip of the folder; `--most 6`: fewer frames; a second path: where to). Below: "A cover for a Short or Reel" | 1 min |
 | `cover "<a whole recording>" <folder> --most 18` | the same sheet from a recording: more frames to choose from | 4 to 6 min for 4K |
@@ -171,12 +172,28 @@ arms around the head); nothing stops, and the critic is asked the same question.
 first and enlarged afterwards keeps it. `cut` warns, and `sharpen` and `lift` take a cut-out and let the picture and its shape grow together.
 One cut needs about 7 GB of memory: a second one waits until the first is done.
 
+## Finish it by hand
+`python run.py page "<the thumbnail's folder>"` prints one address. Click it. Nobody else can open it: it works only on this computer, and nothing is sent anywhere.
+- **Choose a piece:** click it in the picture, or its name under the picture. **Move it:** drag. **Size:** the mouse wheel, or pull a corner.
+- **Lighter or darker:** the slider under the picture. **Words:** click them and type; click one word to give it another colour; `T+` adds a line.
+- **The keys:** arrows move (with Shift more), `+` and `-` the size, `M` mirrors, `H` hides, `[` and `]` one step back or to the front, `Ctrl+Z` / `Ctrl+Y`
+  undo and redo, `Ctrl+S` saves, `Esc` lets go. The `?` at the top shows this list.
+- **Beside it** you always see it at phone size between other channels' thumbnails; a cover also as it is cut on your page (3:4), in a feed (4:5) and as a square.
+- **Small grey lines** say what a designer would mention ("The words touch the head"). They never change anything: it is your picture.
+- **Save** makes your own version beside the first one: `<name>-by-hand.json` and `thumbnail-<name>-by-hand.jpg` (a cover: `cover-...`), in full size; the page says
+  where. The first version stays as it is. The next time the page opens with yours; "Back to the first version" brings the first one back (and Ctrl+Z yours).
+  Saved again on another day, or after the page was closed: the one before is kept as `...-by-hand-1.json`.
+
+The picture on the page comes from the same builder as the saved one, only smaller. Two things you see only in the saved picture: the fine grain, and hair as fine as one dot.
+A face can be moved, sized, mirrored, made lighter or darker; it is never bent or redrawn. The light and the shade that lie on a piece go with it when you move it.
+After the computer was off: run the command again, the address stays the same. The page closes by itself after 12 hours.
+
 ## A cover for a Short or Reel
 Say **"a cover for this Short"**, or by hand:
 1. `python run.py cover "<finished clip>"`. The frames come from the same clip without its captions when ClipKaro kept it, so no half sentence stands on
    them. Sorted by code: sharp, a strong feeling, open eyes, a large face. Without a face in the clip: the sharpest and most colourful ones.
    Beside each frame it says what weakens it: **eyes aside** or **eyes down**, **glasses mirror** (a bright screen in the glasses), **mid-word** (the mouth is
-   open as in a word, without a smile). "eyes to us" is the good one. Nothing beside a frame: code could not say. A whole recording works too, and often has a better one.
+   open as in a word, without a smile), **hand blurred** (a hand that waved; **hand soft**: look at it). "eyes to us" is the good one. Nothing beside a frame: code could not say. A whole recording works too, and often has a better one.
 2. The frame itself: `cover "<folder>" --take 3`. Or a designed one: copy `recipes/cover-thing-words-face.json` (gaming) or `recipes/cover-still-and-face.json` (film)
    into the folder, put the pictures beside it, `python run.py build "<folder>/<name>.json"`: `cover-<name>.jpg`.
 3. `python run.py check "<folder>/cover-<name>.jpg" --like gaming`: on a channel's page among others (3:4), in a search (9:16), cut to 4:5 and to a square, in grey,

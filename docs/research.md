@@ -133,3 +133,28 @@ What the sheet of best frames can say, with the 203 points of the face mover's s
 
 The first real use: a recording of ten minutes had a screen in the glasses on nearly every frame; another one of 84 seconds from the same day had clean glasses all the way.
 Two sheets, ten minutes, and the cover had a better face than any fixing could give.
+
+**A hand blurred by moving** (0.8.0) is named on the whole frame too, before anything is cut out. Only a hand that the small hand finder sees **and** that has the
+colour of his skin counts; a wall can have that colour. 21 hands on 44 frames, looked at one by one: under 1.82 every one was smeared, from 1.82 to 1.88 soft, over that
+sharp. It takes a tenth of a second a frame. Fingertips at the frame's edge are not found.
+
+## The page to finish it by hand (1 January 2027)
+**One way of drawing.** A page that draws its own preview in the browser is quick, and sooner or later it shows something the builder does not make (another shadow, another
+line of light). So the page asks the real builder for a small picture after every step. A light copy of the piece follows the hand meanwhile.
+
+**Quick enough by remembering.** The builder keeps the picture up to every layer in memory (500 MB at most). A step builds only from the layer that changed:
+
+| | time |
+|---|---|
+| a full build, 2560 wide | 3 to 28 s |
+| the page's first picture | 2.6 to 3.6 s |
+| a step: move, size, lighter or darker (640 wide; a cover 360) | 0.23 to 0.54 s |
+| the first time a piece is mirrored | 0.9 s |
+| words, undo, hide and show again | under 0.03 s |
+| the sharper picture when the hand rests (1280 wide; a cover 720) | 1.0 to 2.5 s, up to 4.3 s right after the page was opened |
+| saving, full size with the guards | 12 s |
+
+**The small picture against the full one**, five real recipes: 2.4 to 3.1 steps of 255 apart, 0.7 to 1.1 without the finest dots. What differs is the grain (finer than a dot of
+the small picture, so it is left out there) and half a dot at the letters' edges.
+
+**The address:** ports 8900 to 8909, because EditKaro's own pages use 8700 and up. A fixed key, this computer only, and only pictures from the opened recipe's folder.

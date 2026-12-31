@@ -86,6 +86,8 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
 - **The recipe:** copy the nearest one from `recipes/`, name the pictures, set the places (`docs/recipes.md` explains every key).
   `python run.py build "<folder>/<version>.json"` (about 5 seconds), look, change, build again. Two to four rounds are normal. Keep
   the file's name: the rounds are counted by it.
+- **Six starting points:** `face-and-thing`, `two-stills`, `giant-and-tiny`, `half-head`, `grey-but-one`, `strips-one-against-many` (`knowledge/layouts.md` says when each one fits).
+  The idea chooses the layout, never the other way round.
 - **It must look like one photo.** A new recipe always has `"one_picture": true` (the ones in `recipes/` do): Gravity then takes the coloured speckles out of dark
   stills, gives a person the light of the place behind him, and gives all parts one grain and one black. Still yours to do:
   - **One ground.** Never two sharp photos that fade into each other. The thing above keeps its own picture downwards (`"ground": true`), or one of the two is a
@@ -121,6 +123,10 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
   ask to see it anyway.
 - The ones that passed with their full paths, each also built with `--no-words`. For each: the idea in one sentence, the critic's
   mark, and **what is weak**, honestly. Say which one you would pick and why.
+- **Always with it: the page where he can change it himself.** Run `python run.py page "<folder>"` (a cover: its folder) and give him the address it prints, with one line:
+  "Move things and change the words here; Ctrl+S saves your own version." The address works while this computer is on; later the same command brings it back.
+- **A `...-by-hand.json` is his.** Never build over it, never "mend" it by a rule, also when a guard asks something about it: tell him what you see, he decides. When he asks for a
+  change after he worked on it, start from his version, not from yours. What he changed is a lesson: say in one line what it was, and offer to keep it.
 - Remind him: all of them go into YouTube's test, each with its own title (`python run.py texts "<project>" --check` makes the page
   with the pairs).
 - A change he asks for touches only what he points at ("other words": `build ... --words "ONE" "TWO"`).
@@ -129,7 +135,7 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
 A vertical video gets **one** cover (no platform tests two), 9:16, laid out new: never a thumbnail squeezed or cut. Read `knowledge/vertical.md` first.
 1. **The clip:** `python run.py cover` lists his newest finished clips (settings `clips`). `python run.py cover "<finished clip | clip folder --clip 2 | edit folder>"`
    writes what the clip says (`about-the-clip.md`) and its best frames (`frames.jpg`) into a folder of its own; nothing is written beside his clips. LOOK at the sheet.
-   Beside each frame it says where his eyes look, whether a screen is mirrored in his glasses and whether his mouth is caught in a word; the good ones come first.
+   Beside each frame it says where his eyes look, whether a screen is mirrored in his glasses and whether his mouth is caught in a word, and whether a hand is blurred; the good ones come first.
    Take one with a feeling, eyes to the viewer and clean glasses. None there: run `cover` on the whole recording, or on another recording of the same day; the
    better frame is worth the minutes. Code misses a soft lamp shine on the glasses: look at the frame at full size.
 2. **Choose the way:** gaming or news = recipe A (the thing above, words in the middle, he below); a film = recipe B (a real still behind, he in
