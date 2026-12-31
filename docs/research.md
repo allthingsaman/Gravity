@@ -126,7 +126,7 @@ What the sheet of best frames can say, with the 203 points of the face mover's s
 
 | What | How | How sure |
 |---|---|---|
-| eyes to the viewer, aside, down | where the dark of the eye lies between its corners, together with how far the head is turned | "aside" and "down" were right every time; "to us" once called a look **up** past the camera so. Near the border it says nothing (7 of 44) |
+| eyes to the viewer, aside, down | where the dark of the eye lies between its corners, together with how far the head is turned | "aside" and "down" were right every time; "to us" once called a look **up** past the camera so. Near the border it says nothing (8 of 44) |
 | a screen in the glasses | bright, colourless patches on the lenses that are more than the white of the eye: clean lenses up to 0.014 of them, a small screen from 0.017, a large one 0.044 to 0.13 | right on all but one. A soft shine of the ceiling lamp is not seen by it |
 | caught in a word | an open mouth, no smile, and eyes no wider open than usual in this video | a hint, not a proof: it needs at least four frames to know what is usual for him |
 | calm brows | left out | a nod moves the brows as much as a feeling does |
