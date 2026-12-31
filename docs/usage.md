@@ -186,6 +186,7 @@ One cut needs about 7 GB of memory: a second one waits until the first is done.
 
 The picture on the page comes from the same builder as the saved one, only smaller. Two things you see only in the saved picture: the fine grain, and hair as fine as one dot.
 A face can be moved, sized, mirrored, made lighter or darker; it is never bent or redrawn. The light and the shade that lie on a piece go with it when you move it.
+In a row of strips you move a photo inside its own strip; `[` and `]` change its place in the row. The row itself stays where the recipe puts it.
 After the computer was off: run the command again, the address stays the same. The page closes by itself after 12 hours.
 
 ## A cover for a Short or Reel
