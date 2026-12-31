@@ -12,7 +12,7 @@ import json
 import zlib
 from pathlib import Path
 
-from . import config, gate, ideas
+from . import config, gate, guards, ideas
 
 JOB = 'critic-job.json'
 BAD = {'must': 0, 'should': 1, 'could': 2}
@@ -23,7 +23,7 @@ What the video is about: {about}
 
 Look at:
 {files}
-Write your answer to: {answer}
+{asked}Write your answer to: {answer}
 """
 
 
@@ -38,7 +38,7 @@ def _crc(p):
     return zlib.crc32(Path(p).read_bytes())
 
 
-def job(sheet, pictures, title, about, extra=()):
+def job(sheet, pictures, title, about, extra=(), asked=()):
     """The critic's job beside the check sheet. A review of older pictures is put aside (critic-1.json ...), so it never counts for new
     ones. Returns the path of the text a fresh helper gets, and nothing else."""
     sheet = Path(sheet)
@@ -58,13 +58,15 @@ def job(sheet, pictures, title, about, extra=()):
     (folder / JOB).write_text(json.dumps({'round': n, 'files': files, 'title': title, 'about': about, 'sheet': stem}, indent=1, ensure_ascii=False), encoding='utf-8')
     out = folder / 'critic-job.txt'
     out.write_text(TEXT.format(agent=config.ROOT / '.claude' / 'agents' / 'gravity-critic.md', title=title, about=about, files='\n'.join(lines),
-                               answer=answer), encoding='utf-8')
+                               asked='Code is not sure about these. Look, and answer each one in "asked":\n' + '\n'.join(f'- {q}' for q in asked) + '\n'
+                               if asked else '', answer=answer), encoding='utf-8')
     return out
 
 
-def missing(t, faces):
-    """Everything that keeps this thumbnail from being shown, the worst first: (how bad, the sentence, what to do)."""
-    out = []
+def missing(t, faces, broken=()):
+    """Everything that keeps this thumbnail from being shown, the worst first: (how bad, the sentence, what to do). `broken`: what the
+    guards found (a cut head, a blurred face): a stop is a must, a question needs the critic's answer."""
+    out = [('must', f'{q["who"]}: {q["what"]}', q['fix']) for q in broken if q['how'] == 'stop']
     for r in faces:
         if r.get('stale'):
             out.append(('must', f'{r["who"]}: {r["stale"]}', 'python run.py gate ...'))
@@ -79,6 +81,14 @@ def missing(t, faces):
             out.append(('must', f'{words}: {a.get("why", "")}'.rstrip(': '), a.get('fix') or 'another idea'))
         elif a is None:
             out.append(('must', f'the critic did not answer "{key}"', 'ask a fresh one'))
+    said = t.get('asked') or []
+    for q in broken:
+        if q['how'] == 'ask':
+            a = next((a for a in said if q['what'] in str(a.get('question', ''))), None)
+            if a is None:
+                out.append(('must', f'the critic did not answer: {q["who"]}: {q["what"]}', 'ask a fresh one'))
+            elif a.get('broken'):
+                out.append(('must', f'{q["who"]}: {a.get("why") or q["what"]}', q['fix']))
     out += sorted(((f.get('how_bad', 'should'), f.get('what', ''), f.get('fix', '')) for f in t.get('findings') or []), key=lambda f: BAD.get(f[0], 1))
     return out
 
@@ -107,6 +117,7 @@ def judge(folder, say=print):
         say(f'The critic has not answered yet. A fresh gravity-critic gets {folder / "critic-job.txt"} and not one word more.')
         return {}
     past = _load(folder / 'rounds.json', {})
+    broken = {r['file']: r.get('guards') or [] for r in _load(folder / f'{j.get("sheet", "check")}.json', []) or []} if guards.on() else {}
     seen = {t.get('file'): t for t in critic.get('thumbnails') or []}
     out = {}
     for name, crc in j['files'].items():
@@ -115,7 +126,7 @@ def judge(folder, say=print):
             say(f'{name}: changed since the critic saw it. Check it again (python run.py check ... --about).')
             out[name] = {'do': 'wait'}
             continue
-        lacks = missing(t, known(folder, name) if gate.on() else [])
+        lacks = missing(t, known(folder, name) if gate.on() else [], broken.get(name, ()))
         score = float((t or {}).get('score') or 0)
         rows = [r for r in past.get(name, []) if r['crc'] != crc] + [{'crc': crc, 'score': score}]        # one row a picture the critic saw
         past[name] = rows

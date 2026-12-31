@@ -15,7 +15,9 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
   python run.py stills --get P7 S12 <folder>               download the chosen ones in full size
   python run.py channel <link to a channel's videos page> <folder>   what works there: its thumbnails by views
   python run.py trends ["<film or game of the video>"] [<folder>] [--no-gaming]   what India talks about this week, for the trend thumbnail
-  python run.py cut <picture> [<out.png>]                  cut a person or a thing out of its background
+  python run.py cut <picture> [<out.png>] [--way closer]   cut a person or a thing out of its background (cut first, enlarge after)
+  python run.py cut <picture> --ways                       the same picture cut in every way there is, side by side
+  python run.py guard <photo or cut-out> ... [--cutout <cut-out>]   may this photo be used? face and hands sharp, the head whole, the hair apart from its ground
   python run.py sharpen <picture> <out.png>                a small picture 4 times bigger and sharp
   python run.py lift <picture> <out.png> [--times 2] [--game "<game>" --who "<character>"] [--scene]
                                                            a small or old picture better, the same face: a game character's head, a drawn scene
@@ -32,7 +34,8 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
   python run.py gate "<character>" <picture> --game "<game>" | --real <official pictures> [--source <the one it was made from>] [--drawn]
                                                            a known character must be that character: the number, then a blind look
   python run.py gate --look <folder>                       what the blind looks said: passes, or dropped
-  python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"]   the thumbnail from its recipe
+  python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"] [--anyway]
+                                                           the thumbnail from its recipe; a broken face stops it (settings "guards")
   python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"] [--about "two sentences"] [--like movies]
                                                            the checks before you see it; with --about also the critic's job
   python run.py verdict <folder>                           show it, fix it, or hold it back: the critic's mark against settings "min_score"
@@ -112,10 +115,18 @@ def main(argv=None):
         from . import trends
         trends.find(a.subject, a.out, not a.no_gaming)
     elif cmd == 'cut':
-        p.add_argument('picture'); p.add_argument('out', nargs='?')
+        p.add_argument('picture'); p.add_argument('out', nargs='?'); p.add_argument('--ways', action='store_true'); p.add_argument('--way')
         a = p.parse_args(rest)
         from . import cutout
-        cutout.cut(a.picture, a.out)
+        if a.ways:
+            cutout.ways(a.picture, a.out)
+        else:
+            cutout.cut(a.picture, a.out, a.way)
+    elif cmd == 'guard':
+        p.add_argument('pictures', nargs='+'); p.add_argument('--cutout')
+        a = p.parse_args(rest)
+        from . import guards
+        return 0 if all(q['how'] != 'stop' for f in a.pictures for q in guards.photo(Path(f), a.cutout)) else 1
     elif cmd == 'sharpen':
         p.add_argument('picture'); p.add_argument('out')
         a = p.parse_args(rest)
@@ -206,9 +217,9 @@ def main(argv=None):
         return 0 if gate.gate(a.who, a.picture, a.real, a.source, a.drawn, a.out)['by_number'] else 1
     elif cmd == 'build':
         p.add_argument('recipe'); p.add_argument('--out'); p.add_argument('--no-words', action='store_true')
-        p.add_argument('--words', nargs='+')
+        p.add_argument('--words', nargs='+'); p.add_argument('--anyway', action='store_true')
         a = p.parse_args(rest)
-        from . import compose
+        from . import compose, guards
         rp = Path(a.recipe)
         recipe = json.loads(rp.read_text(encoding='utf-8'))
         if a.words:
@@ -218,10 +229,16 @@ def main(argv=None):
         out = Path(a.out) if a.out else rp.with_name(f'thumbnail-{rp.stem}.jpg')
         if a.no_words:
             out = out.with_name(out.stem + '-no-words.jpg') if not a.out else out
-        img, facts = compose.build(recipe, rp.parent, with_words=not a.no_words)
+        img, facts = compose.build(recipe, rp.parent, with_words=not a.no_words, guard=True)
+        fine = guards.tell(facts['guards']) or not guards.on() or a.anyway
+        old, out = out, out if fine else out.with_name(out.stem + '-stopped' + out.suffix)
         out.parent.mkdir(parents=True, exist_ok=True)
         img.save(out, quality=93, subsampling=0)
         out.with_suffix('.facts.json').write_text(json.dumps(facts, indent=1), encoding='utf-8')
+        if not fine:
+            print(f'STOPPED: a broken face is not a thumbnail. {out.name} is only for you to look at; put the lines above right and build again.'
+                  + (f' {old.name} is still the one from before.' if old.exists() else '') + ' (The owner wants to see it as it is: --anyway)')
+            return 1
         print(f'{out} ({img.size[0]}x{img.size[1]}). Now: python run.py check "{out}"')
     elif cmd == 'check':
         p.add_argument('pictures', nargs='+'); p.add_argument('--title'); p.add_argument('--out'); p.add_argument('--like')

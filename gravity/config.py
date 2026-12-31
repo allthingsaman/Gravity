@@ -10,6 +10,7 @@ CACHE = Path(os.environ.get('GRAVITY_CACHE') or Path.home() / '.cache' / 'gravit
 FACE_MODEL = 'face_detection_yunet_2023mar.onnx'
 MATCH_MODEL = 'face_recognition_sface_2021dec.onnx'
 FEELING_MODEL = 'enet_b0_8_best_vgaf.onnx'
+HAND_MODEL = 'palm_detection_mediapipe_2023feb.onnx'
 
 
 def _merge(a, b):
@@ -57,6 +58,13 @@ def expression_model():
     """The small expression model (16 MB, which feeling is on a face): settings "tools" -> "expression", else Gravity's own copy.
     '' when it is not there: then no feeling is named, and everything else works."""
     p = Path((settings().get('tools') or {}).get('expression') or CACHE / 'models' / FEELING_MODEL)
+    return str(p) if p.exists() else ''
+
+
+def hand_model():
+    """The small hand finder (4 MB): settings "tools" -> "hand_finder", else Gravity's own copy. '' when it is not there: then the guards
+    ask about bare skin instead of naming a hand."""
+    p = Path((settings().get('tools') or {}).get('hand_finder') or CACHE / 'models' / HAND_MODEL)
     return str(p) if p.exists() else ''
 
 

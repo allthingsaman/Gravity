@@ -37,6 +37,7 @@ class Frame:
         self.yy, self.xx = np.mgrid[0:self.H, 0:self.W].astype(np.float32)
         self.pic = np.zeros((self.H, self.W, 3), np.float32)
         self.facts = {'size': [self.W, self.H], 'faces': [], 'words': []}
+        self.shapes = []            # for the guards: what each layer covers (small), and where its picture ends
 
     def file(self, name):
         p = Path(name)
@@ -55,6 +56,21 @@ def _prepare(img, L):
     if L.get('mirror'):
         img = cv2.flip(img, 1)
     return img
+
+
+def _covers(F, L, shape, edges, **more):
+    """Keeps what a layer covers, half as large as the guards look, and the frame's coordinates of its picture's edges."""
+    small = cv2.resize(shape, (640, max(1, round(640 * F.H / F.W))), interpolation=cv2.INTER_AREA)
+    F.shapes.append({'layer': L, 'shape': small, 'edges': [float(v) for v in edges], **more})
+
+
+def person_place(pts, L, W, H):
+    """Where a person layer puts its photo: (the map photo -> frame, the scale, the eyes' distance in the photo)."""
+    eye_d = np.linalg.norm(pts[1] - pts[0])
+    c = (pts[0] + pts[1]) / 2 * 0.45 + (pts[3] + pts[4]) / 2 * 0.55
+    k = (W * L.get('eye_distance', 0.100)) / eye_d         # the face's size: the distance between the eyes
+    cx, cy = W * L['at'][0], H * L['at'][1]
+    return np.array([[k, 0, cx - c[0] * k], [0, k, cy - c[1] * k]], np.float32), k, eye_d
 
 
 def _spot(F, at, size):
@@ -129,6 +145,7 @@ def picture(F, L):
         shape = np.zeros((H, W), np.float32)
         shape[ys:ye, xs:xe] = ca[ys - y0:ye - y0, xs - x0:xe - x0]
         la *= shape
+    _covers(F, L, la, (x0, y0, x0 + mw, y0 + mh))
     layer = layer * L.get('brightness', 1.0)
     if L.get('saturation') is not None:
         g = cv2.cvtColor(np.clip(layer, 0, 1), cv2.COLOR_BGR2GRAY)[..., None]
@@ -180,12 +197,9 @@ def person(F, L):
     if not pts:
         raise SystemExit(f'I could not find a face in {L["picture"]}.')
     pts = pts[0]['points']
-    eye_d = np.linalg.norm(pts[1] - pts[0])
-    c = (pts[0] + pts[1]) / 2 * 0.45 + (pts[3] + pts[4]) / 2 * 0.55
-    k = (W * L.get('eye_distance', 0.100)) / eye_d         # the face's size: the distance between the eyes
+    A, k, eye_d = person_place(pts, L, W, H)
     cx, cy = W * L['at'][0], H * L['at'][1]
     d = -1.0 if L.get('light_from', 'right') == 'left' else 1.0
-    A = np.array([[k, 0, cx - c[0] * k], [0, k, cy - c[1] * k]], np.float32)
     interp = cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC
     h_rgb = cv2.warpAffine(him, A, (W, H), flags=interp, borderMode=cv2.BORDER_REPLICATE).astype(np.float32) / 255
     h_al = cv2.warpAffine(cut[..., 3], A, (W, H), flags=interp, borderMode=cv2.BORDER_REPLICATE).astype(np.float32) / 255
@@ -209,6 +223,9 @@ def person(F, L):
     sm8 = cv2.bilateralFilter((h_rgb * 255).astype(np.uint8), 0, 26, ed * 0.035).astype(np.float32) / 255
     fz = np.exp(-(((xx - cx) / (ed * 1.45)) ** 2 + ((yy - cy) / (ed * 1.8)) ** 2))[..., None]
     calm = np.maximum(0.6 * fz, 0.75 * np.clip((yy - (mouth[1] + ed * 0.9)) / (ed * 0.5), 0, 1)[..., None])    # the face a little, the clothes more (video noise)
+    if config.settings().get('keep_hands', True):        # never a hand (it turns to wax), and nothing at all in a photo that is soft already
+        from . import guards
+        calm = calm * guards.spare(h_rgb, h_al, pts @ A[:, :2].T + A[:, 2])
     h_rgb = h_rgb * (1 - calm) + sm8 * calm
     # brightness and contrast for the scene
     b, ct = L.get('brightness', 1.04), L.get('contrast', 1.14)
@@ -243,6 +260,8 @@ def person(F, L):
     pic = F.pic * (1 - L.get('shadow', 0.55) * shadow)       # in a bright scene (a sky) set it low: there it is a dirty cloud
     pic = h_rgb * h_al[..., None] + pic * (1 - h_al[..., None])
     F.pic = screen(pic, (bloom * L.get('edge_glow', 0.03))[..., None] * LIGHT)
+    painted = mouth[1] + ed * 1.82 if L.get('hide_hands') else H        # from here down the cloth lies over him
+    _covers(F, L, h_al, (A[0, 2], A[1, 2], him.shape[1] * k + A[0, 2], him.shape[0] * k + A[1, 2]), painted=float(painted), map=A)
     F.facts['faces'].append({'who': L.get('who', 'the owner'), 'from': 'person', 'centre': [round(cx), round(cy)],
                              'eye_distance': round(ed), 'height': round(ed * 2.9)})
 
@@ -299,8 +318,9 @@ def printed(F, L):
 KINDS = {'backdrop': backdrop, 'picture': picture, 'person': person, 'light': light, 'print': printed}
 
 
-def build(recipe, folder, with_words=True):
-    """Returns the finished picture (a PIL image) and the facts measured while building."""
+def build(recipe, folder, with_words=True, guard=False):
+    """Returns the finished picture (a PIL image) and the facts measured while building. `guard`: the guards look at it too, before
+    the words are on it (facts "guards"); they measure, the picture is the same."""
     if isinstance(recipe, (str, Path)):
         folder = folder or Path(recipe).parent
         recipe = json.loads(Path(recipe).read_text(encoding='utf-8'))
@@ -311,6 +331,9 @@ def build(recipe, folder, with_words=True):
         KINDS[L['kind']](F, L)
     finish(F, recipe.get('finish') or {})
     img = Image.fromarray(cv2.cvtColor((np.clip(F.pic, 0, 1) * 255).astype(np.uint8), cv2.COLOR_BGR2RGB))
+    if guard:
+        from . import guards
+        F.facts['guards'] = guards.look(F, cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR))
     if with_words and recipe.get('words'):
         F.facts['words'] = words_mod.put_all(img, recipe['words'], recipe.get('tilt', 3), recipe.get('font'))
     return img, F.facts

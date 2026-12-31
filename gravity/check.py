@@ -11,7 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import alike, config
+from . import alike, config, guards
 from .pictures import faces, read, write
 
 
@@ -64,8 +64,13 @@ def facts_of(img, made=None, title=None):
     return out
 
 
+def guarded(img, made=None):
+    """What the guards said when it was built; a picture without a recipe is looked at now, and only at its faces."""
+    return made['guards'] if made and 'guards' in made else guards.of_picture(img)
+
+
 def close_ups(paths, imgs, out):
-    """Every face of every thumbnail, large: a line at the jaw or a face like a mask is not seen on the sheet."""
+    """Every face and every hand of every thumbnail, large: a line at the jaw, a cut head or a blurred hand is not seen on the sheet."""
     tiles = []
     for p, img in zip(paths, imgs):
         for f in sorted(faces(img, least=0.5), key=lambda f: -f['box'][3])[:3]:
@@ -75,6 +80,13 @@ def close_ups(paths, imgs, out):
             q = alike.around(img, f['box'], 1.1)
             t[34:] = cv2.resize(q, (600, 600), interpolation=cv2.INTER_AREA if q.shape[0] > 600 else cv2.INTER_CUBIC)
             cv2.putText(t, p.name[:52], (8, 23), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
+            tiles.append(t)
+        k = guards.LOOK_W / img.shape[1]
+        small = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if guards.on() else None
+        for box in guards.palms(small)[:3] if guards.on() else []:
+            t = np.full((634, 600, 3), 28, np.uint8)
+            t[34:] = cv2.resize(alike.around(img, [v / k for v in box], 1.3), (600, 600), interpolation=cv2.INTER_CUBIC)
+            cv2.putText(t, 'a hand in ' + p.name[:42], (8, 23), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
             tiles.append(t)
     if not tiles:
         return None
@@ -102,11 +114,12 @@ def check(paths, title=None, out=None, like=None, about=None):
         tiny[88:182, 156:324] = cv2.resize(img, (168, 94), interpolation=cv2.INTER_AREA)   # beside a playing video
         rows.append(np.hstack([big, grid]))
         rows.append(np.hstack([grey, tiny, np.full((270, 960, 3), 24, np.uint8)]))
-        lines = facts_of(img, made, title)
-        report.append({'file': p.name, 'facts': [{'ok': bool(ok), 'what': what, 'value': val} for ok, what, val in lines]})
+        lines, broken = facts_of(img, made, title), guarded(img, made)
+        report.append({'file': p.name, 'facts': [{'ok': bool(ok), 'what': what, 'value': val} for ok, what, val in lines], 'guards': broken})
         print(f'\n{p.name}')
         for ok, what, val in lines:
             print(f'  {"ok  " if ok else "LOOK"} {what}: {val}')
+        guards.tell(broken)
         if not real:
             print('  (no thumbnails of other channels to stand between: set "references" in settings.local.json)')
     write(out, np.vstack(rows), 90)
@@ -114,7 +127,8 @@ def check(paths, title=None, out=None, like=None, about=None):
     if about:
         from . import verdict
         large = close_ups(paths, imgs, out.with_name(out.stem + '-faces.jpg'))
-        text = verdict.job(out, paths, title or '', about, [f'{large}: every face large'] if large else [])
+        text = verdict.job(out, paths, title or '', about, [f'{large}: every face and hand large'] if large else [],
+                           [f'{r["file"]}: {q}' for r in report for q in guards.questions(r['guards'])] if guards.on() else [])
         print(f'\nThe critic: a fresh gravity-critic helper gets {text} and not one word more. Then: python run.py verdict "{out.parent}"')
     print(f'\nLook at {out}: big, at phone size among others (the middle one), in grey, and tiny. '
           'Does the eye land on one thing in two seconds? Is there a reason to click? Does it look like ONE picture?')

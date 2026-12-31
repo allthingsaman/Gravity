@@ -1,5 +1,6 @@
-"""Sets Gravity up: its own Python environment (.venv), the libraries, and three small face models: the face finder
-(230 KB), the face match ("is it the same person?", 39 MB) and the expression model (which feeling is on a face, 16 MB).
+"""Sets Gravity up: its own Python environment (.venv), the libraries, and four small models: the face finder
+(230 KB), the face match ("is it the same person?", 39 MB), the expression model (which feeling is on a face, 16 MB) and the
+hand finder (is it a hand that is blurred there?, 4 MB).
 Run:  python install.py      (python3 on macOS and Linux). Safe to run again.
 The big tools (the cut-out model, the sharpening program, the picture model) are yours to place: docs/installation.md."""
 import os
@@ -18,7 +19,8 @@ FEELINGS = ('https://raw.githubusercontent.com/sb-ai-lab/EmotiEffLib/af833487321
             'models/affectnet_emotions/onnx/')
 SMALL_MODELS = [(FACE, ZOO + 'face_detection_yunet/', 'the small face finder (230 KB)'),
                 ('face_recognition_sface_2021dec.onnx', ZOO + 'face_recognition_sface/', 'the small face match (39 MB)'),
-                ('enet_b0_8_best_vgaf.onnx', FEELINGS, 'the expression model (16 MB)')]
+                ('enet_b0_8_best_vgaf.onnx', FEELINGS, 'the expression model (16 MB)'),
+                ('palm_detection_mediapipe_2023feb.onnx', ZOO + 'palm_detection_mediapipe/', 'the hand finder (4 MB)')]
 
 if not PY.exists():
     print('Making the Python environment (.venv) ...')

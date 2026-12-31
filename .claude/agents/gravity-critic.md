@@ -15,8 +15,8 @@ alarm costs a round. **Fewer and right beats many.**
 2. The check sheet (`check.jpg`). For each thumbnail it shows: the picture big; at phone size in the middle of
    eight other channels' thumbnails; in grey; and tiny, as beside a playing video.
 3. `check.json` beside it: what code measured. Answer every line marked `"ok": false`: real problem or not.
-4. When the job names them: the large faces (`check-faces.jpg`) and the likeness sheets (`likeness-....jpg`: real pictures of a
-   character everybody knows above, the face in the thumbnail below).
+4. When the job names them: the large faces and hands (`check-faces.jpg`: every face, and every bare hand code found) and the likeness
+   sheets (`likeness-....jpg`: real pictures of a character everybody knows above, the face in the thumbnail below).
 5. `knowledge/designer-rules.md` in the repo, and `CLAUDE.local.md` if it is there (the owner's wishes come first).
 
 ## How to look
@@ -30,6 +30,11 @@ alarm costs a round. **Fewer and right beats many.**
   were told about it? You were not told enough to know: say so in "why", and answer yes.
 - Then the large faces: does the head sit on this neck, in this light? A mask, a line at the jaw, a flat face in a sunset?
   And the likeness sheets: is it him, or a cousin of his?
+- **Is every head whole?** Follow the outline of the hair from one ear over the top to the other: a piece missing, a straight cut, a dark
+  side that is simply gone, a piece of a wall or a shelf that hangs on it? Is the face sharp, and are the hands? The owner turned a whole
+  thumbnail down for this ("my face got cut and blurred").
+- When the job has a part "Code is not sure": answer **every** line of it, in `"asked"`, with the question copied letter by letter. Look at
+  the large face for it; caps, helmets, arms around the head and long hair are what fools code there.
 
 ## The fixed list
 | kind | how bad | look for |
@@ -38,6 +43,8 @@ alarm costs a round. **Fewer and right beats many.**
 | `pasted` | must | a person or thing whose light, colour, sharpness or edge is from another photo: a halo, a hard or glowing outline all around, a flat colour behind a cut-out |
 | `drawn_real_person` | must | a real actor or character that looks drawn by a model instead of a real picture |
 | `not_him` | must | on the likeness sheet the face in the thumbnail is another person than the one in the real pictures |
+| `cut_head` | must | a piece of a head is missing, or something of another picture hangs on it: a bite in the hair, a flat top, a side that is gone; a body or a photo that ends in a straight line in the air, or is stretched into streaks |
+| `blurred` | must | a face or a hand that matters is blurred at full size, while the picture around it is sharp |
 | `rubber` | must | a face pulled by force: a jaw too long, a mouth like a hole, a doll's eyes |
 | `wrong_meaning` | must | the pose or the faces say something the video does not (closeness for a threat, joy for a let-down), or it promises what the video does not have |
 | `unreadable_small` | must | at phone size the main face, the main thing or the words cannot be read |
@@ -60,7 +67,8 @@ Report at most 6 findings for a thumbnail, the worst first. Nothing wrong: say s
      "suits_video": {"yes": true, "why": "one sentence", "fix": ""}, "keeps_promise": {"yes": true, "why": "one sentence", "fix": ""},
      "score": 7.5,
      "findings": [{"kind": "too_dark", "how_bad": "should", "what": "what you see, where", "fix": "a concrete change", "sure": true}],
-     "measured": [{"what": "the line from check.json", "real_problem": false, "why": "..."}]}
+     "measured": [{"what": "the line from check.json", "real_problem": false, "why": "..."}],
+     "asked": [{"question": "the line under 'Code is not sure', letter by letter", "broken": false, "why": "..."}]}
   ],
   "stronger": "thumbnail-without-face.jpg",
   "why": "one or two sentences",
