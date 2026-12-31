@@ -5,6 +5,8 @@
   "texts": {"titles": 3, "letters": "roman", "description_language": ""},
   "headset": {"shirt": true, "soft": true, "fingers": true, "light": true, "colour": 0.75},
   "gate": true,
+  "min_score": 9.5,
+  "max_fix_rounds": 3,
   "move_faces": true,
   "lift": true,
   "tools": {

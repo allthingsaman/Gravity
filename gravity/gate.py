@@ -113,7 +113,7 @@ def gate(who, picture, real, source=None, drawn=False, out=None, say=print):
     img = read(picture)
     name = f'{picture.stem}-{short(who)}'
     m = measure(img, pics, source)
-    r = {'who': who, 'picture': str(picture), 'real': [str(p) for p in real], 'made_from': source, 'drawn': bool(drawn),
+    r = {'who': who, 'picture': str(picture), 'crc': zlib.crc32(picture.read_bytes()), 'real': [str(p) for p in real], 'made_from': source, 'drawn': bool(drawn),
          'look_file': None, 'number': None, 'mark': None, 'by_number': False, 'look': None, 'passes': False, 'note': ''}
     if m is None:
         r['note'] = 'no face found'

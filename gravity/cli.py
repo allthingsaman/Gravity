@@ -33,7 +33,10 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
                                                            a known character must be that character: the number, then a blind look
   python run.py gate --look <folder>                       what the blind looks said: passes, or dropped
   python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"]   the thumbnail from its recipe
-  python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"] [--like movies]   the checks before you see it
+  python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"] [--about "two sentences"] [--like movies]
+                                                           the checks before you see it; with --about also the critic's job
+  python run.py verdict <folder>                           show it, fix it, or hold it back: the critic's mark against settings "min_score"
+  python run.py result [<folder> --what "..." --won ...]   the result of YouTube's test: whom to ask about it now, and into the lessons with it
   python run.py texts <EditKaro project folder>            what Claude reads before it writes the titles and the description
   python run.py texts <project or folder> --check          the checks on texts.json, then the page to copy from (texts.html)
   python run.py test                                       Gravity's own tests
@@ -217,9 +220,27 @@ def main(argv=None):
         print(f'{out} ({img.size[0]}x{img.size[1]}). Now: python run.py check "{out}"')
     elif cmd == 'check':
         p.add_argument('pictures', nargs='+'); p.add_argument('--title'); p.add_argument('--out'); p.add_argument('--like')
+        p.add_argument('--about')
         a = p.parse_args(rest)
-        from . import check
-        check.check(a.pictures, a.title, a.out, a.like)
+        from . import check, ideas
+        page = ideas.load(Path(a.pictures[0]).parent) or {}
+        check.check(a.pictures, a.title or page.get('title'), a.out, a.like, a.about or page.get('about'))
+    elif cmd == 'verdict':
+        p.add_argument('folder')
+        from . import verdict
+        r = verdict.judge(p.parse_args(rest).folder)
+        return 0 if r and all(v['do'] == 'show' for v in r.values()) else 1
+    elif cmd == 'result':
+        p.add_argument('folder', nargs='?'); p.add_argument('--what'); p.add_argument('--won'); p.add_argument('--share', type=float, nargs='+', default=[])
+        p.add_argument('--says', default=''); p.add_argument('--learned', default='')
+        a = p.parse_args(rest)
+        from . import results
+        if not a.folder:
+            results.waiting()
+        elif not a.what or not a.won:
+            raise SystemExit('Like this: python run.py result "<folder>" --what "a gaming video, no names" --won without-face [--share 41 33 26] [--says "..."]')
+        else:
+            results.result(a.folder, a.what, a.won, a.share, a.says, a.learned)
     elif cmd == 'texts':
         p.add_argument('project'); p.add_argument('--check', action='store_true')
         a = p.parse_args(rest)

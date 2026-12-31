@@ -11,7 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import config
+from . import alike, config
 from .pictures import faces, read, write
 
 
@@ -64,7 +64,26 @@ def facts_of(img, made=None, title=None):
     return out
 
 
-def check(paths, title=None, out=None, like=None):
+def close_ups(paths, imgs, out):
+    """Every face of every thumbnail, large: a line at the jaw or a face like a mask is not seen on the sheet."""
+    tiles = []
+    for p, img in zip(paths, imgs):
+        for f in sorted(faces(img, least=0.5), key=lambda f: -f['box'][3])[:3]:
+            if f['box'][3] < img.shape[0] * 0.08:
+                continue
+            t = np.full((634, 600, 3), 28, np.uint8)
+            q = alike.around(img, f['box'], 1.1)
+            t[34:] = cv2.resize(q, (600, 600), interpolation=cv2.INTER_AREA if q.shape[0] > 600 else cv2.INTER_CUBIC)
+            cv2.putText(t, p.name[:52], (8, 23), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
+            tiles.append(t)
+    if not tiles:
+        return None
+    while len(tiles) % 3:
+        tiles.append(np.full_like(tiles[0], 28))
+    return write(out, np.vstack([np.hstack(tiles[i:i + 3]) for i in range(0, len(tiles), 3)]), 91)
+
+
+def check(paths, title=None, out=None, like=None, about=None):
     paths = [Path(p) for p in paths]
     imgs = [read(p) for p in paths]
     out = Path(out) if out else paths[0].with_name('check.jpg')
@@ -92,6 +111,11 @@ def check(paths, title=None, out=None, like=None):
             print('  (no thumbnails of other channels to stand between: set "references" in settings.local.json)')
     write(out, np.vstack(rows), 90)
     out.with_suffix('.json').write_text(json.dumps(report, indent=1), encoding='utf-8')
+    if about:
+        from . import verdict
+        large = close_ups(paths, imgs, out.with_name(out.stem + '-faces.jpg'))
+        text = verdict.job(out, paths, title or '', about, [f'{large}: every face large'] if large else [])
+        print(f'\nThe critic: a fresh gravity-critic helper gets {text} and not one word more. Then: python run.py verdict "{out.parent}"')
     print(f'\nLook at {out}: big, at phone size among others (the middle one), in grey, and tiny. '
           'Does the eye land on one thing in two seconds? Is there a reason to click? Does it look like ONE picture?')
     return report
