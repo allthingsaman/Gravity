@@ -162,6 +162,7 @@ def best(video, out, most=12, apart=0.8):
             continue
         _, t, img, q = max(near, key=lambda r: r[0])
         q['awake'] = _awake(img, q) if q['face'] else 1
+        q['hand'] = guards.soft_hand(img, q['points']) if q['face'] else ''
         picked.append({**q, 'time': round(t, 2), 'mark': mark(q), 'img': img})
     if not picked:
         raise SystemExit('No sharp frame found in this video.')
@@ -175,7 +176,7 @@ def best(video, out, most=12, apart=0.8):
         tiles.append(img)
         says = moment.words(s)
         labels.append('\n'.join([f'{n} {s.get("feeling", "")} {s["time"]:.1f}s', *(says.split(', ') if says else [])]))
-        for k in ('points', 'wide', 'open', 'mouth'):
+        for k in ('points', 'wide', 'open', 'mouth') + (() if s['hand'] else ('hand',)):
             s.pop(k, None)
         if says:
             s['says'] = says
@@ -188,6 +189,9 @@ def best(video, out, most=12, apart=0.8):
 
 def _tell(rows):
     """One line about the eyes, the glasses and the mouth on the sheet."""
+    moved = [str(r['n']) for r in rows if r.get('hand') == 'blurred']
+    if moved:
+        print(f'A hand is blurred by moving in {", ".join(moved)}: end the picture above it, or take another one.')
     seen = [r for r in rows if r.get('eyes') is not None]
     if not seen:
         if rows[0]['face']:

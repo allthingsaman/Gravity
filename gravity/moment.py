@@ -127,5 +127,6 @@ def worth(r):
 def words(r):
     """The same in a few words, for the sheet."""
     out = [{'camera': 'eyes to us', 'side': 'eyes aside', 'down': 'eyes down'}.get(r.get('eyes'), '')]
-    out += ['glasses mirror' if round(r.get('mirror') or 0, 2) >= MIRROR else '', 'mid-word' if r.get('word') else '']
+    out += ['glasses mirror' if round(r.get('mirror') or 0, 2) >= MIRROR else '', 'mid-word' if r.get('word') else '',
+            {'blurred': 'hand blurred', 'soft': 'hand soft'}.get(r.get('hand'), '')]
     return ', '.join(w for w in out if w)

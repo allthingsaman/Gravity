@@ -17,20 +17,35 @@ from .pictures import faces, read, write
 
 
 GRID = 160                   # a cover on a phone: three beside each other on a channel's page, two in a search
+SAME = 6                     # steps of 255 between two small grey copies: under it they are one picture (360 thumbnails, 70 covers: another picture 14 or more, two covers of one pose 4.7; saved again small and poor 5 or less)
 
 
-def _neighbours(n, seed, like=None, tall=False):
+def _same(a, b):
+    """Is `a` the picture `b` itself, saved again or at another size? Their small grey copies differ by a few steps then, not by dozens."""
+    if abs(a.shape[1] / a.shape[0] - b.shape[1] / b.shape[0]) > 0.03:
+        return False
+    a, b = [cv2.resize(cv2.cvtColor(p, cv2.COLOR_BGR2GRAY), (32, 32), interpolation=cv2.INTER_AREA).astype(np.float32) for p in (a, b)]
+    return float(np.abs(a - b).mean()) < SAME
+
+
+def _neighbours(n, seed, like=None, tall=False, never=()):
     """Thumbnails of other channels to stand between. `like`: only those whose folder's name has this word
-    ("movies", "gaming"), so a film review stands between film thumbnails. `tall`: covers (the folders "covers")."""
+    ("movies", "gaming"), so a film review stands between film thumbnails. `tall`: covers (the folders "covers").
+    `never`: the pictures being judged; the same picture beside itself would say nothing."""
     ref = config.settings().get('references') or ''
     files = sorted(p for p in Path(ref).rglob('*.jpg') if p.parent.name == ('covers' if tall else 'thumbs')) if ref and Path(ref).exists() else []
     if like:
         files = [p for p in files if like.lower() in p.parent.parent.name.lower()] or files
     random.Random(seed).shuffle(files)
     out = []
-    for p in files[:n]:
+    for p in files:
+        if len(out) == n:
+            break
         try:
-            out.append(cv2.resize(read(p), (GRID * 2, GRID * 32 // 9) if tall else (320, 180), interpolation=cv2.INTER_AREA))
+            img = read(p)
+            if any(_same(img, one) for one in never):
+                continue
+            out.append(cv2.resize(img, (GRID * 2, GRID * 32 // 9) if tall else (320, 180), interpolation=cv2.INTER_AREA))
         except SystemExit:
             pass
     while len(out) < n:
@@ -190,12 +205,12 @@ def check(paths, title=None, out=None, like=None, about=None):
             made = json.loads(fj.read_text(encoding='utf-8'))
         tall = shape.tall(img.shape[1], img.shape[0])
         if tall:
-            nb, real = _neighbours(10, seed=11 + n, like=like, tall=True)
+            nb, real = _neighbours(10, seed=11 + n, like=like, tall=True, never=imgs)
             rows.append(cover_row(img, nb))
             _one(p, img, made, title, report, real, True)
             continue
         big = cv2.resize(img, (960, 540), interpolation=cv2.INTER_AREA)
-        nb, real = _neighbours(9, seed=11 + n, like=like)
+        nb, real = _neighbours(9, seed=11 + n, like=like, never=imgs)
         nb[4] = cv2.resize(img, (320, 180), interpolation=cv2.INTER_AREA)       # in the middle of the others
         grid = np.vstack([np.hstack(nb[i:i + 3]) for i in (0, 3, 6)])
         grey = cv2.cvtColor(cv2.cvtColor(cv2.resize(img, (480, 270), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)

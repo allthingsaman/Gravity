@@ -4,6 +4,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -239,6 +240,22 @@ class Checks(Folder):
             self.assertEqual(len(tiles), 9)
         finally:
             config.settings = old
+
+    def test_the_picture_that_is_judged_never_stands_beside_itself(self):
+        ref = self.dir / 'refs' / 'movies-1' / 'thumbs'
+        ref.mkdir(parents=True)
+        pics = [clouds(1280, 720, seed=i) for i in range(4)]
+        for i, p in enumerate(pics):
+            write(ref / f'{i}.jpg', cv2.resize(p, (480, 270), interpolation=cv2.INTER_AREA), 60)     # saved again, small and poor
+        with mock.patch.object(config, 'settings', return_value=dict(config.settings(), references=str(self.dir / 'refs'))):
+            all_four, _ = check._neighbours(4, 1)
+            self.assertTrue(any(check._same(t, pics[2]) for t in all_four))
+            for seed in range(5):
+                rest, _ = check._neighbours(4, seed, never=[pics[2]])
+                self.assertFalse(any(check._same(t, pics[2]) for t in rest))
+                self.assertEqual([t.shape for t in rest], [(180, 320, 3)] * 4)
+                self.assertEqual(sum(t.std() > 1 for t in rest), 3)                                 # the other three are all there
+            self.assertFalse(check._same(pics[2], np.zeros((960, 540, 3), np.uint8)))               # a cover is never a thumbnail
 
 
 class Video(Folder):

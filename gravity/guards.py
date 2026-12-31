@@ -22,6 +22,7 @@ from .pictures import faces, read
 LOOK_W = 1280                # sharpness is measured at this width: more than any screen shows a thumbnail (a cover: 720 wide, shape.look)
 FACE_SOFT, FACE_ASK = 1.90, 2.02    # a face's crispness: 504 faces on other channels' thumbnails, 1.4 % lie under 1.90, 5 % under 2.08
 HAND_SOFT = 1.88             # a hand's: every hand under it was blurred by moving, every still hand lay over it (35 hands of one recording)
+HAND_BLURRED = 1.82          # under it a hand on a whole frame is smeared for every eye; from here to HAND_SOFT it is only soft (21 hands of three recordings)
 BITE, BITE_ASK = 0.25, 0.16  # the deepest dent in the head's outline, in eye-to-mouth lengths: 34 whole heads 0.02 to 0.13, the broken one 0.47
 CROWN = 1.15                 # the head's top over the eyes, in the same lengths: whole heads 1.35 and more
 SQUARE = 61                  # degrees: a corner on the head with a long straight piece under it (90 = a box). 32 of 35 good cut-outs lie under it (29 to 56)
@@ -266,6 +267,18 @@ def hands(img, shape, points):
         if sure or not (one[chin:chin + 6] & neck).any():      # skin that begins right under the chin is his neck
             out.append((one, sure))
     return out
+
+
+def soft_hand(img, points):
+    """A hand on a whole frame of a video, before anything is cut out: 'blurred' (it moved), 'soft' (near the mark: look), '' = sharp, or no hand is
+    seen for sure. Only what the small hand finder calls a hand counts: without a cut-out, a wall can have the colour of skin. About 0.1 s."""
+    if not config.hand_model():
+        return ''
+    small = cv2.resize(img[..., :3], shape_mod.look(img.shape[1], img.shape[0], LOOK_W), interpolation=cv2.INTER_AREA)
+    grey, points = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), np.asarray(points, np.float32) * small.shape[1] / img.shape[1]
+    c = [crisp(grey, cv2.dilate(m.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) for m, sure in hands(small, None, points) if sure]
+    c = min((v for v in c if v > 0), default=9)
+    return 'blurred' if c < HAND_BLURRED else 'soft' if c < HAND_SOFT else ''
 
 
 # ---- the findings

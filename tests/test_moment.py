@@ -8,7 +8,7 @@ from unittest import mock
 import cv2
 import numpy as np
 
-from gravity import cover, feeling, moment
+from gravity import cover, feeling, guards, moment
 from gravity.pictures import sheet
 
 
@@ -97,6 +97,9 @@ class Sheet(unittest.TestCase):
             self.assertLess(cover.mark({**good, **worse}), cover.mark(good) * 0.9)
             self.assertIn(said, moment.words({**good, **worse}))
         self.assertEqual(moment.words(good), 'eyes to us')
+        self.assertEqual(moment.words({**good, 'hand': 'blurred'}), 'eyes to us, hand blurred')      # named, but the frame keeps its worth: the hand may be cut off
+        self.assertEqual(moment.words({**good, 'hand': ''}), 'eyes to us')
+        self.assertEqual(cover.mark({**good, 'hand': 'blurred'}), cover.mark(good))
 
     def test_the_line_under_the_sheet(self):
         def told(rows):
@@ -107,6 +110,25 @@ class Sheet(unittest.TestCase):
         self.assertIn('No frame has all three', told([{'n': 1, 'face': True, 'eyes': 'camera', 'mirror': 0.09}]))
         self.assertIn('does not say', told([{'n': 1, 'face': True}]))
         self.assertEqual(told([{'n': 1, 'face': False}]), '')
+        moved = told([{'n': 1, 'face': True, 'eyes': 'camera', 'mirror': 0, 'hand': 'blurred'}, {'n': 2, 'face': True, 'eyes': 'camera', 'mirror': 0, 'hand': 'soft'}])
+        self.assertIn('blurred by moving in 1:', moved)
+
+    def test_a_blurred_hand_is_found_on_a_whole_frame(self):
+        def said(blur, box, finder='hand.onnx'):
+            img = np.full((720, 1280, 3), (90, 60, 40), np.uint8)
+            cv2.ellipse(img, (640, 250), (110, 150), 0, 0, 360, (120, 150, 205), -1)                 # a face, and a fist beside the chest
+            fist = np.zeros((720, 1280), np.float32)
+            cv2.circle(fist, (300, 560), 90, 1, -1)
+            fist = cv2.blur(fist, (blur, 1)) if blur else fist
+            img = (img * (1 - fist[..., None]) + np.array((120, 150, 205)) * fist[..., None]).astype(np.uint8)
+            five = np.array([(595, 215), (685, 215), (640, 255), (605, 305), (675, 305)], np.float32)
+            with mock.patch.object(guards.config, 'hand_model', return_value=finder), mock.patch.object(guards, 'palms', return_value=list(box)):
+                return guards.soft_hand(img, five)
+        there = ((230, 490, 140, 140),)
+        self.assertEqual(said(0, there), '')
+        self.assertEqual(said(41, there), 'blurred')
+        self.assertEqual(said(41, ()), '')                                                           # skin colour alone may be the wall
+        self.assertEqual(said(41, there, None), '')                                                  # without the finder nothing is claimed
 
     def test_a_label_of_two_lines(self):
         a, b = [sheet([np.zeros((90, 160, 3), np.uint8)], 1, (160, 90), [s]) for s in ('1', '1\neyes to us')]

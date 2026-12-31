@@ -330,8 +330,9 @@ class Desk:
         you = lambda who: 'you' if who == 'the owner' else who
         near = min(a.get('words') or [], key=lambda q: q['dots'], default=None)
         if near and near['dots'] < air.WORDS:
-            what = f'The words "{near["text"]}" '
-            out.append(what + (f'touch the head ({you(near["who"])}).' if near['dots'] < 4 else f'stand very close to the head ({you(near["who"])}).'))
+            touch = near['dots'] < 4
+            who = dict.fromkeys(you(q['who']) for q in a['words'] if q['text'] == near['text'] and q['dots'] < (4 if touch else air.WORDS))
+            out.append(f'The words "{near["text"]}" {"touch" if touch else "stand very close to"} the head ({" and ".join(who)}).')
         for q in a.get('heads') or []:
             if q['covered'] > air.COVERED:
                 out.append(f'{you(q["over"]).capitalize()}: covers a part of the face behind ({you(q["face"])}).')
