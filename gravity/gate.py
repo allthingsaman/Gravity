@@ -22,7 +22,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import alike, config
+from . import alike, config, origin
 from .pictures import read, write
 
 SURE = 95           # his rule (31 Dec 2026): "95% sure that they are the same person, then only you can go ahead"
@@ -100,11 +100,19 @@ Write {answer}:
 """
 
 
+def _genuine(path):
+    """The real picture behind this one: a moved or sharpened face is never its own witness (sources.json knows the way back)."""
+    first = Path(origin.of(path)['first'])
+    return first if first.exists() else Path(path)
+
+
 def gate(who, picture, real, source=None, drawn=False, out=None, say=print):
     """Measures one known character in one picture and prepares the blind look. Returns what is written to the .json."""
     picture = Path(picture)
     out = Path(out) if out else picture.parent
-    real = [Path(p) for p in real]
+    real = list(dict.fromkeys(_genuine(p) for p in real))
+    if source is not None:
+        source = _genuine(source)
     if source is not None and Path(source).resolve() not in [p.resolve() for p in real]:
         real.insert(0, Path(source))
     if source is not None:

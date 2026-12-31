@@ -74,23 +74,24 @@ def fingers_over(scene, al, face, eyes, down, em, xx, yy):
     along = (xx - eyes[0]) * down[0] + (yy - eyes[1]) * down[1]
     across = (xx - eyes[0]) * down[1] - (yy - eyes[1]) * down[0]
 
-    skin = _like(lab, (along > em * 0.15) & (along < em * 0.75) & (np.abs(across) < em * 0.4), 17, 0.45)
+    skin = _like(lab, (along > em * 0.15) & (along < em * 0.75) & (np.abs(across) < em * 0.4), 17, 0.2)       # its shadow side too
     brow = across[(face > 0) & (along < em * 0.3)]
     lo, hi = (brow.min(), brow.max()) if brow.size else (-em * 0.75, em * 0.75)
-    own = (along > -em * 1.05) & (across > lo - em * 0.05) & (across < hi + em * 0.05)
+    mid, half = (lo + hi) / 2, (hi - lo) / 2 + em * 0.05
+    own = ((across - mid) / half) ** 4 + (np.minimum(along, 0) / (em * 1.05)) ** 4 < 1          # his forehead has round corners
     skin &= (along < -em * 0.2) & ~own
     k = np.ones((max(3, int(em * 0.03) | 1),) * 2, np.uint8)
     close = np.ones((max(5, int(em * 0.10) | 1),) * 2, np.uint8)
 
-    def from_outside(m, near=None):
+    def from_outside(m, near=None, most=8):
         m = cv2.morphologyEx(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, k), cv2.MORPH_CLOSE, close)
         n, piece = cv2.connectedComponents(m)
         good = np.unique(piece[((al < 0.05) if near is None else near) & (m > 0)])
-        return np.isin(piece, [v for v in good if v > 0 and (em * 0.18) ** 2 < (piece == v).sum() < 8 * em ** 2])
+        return np.isin(piece, [v for v in good if v > 0 and (em * 0.18) ** 2 < (piece == v).sum() < most * em ** 2])
     hand = from_outside(skin)
     if hand.any():
-        sleeve = _like(lab, (along > em * 2.2) & (along < em * 3.2) & (np.abs(across) < em * 1.3), 9, 0.55)
-        hand |= from_outside(sleeve & (along < em * 0.3) & ~own, cv2.dilate(hand.astype(np.uint8), close) > 0)
+        sleeve = _like(lab, (along > em * 2.2) & (along < em * 3.2) & (np.abs(across) < em * 1.3), 16, 0.36)
+        hand |= from_outside(sleeve & (along < em * 0.3) & ~own, cv2.dilate(hand.astype(np.uint8), close) > 0, 25)
     hand = hand.astype(np.uint8)
     cv2.drawContours(hand, cv2.findContours(hand, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], -1, 1, -1)        # a shadow on the hand is no hole
     hand[own] = 0
@@ -262,7 +263,11 @@ def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, fin
         fade = np.maximum(jaw, np.minimum(fade, neck))
     al *= fade
     side_c = np.abs((xx - c[0]) * down[1] - (yy - c[1]) * down[0])
-    al *= np.clip(1 - (side_c - eye_d * side_at) / (eye_d * side_fade), 0, 1)       # only the head: no hand or shoulder
+    wide = eye_d
+    if soft:            # the eyes of a turned head stand closer together, and the back of the head shows: above the mouth it is wider
+        turned = max(eye_d, em) * (1 + min(abs(feeling.turned(ph)), 40) / 60)
+        wide = eye_d + (max(turned, eye_d) - eye_d) * np.clip(0.5 - along / em, 0, 1)
+    al *= np.clip(1 - (side_c - wide * side_at) / (wide * side_fade), 0, 1)       # only the head: no hand or shoulder
     al = cv2.GaussianBlur(cv2.erode(al, np.ones((3, 3), np.uint8)), (0, 0), 1.0)
     if fingers:
         hand = fingers_over(scene, al, feeling.face_area(scene, ps), eyes, down, em, xx, yy)

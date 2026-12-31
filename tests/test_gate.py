@@ -75,6 +75,16 @@ class Gate(unittest.TestCase):
         self.assertTrue(gate.looks(self.out, self.said.append)[0]['passes'])
         self.assertIn('passes', self.said[-1])
 
+    def test_a_moved_face_is_never_its_own_witness(self):
+        from gravity import origin
+        moved, bigger = write(self.dir / 'moved.png', drawn_face(mouth=0.9)), write(self.dir / 'bigger.png', drawn_face(mouth=0.9))
+        origin.made(moved, self.ram, 'moved: shock')
+        origin.made(bigger, moved, 'lift')
+        r = self.run_gate('Ram', drawn_face(mouth=0.9), [self.ram2], source=bigger)
+        self.assertEqual(Path(r['made_from']).name, Path(self.ram).name)                   # measured to the real picture ...
+        self.assertNotIn('moved.png', ' '.join(r['real']))
+        self.assertNotIn('bigger.png', ' '.join(r['real']))                                 # ... and never shown to the critic as one
+
     def test_under_95_it_is_dropped_whatever_the_number_says(self):
         r = self.run_gate('Ram', drawn_face(mouth=0.9), [self.ram], source=self.ram)
         (self.out / f'{r["look_file"]}.json').write_text('{"same": 94, "why": "the nose is wider"}', encoding='utf-8')
