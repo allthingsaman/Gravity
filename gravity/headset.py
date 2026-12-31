@@ -18,12 +18,18 @@ And one that lights the head like the body (0.4.0, the normal way now; off = as 
   light    the stand-in's drawn face says from which side the scene's light comes, how strong and in which colour; the real
            head loses its own light and gets that one, hair and ears too. Then the same sharpness and the same grain as the
            drawn body, and a little of the background's colour at the edge. `lit()` says how it is measured.
-           What it cannot do: throw a hard shadow (of the nose, of a hand) that the photo doesn't have, or invent a shine."""
+           What it cannot do: throw a hard shadow (of the nose, of a hand) that the photo doesn't have, or invent a shine.
+
+`twin` (after 0.4.0) is another way to the same end, and the surer one: the real figure is laid roughly into the scene BEFORE the
+model draws, and that rough picture is its guide (`scene --edit --ref rough.png`). So the drawn man stands exactly where the real one
+stood, with the same head, neck and collar. Then nothing has to be guessed: the light on the drawn twin goes over to the real head place
+by place (`twin_light`), the skin gets ONE tint, never patches, and the join runs through the cloth where both look the same
+(`_seam`). A thin cold line of light the game picture has on the skin goes first (`no_cold_edge`)."""
 import cv2
 import numpy as np
 
 from . import feeling, origin
-from .pictures import face_points, read, write
+from .pictures import face_points, faces, read, write
 
 
 AS_BEFORE = (0.80, 0.16, 1.55, 0.2)       # where the jaw's fade starts and how long it is; the same for the sides
@@ -224,6 +230,135 @@ def same_lens(head, scene, core, seed=7):
     if more > 0.05:
         head = head + np.random.default_rng(seed).normal(0, min(6.0, more ** 0.5 * 1.25), head.shape[:2]).astype(np.float32)[..., None]
     return np.clip(head, 0, 255), done
+
+
+def _guided(g, d, w, r, eps):
+    """`d` as a smooth function of `g`, only where `w` counts: it follows the edges of `g` and forgets the detail of `d`."""
+    b = lambda x: cv2.blur(x, (2 * r + 1, 2 * r + 1))
+    n = b(w) + 1e-4
+    mg, md = b(g * w) / n, b(d * w) / n
+    a = np.clip((b(g * d * w) / n - mg * md) / (b(g * g * w) / n - mg * mg + eps), 0, 3)
+    c = md - a * mg
+    return b(a * n) / b(n) * g + b(c * n) / b(n)
+
+
+def twin_light(real, drawn, al, core, eye_d, much=1.0, tint=0.75):
+    """The real head in the light the model gave to its own drawing of the very same head in the same place. Only the large soft shapes
+    of light go over; the pores, the stubble and the wrinkles are the real ones. The colour goes over as one number for the whole head,
+    measured on the middle of the face: a pink nose or a green cheek of the drawing stays behind."""
+    k, grey = min(1.0, 48 / eye_d), np.array([0.114, 0.587, 0.299], np.float32)
+    H, W = real.shape[:2]
+    small = lambda i: cv2.resize(i.astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    line = lambda i: (np.clip(i, 0, 255).astype(np.float32) / 255) ** 2.2
+    r, d, a, c = small(line(real)), small(line(drawn)), small(al), small(core) > 0.5
+    e = eye_d * k
+    lr, ld = [cv2.GaussianBlur(np.log(i @ grey + 0.004), (0, 0), max(0.6, e * 0.05)) for i in (r, d)]
+    w = (a > 0.6) * np.exp(-((ld - lr - np.median((ld - lr)[c])) / 0.9) ** 2).astype(np.float32)          # where something else is drawn it doesn't count
+    gain = np.clip(_guided(lr, ld, w.astype(np.float32), max(2, int(e * 0.30)), 0.02) - lr, -1.3, 1.3)
+    gain = cv2.resize(np.exp(cv2.GaussianBlur(gain, (0, 0), e * 0.10) * much), (W, H), interpolation=cv2.INTER_CUBIC)[..., None]
+    own, new = [np.median(i[c] / (i[c] @ grey)[:, None], 0) for i in (r, d)]
+    t = (new / np.maximum(own, 1e-3)) ** tint
+    out = line(real) * gain * (t / ((own * t) @ grey / (own @ grey)))
+    out = np.where(out > 0.8, 0.8 + 0.2 * np.tanh((out - 0.8) / 0.2), out)
+    return np.clip(out, 0, 1) ** (1 / 2.2) * 255
+
+
+def _seam(real, scene, must, may):
+    """Where the real picture ends and the drawn one begins: through places where both look the same. `must` is always real, outside
+    `may` everything is drawn (0 or 1 for every dot)."""
+    k = min(1.0, 900 / max(real.shape[:2]))
+    s = lambda i, how=cv2.INTER_AREA: cv2.resize(i, None, fx=k, fy=k, interpolation=how)
+    a, b = [s(np.clip(i, 0, 255).astype(np.uint8)).astype(np.float32) for i in (real, scene)]
+    must_s, may_s = [s(m.astype(np.uint8), cv2.INTER_NEAREST) for m in (must, may)]
+    masks = cv2.detail_GraphCutSeamFinder('COST_COLOR_GRAD').find([a, b], [(0, 0), (0, 0)], [may_s * 255, (1 - must_s) * 255])
+    m = masks[0].get() if hasattr(masks[0], 'get') else masks[0]
+    m = cv2.resize(m.astype(np.float32) / 255, real.shape[1::-1], interpolation=cv2.INTER_LINEAR)
+    return np.maximum((m > 0.5).astype(np.float32), must.astype(np.float32)) * may
+
+
+def no_cold_edge(img, points, figure):
+    """A game picture often has a thin cold line of light on the edge of a nostril or under the jaw. In another scene that light has no
+    lamp, and small it reads like a ring in the nose. Thin lines on the skin that are bluer than grey take the skin's own colour and
+    brightness; the eyes, the mouth and anything wide (a grey beard, a blue scarf) stay. `figure`: where he is in the picture (0 or 1)."""
+    eyes, mouth = (points[0] + points[1]) / 2, (points[3] + points[4]) / 2
+    e, m = float(np.linalg.norm(points[1] - points[0])), float(np.linalg.norm(mouth - eyes))
+    where = feeling.face_area(img, points).astype(np.uint8)
+    where = cv2.dilate(where, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(m * 0.14) + 1,) * 2))
+    where &= figure.astype(np.uint8)
+    for q in points[:2]:
+        cv2.ellipse(where, (int(q[0]), int(q[1])), (int(e * 0.34), int(e * 0.22)), 0, 0, 360, 0, -1)
+    cv2.ellipse(where, (int(mouth[0]), int(mouth[1])), (int(np.linalg.norm(points[4] - points[3]) * 0.6) + 1, int(m * 0.22)), 0, 0, 360, 0, -1)
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    bright = np.median(lab[..., 0][(where > 0) & (lab[..., 2] > 134)]) if ((where > 0) & (lab[..., 2] > 134)).any() else 255
+    cold = ((lab[..., 2] < 127) & (lab[..., 0] > bright * 0.55) & (where > 0)).astype(np.uint8)          # light, not the dark edge of the hair
+    r = max(1, int(e * 0.07))
+    round_ = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * n + 1, 2 * n + 1))
+    thin = cold & (1 - cv2.dilate(cv2.morphologyEx(cold, cv2.MORPH_OPEN, round_(r)), round_(r)))
+    thin = cv2.dilate(thin, round_(max(1, r // 2))) & where
+    if not thin.any():
+        return img
+    skin = ((where > 0) & (thin == 0) & (lab[..., 2] > 134)).astype(np.float32)
+    n = cv2.GaussianBlur(skin, (0, 0), e * 0.10)[..., None]
+    near = cv2.GaussianBlur(lab * skin[..., None], (0, 0), e * 0.10) / (n + 1e-3)
+    near[..., 0] = np.minimum(near[..., 0], lab[..., 0])
+    s = cv2.GaussianBlur(thin.astype(np.float32), (0, 0), max(0.8, r * 0.35))[..., None] * np.clip(n * 20, 0, 1)
+    return cv2.cvtColor(np.clip(lab * (1 - s) + near * s, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+
+
+def _face_at(img, at=None):
+    """The five points of the biggest face, or of the one nearest to a place (parts of the picture, 0 to 1)."""
+    found = faces(img, side=min(1280, max(img.shape[:2])))
+    if not found:
+        raise SystemExit('I could not find a face in that picture. Use one where the face is clear and looks at the camera.')
+    if at is None:
+        return found[0]['points']
+    place = np.array([at[0] * img.shape[1], at[1] * img.shape[0]])
+    return min(found, key=lambda f: float(np.linalg.norm(f['points'].mean(0) - place)))['points']
+
+
+def set_twin(scene_path, his_path, cut_path, out_path, at=None, whole=False, much=1.0, tint=0.75, fingers=False, say=print):
+    """The real head back over its own drawing (the module's text, `twin`). `whole`: the whole cut-out figure, not only the head: for one
+    that nothing stands in front of. Several people in a scene: `at` says which face. `fingers`: the drawn hands on his head stay in front."""
+    origin.head_may_be_set(his_path)
+    scene, him, cut = read(scene_path), read(his_path), read(cut_path, cv2.IMREAD_UNCHANGED)
+    H, W = scene.shape[:2]
+    fs, fh = _face_at(scene, at), face_points(him)
+    ps, ph = feeling.points(scene, fs), feeling.points(him, fh)
+    if ps is None or ph is None:
+        ps, ph = fs, fh
+    him = no_cold_edge(him, fh, cut[..., 3] > 127)
+    A, _ = cv2.estimateAffinePartial2D(ph.astype(np.float32), ps.astype(np.float32), method=cv2.LMEDS)
+    eyes, mouth = (fs[0] + fs[1]) / 2, (fs[3] + fs[4]) / 2
+    eye_d, em = float(np.linalg.norm(fs[1] - fs[0])), float(np.linalg.norm(mouth - eyes))
+    off = float(np.median(np.linalg.norm(ph @ A[:, :2].T + A[:, 2] - ps, axis=1))) / em
+    how = cv2.INTER_AREA if np.linalg.norm(A[0, :2]) < 0.6 else cv2.INTER_CUBIC
+    put = lambda i, edge=cv2.BORDER_CONSTANT: cv2.warpAffine(i, A, (W, H), flags=how, borderMode=edge)
+    rgb, al = put(him, cv2.BORDER_REFLECT), put(cut[..., 3]).astype(np.float32) / 255
+    c, ang = eyes * 0.45 + mouth * 0.55, np.degrees(np.arctan2(*(fs[1] - fs[0])[::-1]))
+    core = np.zeros((H, W), np.uint8)
+    cv2.ellipse(core, (int(c[0]), int(c[1])), (int(eye_d * 0.95), int(em * 1.25)), ang, 0, 360, 1, -1)
+    lit_ = twin_light(rgb, scene, al, core, max(eye_d, em * 0.8), much, tint)
+    al = cv2.GaussianBlur(cv2.erode(al, np.ones((3, 3), np.uint8)), (0, 0), max(0.8, em * 0.006))
+    if not whole:
+        down = (mouth - eyes) / em
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        along = (xx - mouth[0]) * down[0] + (yy - mouth[1]) * down[1]
+        cloth = put(shirt_of(him, fh).astype(np.uint8) * 255) > 127
+        must = (al > 0.5) & (along < em * 0.95) & ~cloth                         # the head and the upper neck
+        may = (al > 0.02) & (along < em * 2.3)
+        if fingers:
+            hand = fingers_over(scene, al, feeling.face_area(scene, fs), eyes, down, em, xx, yy)
+            hand = np.maximum(hand, beyond(hand, c))
+            must &= cv2.dilate(hand, np.ones((3, 3), np.uint8), iterations=max(2, int(em * 0.03))) < 0.05
+            may &= hand < 0.5
+            al = al * (1 - hand)
+        m = _seam(lit_, scene, cv2.erode(must.astype(np.uint8), np.ones((3, 3), np.uint8)), may.astype(np.uint8))
+        al = al * cv2.GaussianBlur(m, (0, 0), max(1.0, em * 0.02))
+    _finish(out_path, lit_, al, scene, None, None, c, eye_d, em, ang, his_path)
+    say(f'{out_path}: {"he" if whole else "his head"} set back over his own drawing, in its light; the face is {int(eye_d * 2.3)} px wide in the scene')
+    if off > 0.05:
+        say(f'LOOK: the drawing is not quite the same head (off by {off:.0%} of the face): another --seed, or say "keep both exactly as they are" in the words.')
+    return off
 
 
 def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, final=None, shirt=False, soft=False,

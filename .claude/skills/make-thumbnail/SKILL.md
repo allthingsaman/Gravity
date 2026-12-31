@@ -66,11 +66,16 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
 - **The feeling:** `feel` takes a real picture that has it. None: it moves the nearest one, tries ten strengths and keeps the
   strongest that is still the same person and does not look like rubber. LOOK at `-tries.jpg`: does it read at phone size? Shock that
   looks pulled: another start picture, or a real one with teeth.
+- **A real picture has the feeling already: the surer way** (`docs/usage.md`, "The surer way"). Look through the character's pictures of
+  THIS mission or scene first: the right clothes, the right light, often the very face the idea needs. Lay the real figures roughly into the
+  scene (a recipe of its own), let the model finish that rough picture, then `headset ... --twin`. No step of it touches the face. The next
+  points are for a face that had to be moved.
 - **The head better:** `lift` (a small or moved head, the same face). Then `cut` it.
 - **The scene:** without people, then the same with a stand-in whose head faces as the real one does. Not right: another `--seed`
   (two or three), then other words. Not after five tries: another idea.
 - **The scene larger** (`lift --scene`), **then the head goes on last** (`headset`): it is lit like the body by itself. When it
   says "LOOK: the drawn head is turned ...", do what it names. Look at the jaw, the ears, the hair and the hands at full size. No `blend` over a known face afterwards.
+- **A bill, a sign, a number:** the model draws it blank, the `print` layer writes on it.
 - **The recipe:** copy the nearest one from `recipes/`, name the pictures, set the places (`docs/recipes.md` explains every key).
   `python run.py build "<folder>/<version>.json"` (about 5 seconds), look, change, build again. Two to four rounds are normal. Keep
   the file's name: the rounds are counted by it.

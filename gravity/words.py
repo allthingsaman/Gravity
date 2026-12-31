@@ -1,5 +1,6 @@
 """The words on a thumbnail: put on last, few and big. Styles: a coloured bar with letters on it (yellow-bar,
 black-bar, white-bar, red-bar) or big letters with a dark edge (outline). Sizes and places are parts of the frame."""
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from . import config
@@ -56,3 +57,30 @@ def put_all(img, words, tilt=3, font=None):
         img.paste(rr, (x, y), rr)
         placed.append({'text': w['text'], 'box': [x, y, rr.size[0], rr.size[1]], 'letters': size})
     return placed
+
+
+def sheet(size, lines, font=None):
+    """A white sheet with printed lines, as a picture (blue, green, red), for the "print" layer. Each line: "text", "at" (its middle from
+    the top, 0 to 1), "size" (the letters' height, a part of the sheet's height), "colour", "font", "align" ("left", "right"; else in the
+    middle), "wide" (never wider than this part of the sheet), or "rule": true for a printed line across."""
+    W, H = size
+    img = Image.new('RGB', (W, H), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    for k in lines:
+        y, colour = H * k.get('at', 0.5), tuple(k.get('colour') or (30, 30, 34))
+        if k.get('rule'):
+            d.rectangle((W * 0.07, y - H * 0.004, W * 0.93, y + H * 0.004), fill=colour)
+            continue
+        px, most = max(6, int(H * k.get('size', 0.1))), W * k.get('wide', 0.88)
+        while True:
+            try:
+                f = ImageFont.truetype(k.get('font') or font or config.settings().get('font'), px)
+            except OSError:
+                f = ImageFont.load_default(px)
+            l, t, r, b = f.getbbox(k['text'])
+            if r - l <= most or px <= 6:
+                break
+            px = max(6, int(px * min(0.98, most / (r - l))))
+        x = {'left': W * 0.07, 'right': W * 0.93 - (r - l)}.get(k.get('align'), (W - (r - l)) / 2)
+        d.text((x - l, y - (t + b) / 2), k['text'], font=f, fill=colour)
+    return np.asarray(img)[..., ::-1].copy()

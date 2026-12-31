@@ -154,8 +154,13 @@ def main(argv=None):
         for name in ('shirt', 'soft', 'fingers', 'light'):
             p.add_argument('--' + name, action=argparse.BooleanOptionalAction, default=usual.get(name, False))
         p.add_argument('--colour', type=float, default=usual.get('colour', 0.75))
+        p.add_argument('--twin', action='store_true'); p.add_argument('--whole', action='store_true'); p.add_argument('--at', nargs=2, type=float)
+        p.add_argument('--much', type=float, default=1.0); p.add_argument('--tint', type=float, default=0.75)
         a = p.parse_args(rest)
         from . import headset
+        if a.twin or a.whole:
+            headset.set_twin(a.scene, a.photo, a.cutout, a.out, a.at, a.whole, a.much, a.tint, a.fingers)
+            return 0
         headset.set_head(a.scene, a.photo, a.cutout, a.out, a.grow, *(a.core or (None, None)),
                          shirt=a.shirt, soft=a.soft, fingers=a.fingers, colour=a.colour, light=a.light)
     elif cmd == 'alike':

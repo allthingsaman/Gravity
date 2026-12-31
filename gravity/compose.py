@@ -8,7 +8,7 @@ A recipe:
 {
   "size": [2560, 1440],
   "light": [77, 255, 107],          the colour of the scene's light (red, green, blue)
-  "layers": [ {"kind": "backdrop" | "picture" | "person" | "light", ...}, ... ],   bottom first
+  "layers": [ {"kind": "backdrop" | "picture" | "person" | "light" | "print", ...}, ... ],   bottom first
   "finish": {...},                  optional: the numbers of the last grade
   "words": [ {"text": "...", "style": "yellow-bar", "size": 0.165, "at": [0.035, 0.64]}, ... ],
   "tilt": 3
@@ -266,7 +266,23 @@ def finish(F, f):
     F.pic = pic
 
 
-KINDS = {'backdrop': backdrop, 'picture': picture, 'person': person, 'light': light}
+def printed(F, L):
+    """Letters and lines printed on a blank paper, sign or board that is in the picture already (the picture model cannot write). They
+    lie in the thing's own four corners, and only make it darker: its folds, shade and grain stay on top of the ink."""
+    if len(L.get('corners') or []) != 4:
+        raise SystemExit('A "print" layer needs the four "corners" of the paper: top left, top right, bottom right, bottom left (0 to 1).')
+    to = np.array([[x * F.W, y * F.H] for x, y in L['corners']], np.float32)
+    w = int(max(np.linalg.norm(to[1] - to[0]), np.linalg.norm(to[2] - to[3])))
+    h = int(max(np.linalg.norm(to[3] - to[0]), np.linalg.norm(to[2] - to[1])))
+    ink = words_mod.sheet((max(w, 8), max(h, 8)), L.get('lines') or [], L.get('font'))
+    M = cv2.getPerspectiveTransform(np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float32), to)
+    ink = cv2.warpPerspective(ink, M, (F.W, F.H), flags=cv2.INTER_AREA, borderValue=(255, 255, 255)).astype(np.float32) / 255
+    ink = cv2.GaussianBlur(ink, (0, 0), L.get('soft', 0.8))
+    F.pic = F.pic * (1 - (1 - ink) * L.get('strength', 0.92))
+    F.facts.setdefault('printed', []).append([str(k.get('text', '')) for k in L.get('lines') or []])
+
+
+KINDS = {'backdrop': backdrop, 'picture': picture, 'person': person, 'light': light, 'print': printed}
 
 
 def build(recipe, folder, with_words=True):

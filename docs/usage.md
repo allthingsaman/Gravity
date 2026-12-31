@@ -28,6 +28,7 @@ the sources. Nothing of yours goes into this repo.
 | `scene "<words>" <out.png> --ref a.jpg --ref b.jpg` | a scene that follows one or two given pictures | 1 min |
 | `blend <picture> <out.png>` | one soft pass over a finished picture so its pieces share one light (`--strength 0.25`; 0.4 changes faces) | 20 s |
 | `headset <scene> <photo> <cut-out> <out.png>` | a real head over the stand-in in a drawn scene, lit like the body | 10 s |
+| `headset ... --twin` | the same when the scene was drawn from a rough picture with the real figure in it: his head goes back exactly over its own drawing. Below: "The surer way" | 5 s |
 | `alike <real pictures of the person> -- <picture> ...` | is it still the same person? A number for each picture (1 = the same picture), against the lowest number the person's own pictures give among each other, never under 0.75. `--source <picture>`: the real picture it was made from (shown, not counted when there are others). `--sheet faces.jpg`: the faces side by side | 2 s |
 | `gate "<character>" <thumbnail> --game "<game>" --source <the head it was made from>` | a character everybody knows must be that character: the number first, then the question for a blind look. `--drawn` when the face was drawn. `gate --look <folder>`: takes the answers in | 5 s |
 | `build <recipe.json>` | the thumbnail from its recipe (`--no-words`, `--words "ONE" "TWO"`, `--out <file>`) | 5 s |
@@ -160,6 +161,26 @@ still is laid in as it is.
    follow (it gives the numbers for `feel ... --turn`); for your own photo take another `--seed` of the body, or another photo.
 4. Look at the jaw, the ears, the hair and the hands at full size, then use `set.png` as a `picture` layer (or a `backdrop` with
    `"shapes": false`) in a recipe.
+
+**The surer way, when a real picture has the feeling already (`--twin`).** The real figure goes in first, roughly, and the model draws
+around it:
+1. `cut` the character's real picture (a wide crop: head, neck, clothes, no subtitles). Lay it into the scene with a recipe of its own
+   (`picture` layers with `cutout`, no words, `"finish"` all 0) and roughly add what is missing (a white sheet for a bill, a line for a
+   bat). `build rough.json --out rough.png`.
+2. `scene "<words>" drawn.png --edit --ref rough.png`: "make this rough collage into one finished picture; keep both men exactly as they
+   are and where they are", then what is new: the hand, the paper, the light.
+3. `lift drawn.png drawn-big.png --scene --times 2`, then `headset drawn-big.png <real picture> <its cut-out> set.png --twin`. Two people:
+   one after the other, `--at 0.8 0.35` says whose face (parts of the picture).
+
+His head, neck and collar are drawn exactly where the real ones were, so the join runs through cloth that looks the same on both
+sides, the light goes over place by place, and the skin gets one colour (a pink patch of the drawing stays behind). `--whole`: the whole
+cut-out figure, for one with nothing in front of him. `--much 0.7`: less of the light, `--tint 0.4`: less of its colour (grey hair in
+warm light). `--fingers`: hands drawn on his head stay in front of it. A thin cold line of light on a nostril or under the jaw, which
+game pictures often have, goes by itself (small, it reads like a ring in the nose).
+
+**A new pose (hands on the head) in two passes.** The first drawing changes the head too. So: draw it, set the real head back roughly
+(`--twin --fingers`), make that picture small again (1280 x 720) and give it to the model as the guide once more, with the words "keep the
+man exactly as he is". The second drawing has his own head under the hands; then `lift`, and `--twin --fingers` for good.
 
 The soft pass of 0.3.0 (`blend`, then `headset ... --core`) is still there, but no longer needed, and it draws over the face: not for
 your own face or a known one.

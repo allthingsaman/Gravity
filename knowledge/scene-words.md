@@ -11,7 +11,10 @@ why, so that what you write into the page fits.
 3. **The same scene with a stand-in**, a body in the right clothes and pose. Two guides: the finished scene, and the picture of the
    real head. The stand-in's head must face **as that picture does**: "turned and tilted exactly as in the second picture".
 4. **The scene made larger** (`lift --scene`), then **the real head goes on last** (`headset`), at full size.
-5. **Words, numbers, signs** by the recipe. The picture model cannot write; ask for blank signs and blank paper.
+   **Surer, when a real picture has the feeling already** (31 Dec 2026): the real figure is laid roughly into the scene first, that rough
+   picture is the model's only guide, and the real head goes back over its own drawing (`headset --twin`). The drawn head can't be turned
+   another way, and neck and collar are his own.
+5. **Words, numbers, signs** by the recipe (its `print` layer). The picture model cannot write; ask for blank signs and blank paper.
 
 ## Words that work
 | Say | Not |

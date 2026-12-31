@@ -73,6 +73,15 @@ the top. So a recipe works at any size.
 | `at`, `size`, `strength` | where, how wide and tall, how strong |
 | `colour` | for `screen`: red, green, blue (0 to 255). Left out: the scene's light |
 
+### print: letters on a paper, a sign or a board that is in the picture
+The picture model cannot write, so it draws the paper blank and the letters are printed on it here. They only make the paper darker:
+its folds and its shade stay.
+| key | what it does |
+|---|---|
+| `corners` | the four corners of the place to print on: top left, top right, bottom right, bottom left |
+| `lines` | the lines, each with `text`, `at` (how far down the sheet, 0 to 1), `size` (the letters' height as a part of the sheet's), `colour`, `align` (`"left"`, `"right"`, else in the middle), `font`; or `"rule": true` for a printed line across |
+| `strength`, `soft` | how dark the ink is (0.92), how soft its edge (0.8) |
+
 ## The words
 | key | what it does |
 |---|---|

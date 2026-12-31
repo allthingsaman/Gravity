@@ -1,5 +1,14 @@
 # Changelog
 
+## After 0.4.0 (31 Dec 2026): what the first real use asked for
+
+- **`headset ... --twin`:** the real figure is laid roughly into the scene first, the model finishes that picture, and the real head goes back over
+  its own drawing. The light goes over place by place, the skin gets one tint (a magenta patch of the drawing no longer comes along), the
+  join runs where both look the same. `--whole` for a whole figure, `--at 0.8 0.35` to say whose face in a scene with two.
+  `--fingers`: drawn hands on his head stay in front. A thin cold line of light on the skin (a nostril, the jaw) goes by itself.
+- **`print`, a new layer in a recipe:** letters on a blank paper, sign or board in its own four corners; folds and shade stay on top of the ink.
+- Everything made before stays the same: both are new words, no old one changed.
+
 ## 0.4.0 (31 Dec 2026): the real face with the right feeling, checked before you see it (GR-002, phase 2)
 
 - **The gate** (`gate`, setting `"gate"`): a character everybody knows must be that character. The number (the mean of six looks; for a

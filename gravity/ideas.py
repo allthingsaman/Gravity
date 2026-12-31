@@ -198,6 +198,8 @@ def steps(i, d, folder):
         if p.get('kind') == 'game':
             name = f'{v}-{who}'
             L += [f'{run}feel {p["feeling"]} {f(name + ".png")} --game "{game}" --who "{p["who"]}"',
+                  '# it took a REAL picture as it is? Then the surer way: lay the real figure roughly into the scene first and set it back with --twin'
+                  ' (docs/usage.md, "The surer way")',
                   f'{run}lift {f(name + "-head.png")} {f(name + "-big.png")} --game "{game}" --who "{p["who"]}"',
                   f'{run}cut {f(name + "-big.png")}',
                   f'{run}scene {_q(folder / f"{name}.txt")} {f(name + "-body.png")} --edit --ref {f(at)} --ref {f(name + "-head.png")}',

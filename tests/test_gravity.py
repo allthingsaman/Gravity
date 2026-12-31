@@ -120,6 +120,32 @@ class Build(Folder):
             compose.build(r, self.dir)
         self.assertIn('cut-out', str(e.exception))
 
+    def test_letters_are_printed_on_a_blank_board_and_only_make_it_darker(self):
+        """The bill for the bridge to Lanka: the model draws the paper blank, code writes the number."""
+        paper = np.full((360, 640, 3), 90, np.uint8)
+        cv2.fillPoly(paper, [np.array([[200, 60], [430, 40], [450, 320], [210, 330]])], (235, 238, 240))
+        write(self.dir / 'paper.png', paper)
+        r = {'size': [640, 360], 'layers': [
+            {'kind': 'backdrop', 'picture': 'paper.png', 'shapes': False, 'spot': None},
+            {'kind': 'print', 'corners': [[200 / 640, 60 / 360], [430 / 640, 40 / 360], [450 / 640, 320 / 360], [210 / 640, 330 / 360]],
+             'lines': [{'text': 'BILL', 'at': 0.2, 'size': 0.2}, {'rule': True, 'at': 0.4}, {'text': '10,000 PATTHAR', 'at': 0.65, 'size': 0.3, 'colour': [200, 20, 20]}]}],
+             'finish': {'grain': 0, 'dark_corners': 0, 'clarity': 0, 'sharpness': 0, 'contrast': 1, 'shadow_colour': 0}}
+        img, facts = compose.build(r, self.dir)
+        r['layers'] = r['layers'][:1]
+        blank, _ = compose.build(r, self.dir)
+        a, b = np.asarray(img).astype(int), np.asarray(blank).astype(int)
+        self.assertEqual(facts['printed'], [['BILL', '', '10,000 PATTHAR']])
+        self.assertTrue((a <= b + 1).all())                                  # ink never makes anything brighter
+        self.assertGreater((a.sum(-1) < b.sum(-1) - 150).sum(), 400)         # and it is there
+        self.assertEqual(np.abs(a - b)[:, :190].max(), 0)                    # nothing beside the paper changes
+        red = (a[..., 0] - a[..., 1] > 90)
+        self.assertGreater(red.sum(), 100)
+        ys, xs = np.nonzero(red)
+        self.assertTrue(200 < xs.min() and xs.max() < 450)                   # a long line is made to fit
+        r['layers'].append({'kind': 'print', 'lines': []})
+        with self.assertRaises(SystemExit):
+            compose.build(r, self.dir)
+
     def test_every_word_style_draws(self):
         from PIL import Image
         for style in words.STYLES:

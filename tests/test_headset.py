@@ -184,6 +184,91 @@ class HeadSet(unittest.TestCase):
         self.assertGreater(far, 1)
         self.assertLess(far, 8)
 
+    # --- twin: the real figure was laid into the scene before the model drew it ---
+    def twin(self, patch=False, **more):
+        """The model's version of the very same Ram: lit from the right, softer, and (patch) with a pink cheek he doesn't have."""
+        ram, shape = read(self.photo).astype(np.float32), read(self.cut, cv2.IMREAD_UNCHANGED)[..., 3:].astype(np.float32) / 255
+        h, w = ram.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        his = ram * (0.45 + 0.75 * np.clip((xx - 80) / 240, 0, 1))[..., None]
+        if patch:
+            p = np.exp(-((xx - 260) ** 2 + (yy - 250) ** 2) / (2 * 22 ** 2))[..., None]
+            his = his * (1 + p * np.array([0.5, -0.4, 0.4]))
+        scene = np.full((720, 1280, 3), (60, 120, 200), np.float32)
+        scene[150:150 + h, 440:440 + w] = np.clip(his, 0, 255) * shape + scene[150:150 + h, 440:440 + w] * (1 - shape)
+        path = write(self.dir / 'twin.png', cv2.GaussianBlur(scene, (0, 0), 1.2).astype(np.uint8))
+        said = []
+        off = headset.set_twin(path, self.photo, self.cut, self.dir / 'out.png', say=said.append, **more)
+        return read(path).astype(np.float32), read(self.dir / 'out.png').astype(np.float32), off, said
+
+    def test_twin_gives_the_drawings_light_and_keeps_his_own_detail(self):
+        drawn, out, off, said = self.twin()
+        self.assertLess(off, 0.03)
+        self.assertEqual(len(said), 1)
+        face = lambda i, x: i[150 + 200:150 + 240, 440 + x:440 + x + 30].mean()
+        ram = read(self.photo).astype(np.float32)
+        self.assertGreater(face(out, 270) / face(out, 105), 1.35)                            # lit from the right, as drawn
+        self.assertLess(ram[200:240, 270:300].mean() / ram[200:240, 105:135].mean(), 1.1)    # which his photo was not
+        fine = lambda i: np.abs(i - cv2.GaussianBlur(i, (0, 0), 1.5))[150 + 170:150 + 330, 440 + 110:440 + 290].mean()
+        self.assertGreater(fine(out), fine(drawn) * 1.2)                                     # his own sharp lines, not the soft drawing's
+        self.assertLess(np.abs(out - drawn)[:, :400].max(), 2)                               # the scene beside him stays
+        self.assertLess(np.abs(out - drawn)[600:, :].mean(), 3)                              # and so does the drawn body
+
+    def test_twin_leaves_a_pink_patch_of_the_drawing_behind(self):
+        drawn, out, _, _ = self.twin(patch=True)
+        pink = lambda i, x, y: float(np.median(i[150 + y - 8:150 + y + 8, 440 + x - 8:440 + x + 8, 2] / i[150 + y - 8:150 + y + 8, 440 + x - 8:440 + x + 8, 1]))
+        self.assertGreater(pink(drawn, 260, 250) / pink(drawn, 140, 250), 1.6)
+        self.assertLess(pink(out, 260, 250) / pink(out, 140, 250), 1.15)                     # one colour of skin
+
+    def test_twin_says_when_the_drawing_is_another_head_and_never_takes_an_actor(self):
+        said, bent = [], read(self.scene).astype(np.uint8)
+        bent[150:630, 440:840] = cv2.resize(drawn_face(**RAM)[:, 60:340], (400, 480))                       # a much wider head than his
+        off = headset.set_twin(write(self.dir / 'bent.png', bent), self.photo, self.cut, self.dir / 'out.png', say=said.append)
+        self.assertGreater(off, 0.05)
+        self.assertTrue(said[-1].startswith('LOOK'))
+        origin.mark(self.photo, **{'from': 'film'})
+        with self.assertRaises(SystemExit):
+            headset.set_twin(self.scene, self.photo, self.cut, self.dir / 'out.png')
+
+    def test_twin_keeps_the_drawn_hand_on_the_hair(self):
+        scene = np.where(self.scene_img == (60, 120, 200), (200, 170, 120), self.scene_img).astype(np.uint8)          # a blue sky
+        nose = face_points(self.scene_img)[2].astype(int)
+        skin = np.median(self.scene_img[nose[1] - 6:nose[1] + 6, nose[0] - 40:nose[0] - 25].reshape(-1, 3), 0)
+        cv2.rectangle(scene, (590, 60), (650, 215), [int(v) for v in skin], -1)                   # a hand from above, down into the hair
+        path, hand = write(self.dir / 'hand.png', scene), (slice(180, 208), slice(600, 640))
+        far = []
+        for fingers in (False, True):
+            headset.set_twin(path, self.photo, self.cut, self.dir / 'out.png', fingers=fingers, say=lambda s: None)
+            out = read(self.dir / 'out.png').astype(int)
+            far.append(np.abs(out[hand] - skin).mean())
+            self.assertGreater(np.abs(out - scene)[nose[1] - 30:nose[1] + 30, nose[0] - 30:nose[0] + 30].mean(), 0.3)       # the real face is in
+        self.assertGreater(far[0], 30)
+        self.assertLess(far[1], 8)
+
+    def test_a_thin_cold_line_on_the_skin_goes_and_a_wide_blue_mark_stays(self):
+        ram = read(self.photo)
+        q = headset.face_points(ram)
+        nose = q[2].astype(int) + (34, 14)
+        cold = ram.copy()
+        cv2.ellipse(cold, tuple(int(v) for v in nose), (7, 9), 0, -70, 70, (235, 190, 170), 2)              # like a ring in the nose
+        whole = np.ones(ram.shape[:2], bool)
+        out = headset.no_cold_edge(cold, q, whole)
+        at = np.abs(cold.astype(int) - ram).max(2) > 40
+        self.assertGreater(at.sum(), 10)
+        far = lambda i: np.abs(i.astype(int) - ram)[at].mean()
+        self.assertLess(far(out), far(cold) * 0.45)
+        np.testing.assert_array_equal(headset.no_cold_edge(cold, q, whole & False), cold)                   # not on him: not touched
+        wide = ram.copy()
+        cv2.circle(wide, tuple(int(v) for v in nose + (22, 20)), 24, (200, 120, 60), -1)                    # a painted mark
+        kept = headset.no_cold_edge(wide, q, whole)
+        self.assertLess(np.abs(kept.astype(int) - wide)[nose[1] + 14:nose[1] + 26, nose[0] + 16:nose[0] + 28].max(), 3)
+
+    def test_in_a_scene_with_two_the_place_says_who(self):
+        two = np.full((720, 1500, 3), (60, 120, 200), np.uint8)
+        two[150:630, 100:500], two[150:630, 950:1350] = drawn_face(**RAAVAN), drawn_face(**RAM)
+        self.assertGreater(headset._face_at(two, (0.8, 0.5))[:, 0].min(), 900)
+        self.assertLess(headset._face_at(two, (0.2, 0.5))[:, 0].max(), 600)
+
     def test_light_keeps_who_it_is(self):
         from gravity import alike
         with contextlib.redirect_stdout(io.StringIO()):
