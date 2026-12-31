@@ -84,6 +84,13 @@ its folds and its shade stay.
 | `bend` | for a bent paper: the middle of every line lies lower than its ends (0.03 = by 3 % of the sheet's height; -0.03 = higher) |
 | `fingers` | `true`: a thumb that lies on the paper stays in front of the letters |
 
+## When the build stops
+Every face and body that is laid in is looked at first ([usage.md](usage.md), "No broken faces"). The usual two and what to change in the recipe:
+- **"the photo ends at 97 % of the height (bottom)"**: the person's last row would be stretched to the frame's edge. Make `at`'s second number
+  larger (lower) or `eye_distance` larger, until the frame cuts the body. A `picture` with a `cutout`: the same with `at` and `height`.
+- **"a straight edge of the still is seen"** (a question): `fade_left`, `fade_right`, `fade_top` or `fade_bottom` lets it melt.
+- `who` on a layer gives the person's name in these lines.
+
 ## The words
 | key | what it does |
 |---|---|

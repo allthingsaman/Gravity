@@ -38,3 +38,31 @@ under 0.75. Tested on two characters of a game (their maker's pictures) and on r
 
 **Licences** are the reason for two choices: the face mover's usual face finder may not be used by a channel that earns money, so
 Gravity uses its own (YuNet) and the mover's points model; and only tools whose code **and** files may be used for business were tried.
+
+## The guards' marks (31 December 2026)
+A thumbnail was turned down because "my face got cut and blurred". Which numbers find that, and never stop a good one? Measured on 359
+finished thumbnails of Hindi film and gaming channels (504 faces), 38 cut-outs, 35 hands of one recording, and the pictures of six real recipes,
+the one that was turned down among them.
+
+| What is measured | What came out | The mark |
+|---|---|---|
+| **How crisp a face is**, at 1280 dots wide: at the strongest edges, how much of the edge is fine (a clean step 2.8, blurred 1.6), in the direction where it is softest | 504 faces: the softest 1 of 100 under 1.77, 5 of 100 under 2.08, the middle one 2.72. The one turned down: 1.83 | under 1.90 stop, under 2.02 a question |
+| **How crisp a hand is**, the same way. The usual measures of sharpness failed here: a hand that waves is sharp along its way and soft across it | the two hands turned down: 1.53 and 1.75. All 35 hands: every one under 1.86 was blurred, the still ones began at 1.92 | under 1.88 stop when the hand finder says it is a hand, else a question |
+| **The head's outline**: the deepest dent above the ears, in lengths from eye to mouth, the head turned upright | whole heads 0.02 to 0.13; hair eaten by the ground 0.42 to 0.47; a piece of a shelf stuck to the hair 0.30 | over 0.25 stop, over 0.16 a question; always a question when the shape is wider than any head (arms, long hair) |
+| **The top of the head** over the eyes | whole heads 1.35 and more, without its top 0.70 | under 1.15 stop |
+| **The outline that has the ground's colour** (the model guesses there) | good cut-outs up to 0.18, dark hair in front of a dark wall 0.34 to 0.67 | over 0.35 a question |
+| **Lines under the end of a photo**, across them, without the grain | plain cloth 0.0, a patterned shirt pulled to the frame's edge 20.3 | over 2.5 stop |
+| **The face's light** (0 to 100) and the light around the head | on 342 faces a face darker than a bright ground is common and fine; a dark one is not | under 30 stop, under 40 a question, only when the ground is at least 10 lighter |
+
+On the 359 finished thumbnails 16 (4.5 %) would have been stopped, nearly all because of a soft face. Code can be wrong, so what is near a mark is asked, not stopped.
+
+**Cut first, enlarge after.** One game picture of a dark-haired head in front of a dark wall: enlarged, brightened, then cut: a dent of 0.47,
+one side of the hair gone. The small first picture cut: 0.12, all the hair there. So `cut` warns, and the enlarging programs take the cut-out.
+
+**Two ways to cut, compared on six pictures** (one look at the whole picture; and the head once more by itself, seen larger):
+
+| Picture | One look | And the head by itself | Better |
+|---|---|---|---|
+| a game's head, dark hair in front of a dark wall, turned | 0.12 | 0.36: half of the hair gone | one look |
+| the same game, from the front | 0.07 | 0.08, but the top of the head cut off | one look |
+| a real photo, a dark box on a shelf right behind the hair | 0.30: the box stays on the head | 0.22: gone | by itself |

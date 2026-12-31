@@ -55,9 +55,15 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
   with words in them cannot be mirrored. **A real actor stays the real still:** never moved, never drawn, never set on a drawn body.
 - **From the video itself** (a thing he shows, never a face): `python run.py frame <video> <seconds> <out.png>`.
 - **His face:** only from the face bank (settings `face_bank`): `python run.py faces "<face bank>"`. Look at `faces.jpg`; choose the
-  photo whose feeling fits the idea, whose head looks toward the other thing, and that is sharp. Then `python run.py cut <photo>` and
-  look at the `-see.jpg`: hair and edges right? His face is used as it is: never moved, never drawn.
-- **A small picture of a real person or a thing:** cut first, then `python run.py sharpen <in> <out.png>` before using it large.
+  photo whose feeling fits the idea, whose head looks toward the other thing, and that is sharp. His face is used as it is: never moved,
+  never drawn.
+- **Every photo of a face, before it is used:** `python run.py guard <photo>`. It says when the face or a hand is blurred (a hand that
+  waved is the usual one) and how far down the photo goes. STOP: take another photo. He turned a finished thumbnail down for exactly this:
+  "my face got cut and blurred".
+- **Cut first, enlarge after. Always in this order:** `python run.py cut <the FIRST picture>`, look at the `-see.jpg` (all the hair there?
+  nothing of the wall hanging on it?), then `python run.py sharpen <the cut-out>` or `lift`: picture and shape grow together. An enlarged
+  or brightened copy that is cut loses dark hair. `cut` says LOOK when a picture was enlarged already, and when a piece of the head is gone:
+  then another picture, with something lighter behind the hair. Unsure: `python run.py cut <picture> --ways` shows every way side by side.
 - **Only what no real picture can give** (a place, smoke, a prop, a body in a pose): `python run.py scene`.
 - Can't find a picture an idea needs? Ask him for it in one line and go on with the other idea meanwhile.
 - One heavy job at a time: `cut`, `sharpen`, `scene`, `feel`, `lift` and `blend` never run together.
@@ -79,6 +85,10 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
 - **The recipe:** copy the nearest one from `recipes/`, name the pictures, set the places (`docs/recipes.md` explains every key).
   `python run.py build "<folder>/<version>.json"` (about 5 seconds), look, change, build again. Two to four rounds are normal. Keep
   the file's name: the rounds are counted by it.
+- **The guards (no broken faces)** look at every build. **STOP** = it is not a thumbnail yet: it is saved as `...-stopped.jpg` and the line
+  says what to change (a piece of a head missing, a face or a hand blurred, the photo ending before the frame does, a dark face in front of
+  something bright). A photo that ends too early is moved lower or made larger, never stretched. **LOOK** = code is not sure: look yourself;
+  the critic is asked the same. `--anyway` only when he wants to see it as it is. Never sharpen a blurred face to get past a guard.
 - **The gate, for every known character:** `python run.py gate "<character>" <thumbnail> --game "<game>" --source <the head it was made
   from>`. The number under the mark: dropped. Over it: a fresh `gravity-face-look` helper gets the path of the `look-....txt` it
   names, and not one word more (no name, no reason); then `python run.py gate --look "<folder>"`. Under 95 of 100: dropped, make

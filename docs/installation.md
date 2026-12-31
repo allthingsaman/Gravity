@@ -4,9 +4,10 @@
 ```
 python install.py
 ```
-It makes Gravity's own Python environment (`.venv`, about 270 MB), installs four libraries and puts three small face
-models in `~/.cache/gravity/models`: the face finder (230 KB), the face match for `alike` and the gate (39 MB), and the
-expression model that says which feeling is on a face (16 MB; EmotiEffLib, Apache 2.0). Run it again any time; it is safe.
+It makes Gravity's own Python environment (`.venv`, about 270 MB), installs four libraries and puts four small
+models in `~/.cache/gravity/models`: the face finder (230 KB), the face match for `alike` and the gate (39 MB), the
+expression model that says which feeling is on a face (16 MB; EmotiEffLib, Apache 2.0), and the hand finder that tells a blurred hand
+from an arm (4 MB; from OpenCV's model collection, Apache 2.0; without it a blurred hand is a question, not a stop). Run it again any time; it is safe.
 
 ## 2. The big tools (yours to place; on a drive with space)
 Their paths go into `settings.local.json` (private), under `"tools"`:
@@ -16,6 +17,11 @@ Their paths go into `settings.local.json` (private), under `"tools"`:
 | The cut-out model (BiRefNet "general", as an .onnx file; MIT licence) | `cut`: a person or thing out of its background | 1 GB | `cutout_model`: the .onnx file |
 | The sharpening program (Real-ESRGAN, the ncnn-vulkan build; BSD licence) | `sharpen`: 4 times bigger and sharp | 50 MB | `sharpen`: the .exe; `sharpen_card`: the graphics card's number (on a laptop with two, the NVIDIA one is often 1) |
 | The picture model (stable-diffusion.cpp with two models: Z-Image-Turbo and FLUX.2 klein 4B, both Apache 2.0) | `scene`, `blend`: what no real picture can give | 13 GB | `picture_model`: a folder with `bin/` (sd-cli), `cudart/` (the NVIDIA libraries) and `models/` |
+
+**A second set of weights for the cut-out (only if you want to compare):** the same model comes in other trainings, one for people and one for fine
+hair, on its own page (https://github.com/ZhengPeng7/BiRefNet/releases, "v1", MIT licence, about 1 GB each:
+`BiRefNet-portrait-epoch_150.onnx`, `BiRefNet-matting-epoch_100.onnx`). Put the file's path under `"cutout_model_2"`; `cut <picture> --ways`
+then shows it beside the others. Not tried yet. One cut needs about 7 GB of memory; two never run at once.
 
 The picture model's folder must hold, in `models/`: `z_image_turbo-Q3_K.gguf`, `Qwen3-4B-Instruct-2507-Q4_K_M.gguf`,
 `ae.safetensors`, `flux-2-klein-4b-Q4_0.gguf`, `Qwen3-4B-Q4_K_M.gguf`, `flux2-vae.safetensors`. These sizes run on a

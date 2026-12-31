@@ -22,8 +22,10 @@ the sources. Nothing of yours goes into this repo.
 | `stills --get P7 S12 "<folder>"` | downloads poster 7 and still 12 in full size | seconds |
 | `channel "<videos page link>" <folder>` | a channel's thumbnails, the most watched first | 1 min |
 | `trends "<film or game>" "<folder>"` | what India talks about this week, for the trend thumbnail: memes about the video's own subject in the news, the gaming videos trending on YouTube in India, new memes, the top searches; saved as `trends.md` (`--no-gaming` leaves the gaming list out). It sends only the subject you type | 10 s |
-| `cut <picture>` | the person or thing cut out: `<name>-cut.png`, and `<name>-cut-see.jpg` to check the edges | 1 min |
-| `sharpen <picture> <out.png>` | 4 times bigger and sharp | 10-60 s |
+| `guard <photo> <photo> ...` | before a photo is used: is the face sharp, does a hand blur, is the head whole, how far down does the photo go? (`--cutout <its cut-out>`) | 2 s |
+| `cut <picture>` | the person or thing cut out: `<name>-cut.png`, and `<name>-cut-see.jpg` to check the edges. **Cut first, enlarge after:** give it the first, small picture. It says so when a picture was enlarged already, and when a piece of the head is gone | 30-60 s |
+| `cut <picture> --ways` | the same picture cut in every way there is, side by side on pink. `--way once` (or `closer`, `second`) takes one | 1-2 min |
+| `sharpen <picture> <out.png>` | 4 times bigger and sharp. A cut-out stays one: the picture and its shape grow together | 10-60 s |
 | `scene "<words>" <out.png>` | a scene from words, or from a `.txt` file with the words (`--seed 12` for another try, `--size 1280x720`) | 1 min |
 | `scene "<words>" <out.png> --ref a.jpg --ref b.jpg` | a scene that follows one or two given pictures | 1 min |
 | `blend <picture> <out.png>` | one soft pass over a finished picture so its pieces share one light (`--strength 0.25`; 0.4 changes faces) | 20 s |
@@ -31,8 +33,8 @@ the sources. Nothing of yours goes into this repo.
 | `headset ... --twin` | the same when the scene was drawn from a rough picture with the real figure in it: his head goes back exactly over its own drawing. Below: "The surer way" | 5 s |
 | `alike <real pictures of the person> -- <picture> ...` | is it still the same person? A number for each picture (1 = the same picture), against the lowest number the person's own pictures give among each other, never under 0.75. `--source <picture>`: the real picture it was made from (shown, not counted when there are others). `--sheet faces.jpg`: the faces side by side | 2 s |
 | `gate "<character>" <thumbnail> --game "<game>" --source <the head it was made from>` | a character everybody knows must be that character: the number first, then the question for a blind look. `--drawn` when the face was drawn. `gate --look <folder>`: takes the answers in | 5 s |
-| `build <recipe.json>` | the thumbnail from its recipe (`--no-words`, `--words "ONE" "TWO"`, `--out <file>`) | 5 s |
-| `check <a.jpg> <b.jpg> <c.jpg> --title "<title>" --like movies` | the sheet `check.jpg` and the measured facts; `--like` picks the neighbours from reference folders with that word in their name (movies, gaming). With `--about "<two sentences on the video>"` (or an `ideas.json`) also the critic's job, `critic-job.txt`, and every face large, `check-faces.jpg` | 5 s |
+| `build <recipe.json>` | the thumbnail from its recipe (`--no-words`, `--words "ONE" "TWO"`, `--out <file>`). A broken face stops it: below, "No broken faces". `--anyway`: build it all the same | 5 s |
+| `check <a.jpg> <b.jpg> <c.jpg> --title "<title>" --like movies` | the sheet `check.jpg` and the measured facts; `--like` picks the neighbours from reference folders with that word in their name (movies, gaming). With `--about "<two sentences on the video>"` (or an `ideas.json`) also the critic's job, `critic-job.txt`, and every face and hand large, `check-faces.jpg` | 5 s |
 | `verdict <folder>` | what the critic and the gate said: show it, fix it (what, the worst first), or hold it back | 1 s |
 | `result` | whom to ask about YouTube's test today (each video once, after two weeks) | 1 s |
 | `result <folder> --what "<kind of video>" --won <version> --share 41 33 26 --says "<words>"` | writes the test's result into `knowledge/lessons.md`. That file is public: no names, no links, not the title | 1 s |
@@ -49,6 +51,9 @@ the sources. Nothing of yours goes into this repo.
 | `font` | the words' font file |
 | `versions` | which versions are made for every video: `["without-face", "with-face", "trend"]`. While `face_bank` is empty, the one with your face becomes a second one without |
 | `gate` | `true`: a known character must pass the number and the blind look before a thumbnail is shown; `false`: as in 0.3.0 |
+| `guards` | `true`: a cut head, a blurred face or hand, a stretched photo or a face darker than its ground stops the build and is a "must" for `verdict`. `false`: they are only told |
+| `keep_hands` | `true`: the smoothing of skin and cloth leaves hands alone, and a photo that is soft already gets none. `false`: as in 0.4.0, dot for dot |
+| `cut_way` | `"auto"`: one look; the closer look too when the head seems bitten, and the better one stays. `"once"`: as in 0.4.0. `"closer"`, `"second"` (with `tools.cutout_model_2`) |
 | `min_score` | the mark a thumbnail needs from the critic before it is shown: `9.5`; `0` = everything is shown |
 | `max_fix_rounds` | how often it is fixed and looked at again before it is held back: `3` |
 | `move_faces` | `false`: `feel` takes only real pictures |
@@ -137,6 +142,25 @@ Then `<version>-steps.txt` holds every command in its order. Why the words are b
 - It needs the face mover ([installation.md](installation.md)); without a graphics card add `--cpu` (about 9 s a try).
 - **Weak:** the teeth are invented, and no new wrinkles come with the feeling. Fear reads as shock: it needs a hand or the scene.
 - **Never for real people.** A film's actor and your own photo are refused: choose a real picture with the feeling.
+
+## No broken faces
+Since 0.5.0 code looks at every face that is laid in as it is (your photo, an actor's still, a game's picture), before you see anything.
+**STOP**: the build is saved as `thumbnail-<name>-stopped.jpg` and the line says what to do. **LOOK**: code is not sure (a cap, a helmet, long hair,
+arms around the head); nothing stops, and the critic is asked the same question.
+
+| Looks at | Stops when | What helps |
+|---|---|---|
+| the head | its outline has a deep dent (a piece of the hair is gone, or a piece of the room hangs on it), or the top is missing. Hair as dark as its ground is a question | cut the first picture, not an enlarged one; another picture with something lighter behind the hair |
+| the face | it is blurred at the size it is seen | another photo. Sharpening does not bring a blurred face back |
+| the hands | a hand is blurred: it moved while the photo was taken | another photo, or lay him lower, so that the hand is out of the picture |
+| the photo's end | the photo ends before the thumbnail does, and its last row would be pulled into streaks, or a body ends in the air | move him lower or make him larger. It is never stretched |
+| the light | a dark face in front of something brighter | a light on the face, or a shade behind it |
+
+`python run.py guard my-photo.jpg` asks the same before a photo is used. Where the marks come from: [research.md](research.md), "The guards' marks".
+
+**Cut first, enlarge after.** A picture that was enlarged or brightened and then cut lost the dark hair on one side; the same picture cut
+first and enlarged afterwards keeps it. `cut` warns, and `sharpen` and `lift` take a cut-out and let the picture and its shape grow together.
+One cut needs about 7 GB of memory: a second one waits until the first is done.
 
 ## The gate, the critic and the mark
 1. `gate`: the number to the real picture the face was made from (a drawn face: to the other real pictures). A moved or enlarged head
