@@ -21,6 +21,7 @@ And one that lights the head like the body (0.4.0, the normal way now; off = as 
 import cv2
 import numpy as np
 
+from . import origin
 from .pictures import face_points, read, write
 
 
@@ -170,6 +171,7 @@ def same_lens(head, scene, core, seed=7):
 def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, final=None, shirt=False, soft=False,
              fingers=False, colour=0.75, light=False):
     """`soft` may also be the four numbers themselves (AS_BEFORE, SOFT)."""
+    origin.head_may_be_set(his_path)
     chin_at, chin_fade, side_at, side_fade = soft if isinstance(soft, (tuple, list)) else SOFT if soft else AS_BEFORE
     scene, him, cut = read(scene_path), read(his_path), read(cut_path, cv2.IMREAD_UNCHANGED)
     H, W = scene.shape[:2]
@@ -208,7 +210,7 @@ def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, fin
         edge = np.clip(cv2.GaussianBlur(1 - al, (0, 0), eye_d * 0.10) * 1.6, 0, 1)[..., None] * al[..., None]       # the air around him
         near = cv2.GaussianBlur(scene.astype(np.float32), (0, 0), eye_d * 0.25)
         rgb2 = 255 - (255 - rgb2) * (1 - edge * near / 255 * 0.22)
-        _finish(out_path, rgb2, al, scene, core, final, c, eye_d, em, ang)
+        _finish(out_path, rgb2, al, scene, core, final, c, eye_d, em, ang, his_path)
         print(f'{out_path}: his head set in and lit like the body ({lens}); the face is {int(eye_d * 2.3)} px wide in the scene')
         return
     la = cv2.cvtColor(rgb, cv2.COLOR_BGR2LAB).astype(np.float32)
@@ -227,14 +229,16 @@ def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, fin
         lowb = cv2.GaussianBlur(lb[..., ch] * cf, (0, 0), sig) / w
         la[..., ch] += (lowb - lowa) * inside * (0.8 if ch == 0 else 0.6) * (colour / 0.75)
     rgb2 = cv2.cvtColor(np.clip(la, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR).astype(np.float32)
-    _finish(out_path, rgb2, al, scene, core, final, c, eye_d, em, ang)
+    _finish(out_path, rgb2, al, scene, core, final, c, eye_d, em, ang, his_path)
     print(f'{out_path}: his head set in; the face is {int(eye_d * 2.3)} px wide in the scene')
 
 
-def _finish(out_path, rgb2, al, scene, core, final, c, eye_d, em, ang):
+def _finish(out_path, rgb2, al, scene, core, final, c, eye_d, em, ang, his_path=None):
     H, W = scene.shape[:2]
     out = rgb2 * al[..., None] + scene * (1 - al[..., None])
     write(out_path, out.astype(np.uint8))
+    if his_path is not None:
+        origin.mark(out_path, **{'from': 'scene', 'face': str(his_path)})
     if core and final:          # after the blending pass: his true eyes, nose and mouth set back softly
         hz = cv2.resize(read(core), (W, H)).astype(np.float32)
         inner = np.zeros((H, W), np.uint8)

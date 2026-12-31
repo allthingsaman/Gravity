@@ -56,6 +56,9 @@ def draw(words, out, kind='scene', size=(1280, 720), seed=7, refs=(), start=None
         args += ['-i', start, '--strength', strength if strength is not None else 0.25]
     args += ['-p', words, '--cfg-scale', '1.0', '--steps', m['steps']] + m['extra']
     args += ['-W', size[0], '-H', size[1], '--offload-to-cpu', '--vae-tiling', '-s', seed, '-o', out]
+    if start and origin.of(start).get('face'):
+        print(f'LOOK: a real head was set into {Path(start).name}. A soft pass redraws it (at strength 0.16 it was somebody else): no blend after '
+              '`headset`, or set the true face back with --core.')
     secs = _run(args, out.with_suffix('.log'))
     out.with_suffix('.words.txt').write_text(words, encoding='utf-8')
     if start:

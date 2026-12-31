@@ -10,7 +10,7 @@ from unittest import mock
 import cv2
 import numpy as np
 
-from gravity import cli, config, headset
+from gravity import cli, config, headset, origin
 from gravity.pictures import face_points, read, write
 from tests import headset_0_3_0
 from tests.test_alike import RAAVAN, RAM, drawn_face
@@ -74,6 +74,15 @@ class HeadSet(unittest.TestCase):
             self.assertTrue(np.array_equal(read(self.dir / 'cli.png'), read(self.dir / 'old.png')))
             cli.main(args + ['--no-shirt', '--no-soft', '--no-fingers', '--no-light', '--colour', '0.75'])       # ... and in the command
             self.assertTrue(np.array_equal(read(self.dir / 'cli.png'), read(self.dir / 'old.png')))
+
+    def test_a_films_actor_is_never_set_on_a_drawn_body(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.set()
+        self.assertEqual(origin.of(self.dir / 'out.png').get('face'), str(self.photo))         # so a later soft pass can be warned about
+        origin.mark(self.photo, **{'from': 'film'})
+        with self.assertRaises(SystemExit) as e:
+            self.set()
+        self.assertIn('real actor', str(e.exception))
 
     def test_the_command_passes_the_switches_and_the_settings_on(self):
         with mock.patch.object(config, 'settings', return_value={'headset': {'soft': True, 'colour': 0.5}}), \

@@ -65,6 +65,13 @@ def of(path):
     return {'from': '', 'kind': '', 'who': '', 'first': str(path)}
 
 
+def head_may_be_set(path):
+    """A film's actor is never put on a drawn body (`headset` asks this): the owner's head and a game character's may."""
+    if of(path)['from'] == 'film':
+        raise SystemExit(f'{Path(path).name} shows a real actor: a film\'s real people stay real stills. Lay the still in as it is '
+                         '(a "picture" layer of the recipe, or its cut-out), never on a drawn body.')
+
+
 def face_may_change(path, game_character=False):
     """Stops with a plain sentence when the face in this picture must stay as it is (`feel` and `lift` ask this)."""
     o, name = of(path), Path(path).name
