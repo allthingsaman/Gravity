@@ -8,6 +8,8 @@
   darker than what is behind it. STOP saves it as `...-stopped.jpg` with the line that says what to change; LOOK is a question, and the critic gets
   it too. `--anyway` builds it all the same. `guard <photo>` asks before a photo is used. The marks come from 504 faces, 38 cut-outs and 35 hands
   (`docs/research.md`).
+- **A square corner on a head** with a straight edge under it is a question too (`guards.square`): a real head can look as if something of another
+  picture hangs on it. It is asked only when the corner is seen in the finished picture.
 - **Cut first, enlarge after:** `cut` says when a picture was enlarged already; `sharpen` and `lift` take a cut-out and let the picture and its
   shape grow together. The dark hair that was lost on 28 December stays.
 - **Two ways to cut** (`cut <picture> --ways`), and the usual one is now `"cut_way": "auto"`: one look, and a closer look at the head when the guard finds a

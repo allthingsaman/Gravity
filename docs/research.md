@@ -60,11 +60,17 @@ the one that was turned down among them.
 | **How crisp a hand is**, the same way. The usual measures of sharpness failed here: a hand that waves is sharp along its way and soft across it | the two hands turned down: 1.53 and 1.75. All 35 hands: every one under 1.86 was blurred, the still ones began at 1.92 | under 1.88 stop when the hand finder says it is a hand, else a question |
 | **The head's outline**: the deepest dent above the ears, in lengths from eye to mouth, the head turned upright | whole heads 0.02 to 0.13; hair eaten by the ground 0.42 to 0.47; a piece of a shelf stuck to the hair 0.30 | over 0.25 stop, over 0.16 a question; always a question when the shape is wider than any head (arms, long hair) |
 | **The top of the head** over the eyes | whole heads 1.35 and more, without its top 0.70 | under 1.15 stop |
+| **A square corner** on the head with a long straight edge under it, in degrees (90 = a box) | 35 good cut-outs: 32 from 29 to 56; three over it (curls, a loose strand, hands on the head). A head whose top was cut off 91, hair eaten by the ground 91, and a real one that looked wrong 67 to 74 | over 61 a question, and only when the corner is seen in the finished picture |
 | **The outline that has the ground's colour** (the model guesses there) | good cut-outs up to 0.18, dark hair in front of a dark wall 0.34 to 0.67 | over 0.35 a question |
 | **Lines under the end of a photo**, across them, without the grain | plain cloth 0.0, a patterned shirt pulled to the frame's edge 20.3 | over 2.5 stop |
 | **The face's light** (0 to 100) and the light around the head | on 342 faces a face darker than a bright ground is common and fine; a dark one is not | under 30 stop, under 40 a question, only when the ground is at least 10 lighter |
 
 On the 359 finished thumbnails 16 (4.5 %) would have been stopped, nearly all because of a soft face. Code can be wrong, so what is near a mark is asked, not stopped.
+
+**A whole head can still look broken** (found by the critic in the first film thumbnail made with the guards). An actor's own short hair makes a small square
+step at the back of his head. In his dark still nobody sees it; in front of a bright cloud it looked like a black strip left over by the cut-out. Neither
+the corner alone (half of the good heads have a tuft like that) nor the straight edge alone (nearly every head) says anything; both together do. The 504
+faces could not help here: they have no cut-outs. What helped was not the cut but the light: that side of the head goes into a dark ground.
 
 **Cut first, enlarge after.** One game picture of a dark-haired head in front of a dark wall: enlarged, brightened, then cut: a dent of 0.47,
 one side of the hair gone. The small first picture cut: 0.12, all the hair there. So `cut` warns, and the enlarging programs take the cut-out.

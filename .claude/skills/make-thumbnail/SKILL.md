@@ -90,6 +90,8 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
   says what to change (a piece of a head missing, a face or a hand blurred, the photo ending before the frame does, a dark face in front of
   something bright). A photo that ends too early is moved lower or made larger, never stretched. **LOOK** = code is not sure: look yourself;
   the critic is asked the same. `--anyway` only when he wants to see it as it is. Never sharpen a blurred face to get past a guard.
+- **A head from another picture gets the light of its new place:** its dark side goes into a dark part of the ground, and the neck lies in a soft shadow
+  under the chin (`light` layers, mode `shade`). Two faces answer each other: at least one looks at the other.
 - **The gate, for every known character:** `python run.py gate "<character>" <thumbnail> --game "<game>" --source <the head it was made
   from>`. The number under the mark: dropped. Over it: a fresh `gravity-face-look` helper gets the path of the `look-....txt` it
   names, and not one word more (no name, no reason); then `python run.py gate --look "<folder>"`. Under 95 of 100: dropped, make

@@ -147,6 +147,23 @@ class Heads(Guarded):
     def test_dark_hair_in_front_of_a_dark_wall_is_a_question(self):
         self.assertEqual(self.say(ground=(30, 35, 45)), [('head', 'ask')])
 
+    def test_a_square_corner_at_the_side_of_the_head_is_a_question(self):
+        def box(s):
+            s = s.copy()
+            s[455:800, 640:800] = 255                                     # a strip with a square top beside his hair
+            return s
+        img, shape = photo()
+        said = guards.of_head(img, box(shape), faces(img)[0]['points'], 'Ram')
+        self.assertEqual([f['how'] for f in said if 'square corner on the right' in f['what']], ['ask'])
+        turn = guards.square(img, box(shape), faces(img)[0]['points'])[0][0]
+        self.assertTrue(80 < turn < 100, turn)
+        self.assertTrue(all(c[0] < guards.SQUARE for c in guards.square(img, shape, faces(img)[0]['points'])))
+        dark = img.copy()
+        dark[box(shape) == 0] = (22, 20, 20)                               # a ground as dark as the strip: nobody sees the corner
+        dark[455:800, 640:800][shape[455:800, 640:800] == 0] = (22, 20, 20)
+        p = faces(img)[0]['points']
+        self.assertFalse([f for f in guards.of_head(img, box(shape), p, 'Ram', (dark, p)) if 'square' in f['what']])
+
     def test_no_head_in_the_shape_stops(self):
         self.assertEqual(self.say(lambda s: np.zeros_like(s)), [('head', 'stop')])
 

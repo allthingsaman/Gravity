@@ -45,6 +45,8 @@ why, so that what you write into the page fits.
 ## What still gives a picture away
 - **The head's own light.** `headset` gives it the scene's side and colour, but it cannot throw a hard shadow of a nose or an arm.
   So choose a soft light (evening, haze, a cloudy sky) more often than a hard noon sun or one lamp from the side.
+- **A head from a dark still in front of something bright.** Its dark side becomes a hard black shape, and the neck keeps the light of the
+  other place: let the dark side of the head go into a dark part of the ground, and give the neck a soft shadow under the chin (`light`, mode `shade`).
 - **A head turned another way than the neck.** `headset` says by how many degrees. Turn the character's head to the body (`feel --turn`),
   a little: every step costs likeness (0.86 moved and turned, 0.79 in the finished thumbnail, against a mark of 0.75).
 - **The wrong clothes.** Start from a picture of the same mission or scene: it has the clothes and the hair of that moment, and its

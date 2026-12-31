@@ -23,6 +23,7 @@ FACE_SOFT, FACE_ASK = 1.90, 2.02    # a face's crispness: 504 faces on other cha
 HAND_SOFT = 1.88             # a hand's: every hand under it was blurred by moving, every still hand lay over it (35 hands of one recording)
 BITE, BITE_ASK = 0.25, 0.16  # the deepest dent in the head's outline, in eye-to-mouth lengths: 34 whole heads 0.02 to 0.13, the broken one 0.47
 CROWN = 1.15                 # the head's top over the eyes, in the same lengths: whole heads 1.35 and more
+SQUARE = 61                  # degrees: a corner on the head with a long straight piece under it (90 = a box). 32 of 35 good cut-outs lie under it (29 to 56)
 LIKE_GROUND = 0.35           # this share of the outline has the ground's own colour: the model could not see where the hair ends
 DARK, DARKER = 40, 10        # a face this dark (0 to 100), and this much darker than what is behind it
 U = 60                       # dots for one eye-to-mouth length in the upright copy of a head
@@ -61,18 +62,18 @@ def lengths(points):
     return eyes, (mouth - eyes) / max(u, 1e-3), u
 
 
-def upright(img, shape, points):
-    """The head turned upright and made one size (the eyes at x 4, y 4.5 lengths): the picture and the shape of its cut-out."""
+def upright(img, shape, points, one=U):
+    """The head turned upright and made one size (the eyes at x 4, y 4.5 lengths of `one` dots): the picture and the shape of its cut-out."""
     eyes, down, u = lengths(points)
-    k, right = U / max(u, 1e-3), np.array([down[1], -down[0]])
+    k, right = one / max(u, 1e-3), np.array([down[1], -down[0]])
     A = np.zeros((2, 3), np.float32)
     A[0, :2], A[1, :2] = right * k, down * k
-    A[:, 2] = np.array([4 * U, 4.5 * U]) - A[:, :2] @ eyes
+    A[:, 2] = np.array([4 * one, 4.5 * one]) - A[:, :2] @ eyes
     if k < 0.7:                                          # much smaller: averaged first, or thin hair turns into dots
         size = (max(1, int(img.shape[1] * k)), max(1, int(img.shape[0] * k)))
         img, shape = cv2.resize(img, size, interpolation=cv2.INTER_AREA), cv2.resize(shape, size, interpolation=cv2.INTER_AREA)
         A[:, :2] /= k
-    return cv2.warpAffine(img, A, (8 * U, 7 * U)), cv2.warpAffine(shape, A, (8 * U, 7 * U))
+    return cv2.warpAffine(img, A, (8 * one, 7 * one)), cv2.warpAffine(shape, A, (8 * one, 7 * one))
 
 
 def head(img, shape, points):
@@ -104,6 +105,71 @@ def head(img, shape, points):
     ys, xs = np.nonzero(m)
     return {'bite': bite / U, 'chord': chord / U, 'crown': (cy - int(ys.min())) / U, 'wide': int(xs.max() - xs.min()) / U,
             'ground': _like_ground(im, m, cy)}
+
+
+def _way(p):
+    """The direction of a piece of outline (from its first dot to its last) and how far its dots lie off a straight line."""
+    q = p - p.mean(0)
+    w, v = np.linalg.eigh(q.T @ q)
+    d = v[:, 1] if v[:, 1] @ (p[-1] - p[0]) >= 0 else -v[:, 1]
+    return d, float(np.sqrt(max(w[0], 0) / len(p)))
+
+
+def square(img, shape, points):
+    """The squarest corner on each side of the head's outline that has a long straight piece running down the head under it: [(degrees, x, y;
+    in eye-to-mouth lengths from the middle of the eyes)], the squarest first. Hair has corners (a tuft), and a head has straight sides; both
+    together look like a piece of something else: 90 = as a box has it."""
+    one = 2 * U                                          # finer than the dents: the step may be a twentieth of a head
+    _, a = upright(img[..., :3], shape, points, one)
+    cx, cy = 4 * one, int(4.5 * one)
+    end = int(cy + 0.35 * one)
+    m = cv2.morphologyEx((a > 127).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    m[end:] = 0
+    _, marks = cv2.connectedComponents(m)
+    if not marks[cy, cx]:
+        return []
+    m = (marks == marks[cy, cx]).astype(np.uint8)
+    c = max(cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=len).reshape(-1, 2).astype(np.float64)
+    c = np.r_[c, c[:1]]                                  # one dot a step along the line, a little smoothed
+    far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
+    n = int(far[-1])
+    q = np.c_[np.interp(np.arange(n), far, c[:, 0]), np.interp(np.arange(n), far, c[:, 1])]
+    k = cv2.getGaussianKernel(9, 1.5).ravel()
+    q = np.c_[[np.convolve(np.r_[q[-4:, j], q[:, j], q[:4, j]], k, 'valid') for j in (0, 1)]].T
+    best = {}
+    for i in np.flatnonzero(q[:, 1] < cy - 0.3 * one):
+        for way in (1, -1):
+            long = q[(i + way * np.arange(3, int(0.75 * one))) % n]
+            if long[:, 1].max() >= end - 3 or long[-1, 1] - long[0, 1] < 0.6 * one:
+                continue
+            down, off = _way(long)
+            if off > 0.025 * one or down[1] < 0.906:     # not straight, or more than 25 degrees off the head's own upright
+                continue
+            across, off = _way(q[(i - way * np.arange(int(0.09 * one), 2, -1)) % n])
+            if off > 0.02 * one:
+                continue
+            turn = float(np.degrees(np.arccos(np.clip(across @ down, -1, 1))))
+            side = q[i, 0] < cx
+            if side not in best or abs(turn - 90) < abs(best[side][0] - 90):
+                best[side] = turn, float(q[i, 0] / one - 4), float(q[i, 1] / one - 4.5)
+    return sorted(best.values(), key=lambda c: abs(c[0] - 90))
+
+
+def _apart(img, points, corner):
+    """How far the light on both sides of such a corner lies apart in the finished picture (0 to 100): dark hair in front of a dark ground
+    shows no corner."""
+    eyes, down, u = lengths(points)
+    at = eyes + (np.array([down[1], -down[0]]) * corner[1] + down * corner[2]) * u
+    into = eyes - down * u * 0.3 - at
+    into = into / max(float(np.linalg.norm(into)), 1e-3) * u * 0.11
+    L = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)[..., 0] / 2.55
+    r, out = max(2, int(u * 0.05)), []
+    for x, y in (at + into, at - into):
+        piece = L[max(0, int(y) - r):max(0, int(y) + r + 1), max(0, int(x) - r):max(0, int(x) + r + 1)]
+        if not piece.size:
+            return 0.0                                   # outside the frame
+        out.append(float(piece.mean()))
+    return abs(out[0] - out[1])
 
 
 def _like_ground(im, m, cy):
@@ -207,8 +273,8 @@ def _say(kind, how, who, what, fix='', number=None, mark=None):
     return {'guard': kind, 'how': how, 'who': who, 'what': what, 'fix': fix, 'number': None if number is None else round(float(number), 3), 'mark': mark}
 
 
-def of_head(img, shape, points, who):
-    """What the outline of a cut-out head says."""
+def of_head(img, shape, points, who, seen=None):
+    """What the outline of a cut-out head says. `seen`: (the finished picture, the head's points in it), when there is one."""
     h = head(img, shape, points)
     if h is None:
         return [_say('head', 'stop', who, 'the cut-out has no head where the face is', 'cut it out again (python run.py cut), from the first picture')]
@@ -221,6 +287,11 @@ def of_head(img, shape, points, who):
                         + (' (arms, long hair or a hat? then it is fine)' if how == 'ask' else ': a piece of the head is missing, or a piece of the room hangs on it'), again, h['bite'], BITE))
     if h['crown'] < CROWN:
         out.append(_say('head', 'stop', who, f'the top of the head is missing: it ends {h["crown"]:.2f} eye-to-mouth lengths over the eyes', again, h['crown'], CROWN))
+    for c in square(img, shape, points):
+        if SQUARE <= c[0] <= 180 - SQUARE and (seen is None or _apart(*seen, c) >= 12):
+            out.append(_say('head', 'ask', who, f'a square corner on the {"left" if c[1] < 0 else "right"} of the head ({c[0]:.0f} degrees, 90 is a box) with a straight '
+                            'edge under it: is it hair, or does it look like a piece of something else?', 'let that side go into a dark ground of its own colour, or '
+                            'take another picture; a corner that the first picture does not have comes from the cut', c[0], SQUARE))
     if h['ground'] >= LIKE_GROUND:
         out.append(_say('head', 'ask', who, f'{h["ground"]:.0%} of the head\'s outline has the colour of what was behind it: the cut-out model guessed there. Is all the hair there?',
                         'look at the first picture beside the cut-out; hair missing: another picture', h['ground'], LIKE_GROUND))
@@ -378,7 +449,7 @@ def look(F, img):
             if shape is not None:
                 own = faces(first, least=0.6)
                 if own:
-                    out += of_head(first, cut, own[0]['points'], who)
+                    out += of_head(first, cut, own[0]['points'], who, (small, f['points']))
             before[who] = of_face(laid, f['box'], who, ' in the photo, at the size it has here')
             if shape is not None:
                 free = np.where(seen > 0.5, shape, 0).astype(np.uint8)
@@ -423,7 +494,7 @@ def _once(found):
     """One line for one thing: the face blurred in the photo and in the result is the same news."""
     best = {}
     for f in found:
-        key = (f['guard'], f['who'], f['what'].split(' is ')[0] if f['guard'] in ('hand', 'end') else '', f['how'] == 'ask' and 'colour' in f['what'])
+        key = (f['guard'], f['who'], f['what'].split(' is ')[0] if f['guard'] in ('hand', 'end') else '', f['how'] == 'ask' and ('colour' in f['what'], 'square' in f['what'] and f['what'][:30]))
         if key not in best or RANK[f['how']] < RANK[best[key]['how']]:
             best[key] = f
     return list(best.values())

@@ -151,7 +151,7 @@ arms around the head); nothing stops, and the critic is asked the same question.
 
 | Looks at | Stops when | What helps |
 |---|---|---|
-| the head | its outline has a deep dent (a piece of the hair is gone, or a piece of the room hangs on it), or the top is missing. Hair as dark as its ground is a question | cut the first picture, not an enlarged one; another picture with something lighter behind the hair |
+| the head | its outline has a deep dent (a piece of the hair is gone, or a piece of the room hangs on it), or the top is missing. Hair as dark as its ground, and a square corner with a straight edge under it, are questions | cut the first picture, not an enlarged one; another picture with something lighter behind the hair |
 | the face | it is blurred at the size it is seen | another photo. Sharpening does not bring a blurred face back |
 | the hands | a hand is blurred: it moved while the photo was taken | another photo, or lay him lower, so that the hand is out of the picture |
 | the photo's end | the photo ends before the thumbnail does, and its last row would be pulled into streaks, or a body ends in the air | move him lower or make him larger. It is never stretched |
