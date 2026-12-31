@@ -21,7 +21,7 @@ TEXT = """You are the gravity-critic helper: your instructions are in {agent}.
 The video's title: {title}
 What the video is about: {about}
 
-Look at:
+{kind}Look at:
 {files}
 {asked}Write your answer to: {answer}
 """
@@ -38,7 +38,12 @@ def _crc(p):
     return zlib.crc32(Path(p).read_bytes())
 
 
-def job(sheet, pictures, title, about, extra=(), asked=()):
+COVERS = """This is a cover for a vertical video (9:16), not a thumbnail: read "A cover" in your instructions.
+
+"""
+
+
+def job(sheet, pictures, title, about, extra=(), asked=(), covers=()):
     """The critic's job beside the check sheet. A review of older pictures is put aside (critic-1.json ...), so it never counts for new
     ones. Returns the path of the text a fresh helper gets, and nothing else."""
     sheet = Path(sheet)
@@ -51,13 +56,15 @@ def job(sheet, pictures, title, about, extra=(), asked=()):
         answer.replace(folder / f'critic-{n}.json')
         n += 1
     n = max(n, 1)
-    lines = [f'- {sheet}: every thumbnail big, at phone size among others, in grey, tiny', f'- {sheet.with_suffix(".json")}: what code measured']
+    how = ('every cover big, on a channel\'s page among others (3:4), in a search (9:16), cut to 4:5 and to a square, in grey, tiny; the marks beside the big '
+           'one show what each cut keeps') if covers else 'every thumbnail big, at phone size among others, in grey, tiny'
+    lines = [f'- {sheet}: {how}', f'- {sheet.with_suffix(".json")}: what code measured']
     lines += [f'- {p}' for p in extra]
     likeness = [r for p in pictures for r in gate.of_picture(p)]
     lines += [f'- {r["sheet"]}: a character everybody knows, the real pictures over the face in {Path(r["picture"]).name}. Is it him or her?' for r in likeness]
-    (folder / JOB).write_text(json.dumps({'round': n, 'files': files, 'title': title, 'about': about, 'sheet': stem}, indent=1, ensure_ascii=False), encoding='utf-8')
+    (folder / JOB).write_text(json.dumps({'round': n, 'files': files, 'title': title, 'about': about, 'sheet': stem, **({'covers': list(covers)} if covers else {})}, indent=1, ensure_ascii=False), encoding='utf-8')
     out = folder / 'critic-job.txt'
-    out.write_text(TEXT.format(agent=config.ROOT / '.claude' / 'agents' / 'gravity-critic.md', title=title, about=about, files='\n'.join(lines),
+    out.write_text(TEXT.format(agent=config.ROOT / '.claude' / 'agents' / 'gravity-critic.md', title=title, about=about, kind=COVERS if covers else '', files='\n'.join(lines),
                                asked='Code is not sure about these. Look, and answer each one in "asked":\n' + '\n'.join(f'- {q}' for q in asked) + '\n'
                                if asked else '', answer=answer), encoding='utf-8')
     return out
@@ -147,7 +154,7 @@ def judge(folder, say=print):
     if len(out) > 1 and all(r['do'] == 'hold' for r in out.values()):
         say('None reached the mark: ONE message for all of them, no picture.')
     from . import results
-    shown = [n for n, r in out.items() if r['do'] == 'show']
+    shown = [n for n, r in out.items() if r['do'] == 'show' and n not in (j.get('covers') or [])]        # no platform tests covers
     if shown:
         results.remember(folder, j.get('title', ''), shown)
     return out
