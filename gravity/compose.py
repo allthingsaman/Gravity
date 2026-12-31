@@ -505,11 +505,15 @@ def grey(F, L):
     F.pic = np.clip(F.pic * (1 - k) + g * np.array((L.get('tone') or [1, 1, 1])[::-1], np.float32) * k, 0, 1)
 
 
+def strips_of(L):
+    return [s for s in L.get('strips') or [] if not s.get('hide')]
+
+
 def strip_cells(F, L):
     """The corners of every strip in dots, and the box around each: [(corners, (x0, y0, x1, y1))]. Side by side, or under each other ("rows")."""
     x0, y0, x1, y1 = L.get('box') or [0, 0, 1, 1]
     x0, y0, x1, y1 = x0 * F.W, y0 * F.H, x1 * F.W, y1 * F.H
-    each, rows = L.get('strips') or [], bool(L.get('rows'))
+    each, rows = strips_of(L), bool(L.get('rows'))
     if len(each) < 2:
         raise SystemExit('A "strips" layer needs two or more pictures in "strips".')
     parts = np.cumsum([0.0] + [float(s.get('wide', 1)) for s in each])
@@ -552,7 +556,7 @@ def strips(F, L):
     out += np.array([[0, -line], [0, -line], [0, line], [0, line]] if L.get('rows') else [[-line, 0], [line, 0], [line, 0], [-line, 0]], np.float32)
     under = _inside(F, out)
     F.pic = F.pic * (1 - under[..., None]) + dark * under[..., None]
-    for s, (corners, cell) in zip(L['strips'], cells):
+    for s, (corners, cell) in zip(strips_of(L), cells):
         s = {**{k: L[k] for k in ('brightness', 'saturation', 'contrast', 'toward_light') if k in L}, **s, 'kind': 'picture'}
         img = F.photo(s)
         h, w = img.shape[:2]
@@ -628,17 +632,20 @@ def _finished(F, recipe, mark):
     return Image.fromarray(img)
 
 
-def build(recipe, folder, with_words=True, guard=False, wide=None, shelf=None, quick=False, still=None):
+def build(recipe, folder, with_words=True, guard=False, wide=None, shelf=None, quick=False, still=None, shapes=None):
     """Returns the finished picture (a PIL image) and the facts measured while building. `guard`: the guards look at it too, before
     the words are on it (facts "guards"); they measure, the picture is the same. "air": only the air is measured.
     For the page to finish by hand: `wide` = built this many dots wide, the same steps with smaller brushes; `shelf` = what stays the same is taken from
-    there; `quick` = a look while something is dragged: the hands are not searched for; `still` = asked between two steps, False stops it (Stopped)."""
+    there; `quick` = a look while something is dragged: the hands are not searched for; `still` = asked between two steps, False stops it (Stopped); `shapes` = a list
+    that gets what every layer covers."""
     if isinstance(recipe, (str, Path)):
         folder = folder or Path(recipe).parent
         recipe = json.loads(Path(recipe).read_text(encoding='utf-8'))
     F = Frame(recipe, folder, wide, shelf)
     F.guard, F.quick, F.still = bool(guard), quick, still
     img = _finished(F, recipe, _layers(F, recipe))
+    if shapes is not None:
+        shapes += F.shapes
     if guard:
         from . import guards
     if guard is True:

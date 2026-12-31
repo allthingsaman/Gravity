@@ -1,0 +1,61 @@
+:root{--bg:#17181a;--card:#222427;--line:#383b40;--ink:#eeeeec;--soft:#a9adb3;--go:#ffd21f;--warn:#ffb27a;--ok:#6fcf97}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+header{display:flex;align-items:center;gap:16px;height:44px;padding:0 16px;flex:none}
+nav{display:flex;gap:4px;min-width:0;overflow:hidden}
+nav a,nav b{padding:5px 11px;border-radius:7px;color:var(--soft);text-decoration:none;font-weight:400;white-space:nowrap}
+nav b{background:var(--card);color:var(--ink)}
+nav a:hover{color:var(--ink)}
+#state{margin:0 0 0 auto;color:var(--soft);white-space:nowrap}
+#help{width:32px;height:32px;border-radius:50%;background:var(--card);font-weight:600}
+#help:hover,#help[aria-expanded=true]{background:var(--line)}
+main{flex:1;min-height:0;display:flex;gap:20px;padding:0 16px 8px;justify-content:center}
+#left{display:flex;flex-direction:column;min-width:0}
+#hands{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+#stage{position:relative;flex:none;background:#000;line-height:0}
+#stage img,#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#over{touch-action:none}
+#over:focus-visible{outline:none}
+#tools{display:flex;align-items:center;gap:12px;height:46px;flex:none;color:var(--soft);overflow:hidden;white-space:nowrap}
+#tools>b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:16em}
+#tools svg{width:20px;height:20px;flex:none}
+#tools input[type=range]{width:min(260px,30%);accent-color:var(--go);cursor:pointer}
+#tools input[type=text]{flex:0 1 420px;min-width:120px;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:var(--card);font-size:18px}
+#tools input[type=text]:focus{outline:none;border-color:var(--go)}
+#tools .word{padding:4px 9px;border-radius:6px;background:var(--card);border-bottom:3px solid transparent}
+#tools .word:hover{background:var(--line)}
+#tools .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);padding:0;flex:none}
+#tools .dot[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+#tools .back{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--soft);padding:4px 0}
+#row{display:flex;gap:5px;flex:none;height:34px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+#row button{flex:none;height:30px;padding:0 11px;border-radius:7px;color:var(--soft);background:var(--card);max-width:15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#row button:hover{color:var(--ink)}
+#row button[aria-pressed=true]{color:var(--bg);background:var(--go)}
+#row button.off{text-decoration:line-through;background:none;border:1px dashed var(--line)}
+#row button.off[aria-pressed=true]{color:var(--go);background:none;border-color:var(--go)}
+#says{flex:1;min-height:26px;overflow-y:auto;padding-top:5px;color:var(--soft);font-size:15px;scrollbar-width:thin}
+#says p{margin:0 0 2px}
+#says .stop{color:var(--warn)}#says .good{color:var(--ok)}
+#says a{color:var(--ink)}
+aside{flex:none;overflow:hidden}
+/* a cover stands: what can be done lies beside it, so the picture keeps the whole height */
+.stands #left{flex-direction:row;gap:20px}
+.stands #tools{height:auto;min-height:46px;flex-wrap:wrap;white-space:normal;gap:10px;padding:0 3px 12px 0}
+.stands #tools input[type=text]{flex:1 1 100%}.stands #tools input[type=range]{flex:1 1 120px;width:auto}
+.stands #row{flex-direction:column;height:auto;max-height:45%;align-items:flex-start;overflow:auto}
+.stands #row button{max-width:100%}
+.stands #says{padding-top:12px}
+#beside{display:flex;gap:18px;color:var(--soft);font-size:15px}
+#beside p{margin:0 0 5px;line-height:20px}
+#beside img{display:block}
+.grid{display:grid;gap:6px}
+.wide .grid img{width:320px;height:180px;border-radius:8px}
+.tall .grid img{width:160px;height:213px}
+.cuts p:not(:first-child){margin-top:8px}
+#keys h2{margin:4px 0 12px;font-size:20px;font-weight:600}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:9px 16px;margin:0;max-width:480px}
+dt{font-weight:600;white-space:nowrap}dd{margin:0;color:var(--soft)}

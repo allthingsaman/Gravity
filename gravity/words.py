@@ -38,6 +38,16 @@ def pieces(text):
     return out + [(text[at:], False)] * (at < len(text))
 
 
+def unknown(text, font_path=None):
+    """The letters this font does not have (it would draw empty boxes for them)."""
+    try:
+        f = ImageFont.truetype(font_path or config.settings().get('font'), 40)
+    except OSError:
+        return ''
+    none = bytes(f.getmask('\uffff')), f.getmask('\uffff').size
+    return ''.join(dict.fromkeys(c for c in text if not c.isspace() and (bytes(f.getmask(c)), f.getmask(c).size) == none))
+
+
 def _box(text, size, style, font_path, H, second=None, part=1):
     """One line as a picture. `size` and `H` in the dots of the real picture; `part`: drawn so much smaller (1 = as large as it is)."""
     fill, back = STYLES[style]

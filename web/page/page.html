@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><!--TITLE--> by hand</title>
+<style>/*CSS*/</style>
+<body>
+<header>
+  <nav id="tabs"></nav>
+  <p id="state" role="status"></p>
+  <button id="help" type="button" aria-expanded="false" aria-controls="keys" title="The keys">?</button>
+</header>
+<main>
+  <section id="left">
+    <div id="stage"><img id="pic" alt="The thumbnail as it is now"><canvas id="over" tabindex="0" aria-label="The pieces of the thumbnail"></canvas></div>
+    <div id="hands">
+      <div id="tools"></div>
+      <div id="row"></div>
+      <div id="says" aria-live="polite"></div>
+    </div>
+  </section>
+  <aside>
+    <div id="beside"></div>
+    <div id="keys" hidden>
+      <h2>The keys</h2>
+      <dl>
+        <dt>Click</dt><dd>choose a piece; drag it to move it</dd>
+        <dt>Mouse wheel</dt><dd>larger, smaller (or pull a corner)</dd>
+        <dt>Arrows</dt><dd>move it a little; with Shift more</dd>
+        <dt>+ &nbsp;&minus;</dt><dd>larger, smaller</dd>
+        <dt>M</dt><dd>mirror it</dd>
+        <dt>H</dt><dd>hide it, or show it again</dd>
+        <dt>[ &nbsp;]</dt><dd>one step back, one step to the front</dd>
+        <dt>Click words</dt><dd>and type; Enter when you are done</dd>
+        <dt>Ctrl+Z &nbsp;Ctrl+Y</dt><dd>undo, do it again</dd>
+        <dt>Ctrl+S</dt><dd>save it as your version</dd>
+        <dt>Esc</dt><dd>let go</dd>
+      </dl>
+    </div>
+  </aside>
+</main>
+<script>const D=/*DATA*/;</script>
+<script>/*JS*/</script>
+</body>
+</html>

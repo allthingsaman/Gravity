@@ -36,6 +36,7 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
   python run.py gate --look <folder>                       what the blind looks said: passes, or dropped
   python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"] [--anyway]
                                                            the thumbnail from its recipe; a broken face stops it (settings "guards")
+  python run.py page <recipe.json | the thumbnail's folder> [--open] | --stop   finish it by hand: move, enlarge, mirror, the words, seen at phone size at once
   python run.py cover [<finished clip | clip folder | edit folder>] [<out folder>] [--clip 2]   a cover for a Short or Reel: what the clip says, its best frames
   python run.py cover <that folder> --take 3 | --wide 3    the chosen frame as the cover (9:16) | the same moment uncut, for a cut-out in a designed one
   python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"] [--about "two sentences"] [--like movies]
@@ -246,6 +247,16 @@ def main(argv=None):
             if w.get('wanted'):
                 print(f'  "{w["text"]}" got smaller to stay in the frame: {w["wanted"]} -> {w["letters"]} dots high (fewer words are larger words)')
         print(f'{out} ({img.size[0]}x{img.size[1]}). Now: python run.py check "{out}"')
+    elif cmd == 'page':
+        p.add_argument('where', nargs='?'); p.add_argument('--open', action='store_true'); p.add_argument('--stop', action='store_true'); p.add_argument('--like')
+        a = p.parse_args(rest)
+        from . import page
+        if a.stop:
+            print('The page is closed.' if page.stop() else 'The page was not open.')
+        elif not a.where:
+            raise SystemExit('Like this: python run.py page "<the thumbnail\'s folder, or its recipe>"')
+        else:
+            page.show(a.where, a.like, a.open)
     elif cmd == 'cover':
         p.add_argument('source', nargs='?'); p.add_argument('out', nargs='?'); p.add_argument('--clip', type=int); p.add_argument('--take', type=int); p.add_argument('--wide', type=int)
         p.add_argument('--most', type=int, default=12)
