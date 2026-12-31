@@ -6,10 +6,15 @@ a prop, a body in a pose with a stand-in head). Never for a real person's or a f
 always real pictures. The owner's own face is set over a stand-in by `headset`, never drawn."""
 import os
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
+import cv2
+import numpy as np
+
 from . import config, origin
+from .pictures import grow_shape, read, write
 
 MODELS = {
     # fast scenes from words, and the soft blending pass over a finished picture
@@ -70,7 +75,22 @@ def draw(words, out, kind='scene', size=(1280, 720), seed=7, refs=(), start=None
 
 
 def sharpen(src, out, scale=4):
-    """A small picture made 4 times bigger and sharp (a small still, a face from a video)."""
+    """A small picture made 4 times bigger and sharp (a small still, a face from a video). A cut-out grows with its shape: cut first,
+    enlarge after."""
+    both = read(src, cv2.IMREAD_UNCHANGED)
+    if both.ndim == 3 and both.shape[2] == 4:
+        with tempfile.TemporaryDirectory(prefix='gravity-') as d:
+            plain = write(Path(d) / 'in.png', both[..., :3])
+            big = read(_sharpen(plain, Path(d) / 'out.png', scale))
+        write(out, np.dstack([big, grow_shape(both[..., 3], both[..., :3], big)]))
+        print(f'{out}: the cut-out and its shape, {scale} times bigger together')
+    else:
+        _sharpen(src, out, scale)
+    origin.made(out, src, 'sharpen')
+    return Path(out)
+
+
+def _sharpen(src, out, scale):
     exe = config.tool('sharpen')
     card = (config.settings().get('tools') or {}).get('sharpen_card', 0)
     t = time.time()
@@ -78,6 +98,5 @@ def sharpen(src, out, scale=4):
                         '-g', str(card), '-t', '200'], cwd=str(Path(exe).parent), capture_output=True, text=True)
     if r.returncode != 0 or not Path(out).exists():
         raise SystemExit('The sharpening program stopped: ' + (r.stderr or '').strip()[-300:])
-    origin.made(out, src, 'sharpen')
     print(f'{out}: {scale} times bigger and sharp in {time.time() - t:.0f} s')
     return Path(out)

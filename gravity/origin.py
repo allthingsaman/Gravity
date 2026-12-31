@@ -38,6 +38,22 @@ def made(path, of, how):
         mark(path, of=of, how=how)
 
 
+BIGGER = ('sharpen', 'lift', 'blend')
+
+
+def how(path):
+    """(how, the picture before) when this picture, or one on the way to it, was enlarged or drawn over; None when it was not."""
+    path = Path(path).resolve()
+    for _ in range(12):
+        e = _list(path.parent).get(path.name) or {}
+        if not e.get('of'):
+            return None
+        if e.get('how') in BIGGER and Path(e['of']).exists():
+            return e['how'], Path(e['of'])
+        path = Path(e['of'])
+    return None
+
+
 def _inside(path, folder):
     return bool(folder) and Path(folder).resolve() in path.parents
 

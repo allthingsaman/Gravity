@@ -17,7 +17,7 @@ import cv2
 import numpy as np
 
 from . import alike, config, gamefaces, origin
-from .pictures import read, write
+from .pictures import grow_shape, read, write
 
 MODEL = 'Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors'
 MOST = 2560 * 1664          # dots of the result that a 4 GB card has been seen to manage (2048 x 2048)
@@ -63,7 +63,8 @@ def run(src, times, log):
 
 def lift(src, out, times=None, scene=False, game_character=False, game=None, who=None, real=(), say=print):
     src, out = Path(src), Path(out)
-    img = read(src)
+    both = read(src, cv2.IMREAD_UNCHANGED)
+    img, shape = read(src), both[..., 3] if both.ndim == 3 and both.shape[2] == 4 else None        # a cut-out grows with its shape
     face = alike.steady_print(img)
     if face is not None and not scene and origin.of(src)['from'] != 'scene':
         origin.face_may_change(src, game_character)
@@ -93,7 +94,7 @@ def lift(src, out, times=None, scene=False, game_character=False, game=None, who
         said = f', still the same person ({n:.2f} to the original' + (f', {-falls:+.2f} to the other real pictures' if prints else '') + ')'
         if falls > LOOK:
             said += '. LOOK: it moved a little away from the others'
-    write(out, done)
+    write(out, done if shape is None else np.dstack([done, grow_shape(shape, img, done)]))
     origin.made(out, src, 'lift')
     say(f'{out}: {times} times bigger, only the fine detail is new{said}; {time.time() - t:.0f} s')
     return out

@@ -27,6 +27,26 @@ def write(path, img, quality=93):
     return path
 
 
+def grow_shape(shape, small, big):
+    """A cut-out's shape enlarged together with its picture: made larger softly, then drawn to the edges the enlarged picture has (a guided
+    filter), only where the shape has an edge. `small`: the picture before, `big`: after."""
+    H, W = big.shape[:2]
+    a = cv2.resize(shape, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
+    n = max(1.0, W / small.shape[1])
+    r = int(round(2 * n)) * 2 + 1
+    g = cv2.cvtColor(big[..., :3], cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+    mean = lambda x: cv2.blur(x, (r, r))
+    mg = mean(g)
+    fine = a
+    for _ in range(3):                                   # each round the shape follows the picture's edge more closely
+        ma = mean(fine)
+        k = (mean(g * fine) - mg * ma) / (mean(g * g) - mg * mg + 2e-4)
+        fine = np.clip(mean(k) * g + mean(ma - k * mg), 0, 1)
+    fine = np.clip((fine - 0.1) / 0.8, 0, 1)             # the thin veil a guided filter leaves on both sides of an edge
+    edge = cv2.GaussianBlur(cv2.dilate(((a > 0.03) & (a < 0.97)).astype(np.float32), np.ones((3, 3), np.uint8)), (0, 0), n)
+    return (np.clip(a * (1 - edge) + fine * edge, 0, 1) * 255).round().astype(np.uint8)
+
+
 def faces(img, least=0.6, side=640):
     """Every face in the picture, biggest first: {'box': (x, y, w, h), 'points': 5 points (right eye, left eye, nose,
     mouth corners, as the finder gives them), 'sure': 0..1}. `side`: the longest side it is searched at."""
