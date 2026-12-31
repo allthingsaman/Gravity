@@ -87,6 +87,30 @@ def points(img, five=None):
     return pts
 
 
+def face_area(img, five):
+    """Where the face itself is, brows to chin (0 or 1 for every dot): from the points model, else an oval from eyes and mouth."""
+    H, W = img.shape[:2]
+    out = np.zeros((H, W), np.uint8)
+    p = points(img, five)
+    if p is not None:
+        cv2.fillConvexPoly(out, cv2.convexHull(p).round().astype(np.int32), 1)
+        return out
+    eyes, mouth = (five[0] + five[1]) / 2, (five[3] + five[4]) / 2
+    em = float(np.linalg.norm(mouth - eyes))
+    c, turn = eyes * 0.3 + mouth * 0.7, np.degrees(np.arctan2(*(five[1] - five[0])[::-1]))
+    cv2.ellipse(out, (int(c[0]), int(c[1])), (int(em * 0.85), int(em * 1.05)), turn, 0, 360, 1, -1)
+    return out
+
+
+def turned(five):
+    """How far a head is turned to our right, in degrees, roughly (from the nose between the eyes; measured on heads the mover
+    turned by a known amount). Good for comparing two heads, not for one alone."""
+    across = five[1] - five[0]
+    across = across / (np.linalg.norm(across) + 1e-6)
+    eyes, mouth = (five[0] + five[1]) / 2, (five[3] + five[4]) / 2
+    return float((five[2] - eyes) @ across / (np.linalg.norm(mouth - eyes) + 1e-6)) * 100
+
+
 def shape_of(pts):
     """What the points say, sizes in parts of the face so that a small and a big picture compare: how far the mouth and the
     eyes are open, how wide the mouth is, how long the lower face is."""

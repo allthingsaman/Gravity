@@ -8,9 +8,10 @@ What fails (tested): only the inner face pasted (looks pasted), a turned stand-i
 held in front of the face.
 
 Four switches for a cleaner join (settings "headset", or the command's own words). All off = exactly as before:
-  shirt    the photo's own collar and shirt are taken out of the head's cut-out by their colour
-  soft     the fade at the jaw starts higher and is longer, and so is the one at the sides
-  fingers  drawn fingers that lie on the hair stay in front of it (a stand-in with his hands on his head)
+  shirt    the photo's own collar and shirt are taken out of the head's cut-out by their colour (never a part of the face)
+  soft     the fade at the jaw starts higher and is longer, and so is the one at the sides; with `shirt` his own jaw stays to its
+           edge and the drawn neck and collar begin right there
+  fingers  drawn hands on the hair stay in front of it with their sleeves, and the hair ends behind them
   colour   how much of the drawn face's colour goes onto the real one: 0.75 as before; 0.4 for a small head in strongly
            coloured light (with 0.75 it turned blue)
 And one that lights the head like the body (0.4.0, the normal way now; off = as before):
@@ -21,7 +22,7 @@ And one that lights the head like the body (0.4.0, the normal way now; off = as 
 import cv2
 import numpy as np
 
-from . import origin
+from . import feeling, origin
 from .pictures import face_points, read, write
 
 
@@ -30,8 +31,9 @@ SOFT = (0.50, 0.34, 2.1, 0.6)
 
 
 def shirt_of(him, points):
-    """Where the photo's own shirt is (0 or 1 for every dot): not the colour of his skin, from the mouth down, and in one piece
-    with what lies under the chin. So grey hair at the ears and a beard stay his."""
+    """Where the photo's own shirt is (0 or 1 for every dot): not the colour of his skin, from the mouth down, in one piece with
+    what lies under the chin, and never inside the face itself (a cheek in shadow or in coloured light is no cloth). So grey hair at
+    the ears and a beard stay his."""
     lab = cv2.cvtColor(him, cv2.COLOR_BGR2LAB).astype(np.float32)
     H, W = him.shape[:2]
     eyes, mouth = (points[0] + points[1]) / 2, (points[3] + points[4]) / 2
@@ -43,25 +45,65 @@ def shirt_of(him, points):
     face = (along < -em * 0.15) & (along > -em * 0.9) & (across < em * 0.45)
     skin = [np.median(lab[..., ch][face]) for ch in (1, 2)]
     off = np.hypot(lab[..., 1] - skin[0], lab[..., 2] - skin[1])                       # how far from the skin's colour
-    cloth = ((off > 14) & (along > -em * 0.1)).astype(np.uint8)
-    cloth = cv2.morphologyEx(cloth, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    cloth = (off > 14) & (along > -em * 0.1)
+    under = cloth & (along > em * 1.1)
+    if under.sum() > 50:                                                               # nearer to the cloth's colour than to the skin's
+        c = [np.median(lab[..., ch][under]) for ch in (1, 2)]
+        cloth &= np.hypot(lab[..., 1] - c[0], lab[..., 2] - c[1]) < off * 1.5
+    side = max(3, int(em * 0.08) | 1)
+    small = max(3, int(em * 0.03) | 1)
+    his = cv2.erode(feeling.face_area(him, points), np.ones((small, small), np.uint8)) > 0
+    cloth = cv2.morphologyEx((cloth & ~his).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     n, piece = cv2.connectedComponents(cloth)
     low = np.unique(piece[(along > em) & (cloth > 0)])
     cloth = np.isin(piece, low[low > 0]).astype(np.uint8)
-    side = max(3, int(em * 0.08) | 1)
-    return cv2.dilate(cloth, np.ones((side, side), np.uint8))
+    return (cv2.dilate(cloth, np.ones((side, side), np.uint8)) > 0) & ~his
 
 
-def fingers_over(scene, rgb, eyes, down, em, xx, yy):
-    """A hand of the drawn body that lies on the hair stays in front of it (0..1 for every dot): skin in the drawn scene,
-    hair in the real head, above the brows."""
-    dark = cv2.cvtColor(rgb, cv2.COLOR_BGR2GRAY) < 95
-    b, g, r = [scene[..., k].astype(np.int32) for k in range(3)]
-    skin = (r > 115) & (r - b > 38) & (r >= g)
-    up = ((xx - eyes[0]) * down[0] + (yy - eyes[1]) * down[1]) < -em * 0.55
-    f = cv2.morphologyEx((dark & skin & up).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-    f = cv2.GaussianBlur(cv2.dilate(f, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 2.0)
-    return np.clip(f, 0, 1)
+def _like(lab, where, far, dark):
+    """Every dot in the colour of a sampled place (0 or 1), not much darker than it."""
+    tone = [np.median(lab[..., ch][where]) for ch in range(3)] if where.any() else [0, 999, 999]
+    return (np.hypot(lab[..., 1] - tone[1], lab[..., 2] - tone[2]) < far) & (lab[..., 0] > tone[0] * dark)
+
+
+def fingers_over(scene, al, face, eyes, down, em, xx, yy):
+    """A hand of the drawn body that lies on the hair stays in front of it, and so does its sleeve (0..1 for every dot): the drawn skin
+    above the ears that comes in from outside the real head. The stand-in's own forehead (`face`: its brows to its chin) and
+    loose spots are no hand, and neither is a sky in the colour of skin (too large)."""
+    lab = cv2.cvtColor(scene, cv2.COLOR_BGR2LAB).astype(np.float32)
+    along = (xx - eyes[0]) * down[0] + (yy - eyes[1]) * down[1]
+    across = (xx - eyes[0]) * down[1] - (yy - eyes[1]) * down[0]
+
+    skin = _like(lab, (along > em * 0.15) & (along < em * 0.75) & (np.abs(across) < em * 0.4), 17, 0.45)
+    brow = across[(face > 0) & (along < em * 0.3)]
+    lo, hi = (brow.min(), brow.max()) if brow.size else (-em * 0.75, em * 0.75)
+    own = (along > -em * 1.05) & (across > lo - em * 0.05) & (across < hi + em * 0.05)
+    skin &= (along < -em * 0.2) & ~own
+    k = np.ones((max(3, int(em * 0.03) | 1),) * 2, np.uint8)
+    close = np.ones((max(5, int(em * 0.10) | 1),) * 2, np.uint8)
+
+    def from_outside(m, near=None):
+        m = cv2.morphologyEx(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, k), cv2.MORPH_CLOSE, close)
+        n, piece = cv2.connectedComponents(m)
+        good = np.unique(piece[((al < 0.05) if near is None else near) & (m > 0)])
+        return np.isin(piece, [v for v in good if v > 0 and (em * 0.18) ** 2 < (piece == v).sum() < 8 * em ** 2])
+    hand = from_outside(skin)
+    if hand.any():
+        sleeve = _like(lab, (along > em * 2.2) & (along < em * 3.2) & (np.abs(across) < em * 1.3), 9, 0.55)
+        hand |= from_outside(sleeve & (along < em * 0.3) & ~own, cv2.dilate(hand.astype(np.uint8), close) > 0)
+    hand = hand.astype(np.uint8)
+    cv2.drawContours(hand, cv2.findContours(hand, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], -1, 1, -1)        # a shadow on the hand is no hole
+    hand[own] = 0
+    return np.clip(cv2.GaussianBlur(hand.astype(np.float32), (0, 0), max(1.2, em * 0.008)), 0, 1)
+
+
+def beyond(hand, c):
+    """What lies behind a hand, seen from the middle of the face: a hand that grips the hair ends the head there."""
+    H, W = hand.shape
+    far = int(np.hypot(max(c[0], W - c[0]), max(c[1], H - c[1]))) + 1
+    size, at = (far, 2048), (float(c[0]), float(c[1]))
+    rays = np.maximum.accumulate(cv2.warpPolar(hand.astype(np.float32), size, at, far, cv2.WARP_POLAR_LINEAR), axis=1)
+    return np.clip(cv2.warpPolar(rays, (W, H), at, far, cv2.WARP_INVERSE_MAP | cv2.INTER_LINEAR), 0, 1)
 
 
 def _ball(xx, yy, eyes, mouth, across, eye_d, em):
@@ -133,9 +175,24 @@ def lit(head, scene, ball, core, colour=0.75):
     rest = [np.log(np.maximum(i @ grey, 2e-4) / (f @ grey)) for i, f in ((h, own), (s, new))]
     more = np.clip(_spread(rest[1], core) / _spread(rest[0], core), 0.8, 1.35) - 1
     gain = np.clip((new / m_new) / (own / m_own), 0.25, 2.2) * (m_new / np.maximum(m_own, 1e-3)) ** colour
-    out = h * gain * np.exp(np.clip(more * rest[0], -1.2, 0.5))[..., None]
+    dark = np.clip(1 - (h @ grey) / 0.05, 0, 1)[..., None]                                 # what is black in the photo gets no light
+    gain = gain * (1 - dark) + np.minimum(gain, 1) * dark
+    out = h * gain * np.exp(np.clip(more * rest[0], -1.2, 0.12))[..., None]               # never a foggy eye
     out = np.where(out > 0.8, 0.8 + 0.2 * np.tanh((out - 0.8) / 0.2), out)                # no burnt-out cheek
     return np.clip(out, 0, 1) ** (1 / 2.2) * 255
+
+
+def near_skin(head, scene, ball, core, eye_d, much=0.8):
+    """What the egg missed: where both faces show skin, the large soft patches of light and colour go nearer to the drawn ones."""
+    la, lb = [cv2.cvtColor(np.clip(i, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32) for i in (head, scene)]
+    wa, wb = [(_skin(i, ball, core) & (cv2.dilate(core.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)).astype(np.float32) for i in (head, scene)]
+    sig = eye_d * 0.32
+    na, nb = [cv2.GaussianBlur(w, (0, 0), sig) + 1e-4 for w in (wa, wb)]
+    where = np.clip(np.minimum(na, nb) * 2.2 - 0.15, 0, 1) * much
+    for ch in range(3):
+        off = cv2.GaussianBlur(lb[..., ch] * wb, (0, 0), sig) / nb - cv2.GaussianBlur(la[..., ch] * wa, (0, 0), sig) / na
+        la[..., ch] += np.clip(off, -45, 45) * where * (1 if ch else np.clip(la[..., 0] / 90, 0, 1))              # a dark eye stays dark
+    return cv2.cvtColor(np.clip(la, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR).astype(np.float32)
 
 
 def _fine(grey, where, s=1.0):
@@ -193,12 +250,23 @@ def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, fin
     along = (xx - mouth[0]) * down[0] + (yy - mouth[1]) * down[1]          # how far below the mouth, along the face
     side = np.abs((xx - mouth[0]) * down[1] - (yy - mouth[1]) * down[0])
     chin = em * (chin_at + 0.22 * np.clip(1 - side / (eye_d * 1.1), 0, 1))    # the jaw is lower in the middle
-    al *= np.clip(1 - (along - chin) / (em * chin_fade), 0, 1)             # the drawn neck and shirt stay
+    fade = np.clip(1 - (along - chin) / (em * chin_fade), 0, 1)             # the drawn neck and shirt stay
+    if soft and shirt:                                                     # his own jaw to its edge, beside and under it the drawn neck
+        jaw = cv2.warpAffine(feeling.face_area(him, ph) * 255, A, (W, H), flags=cv2.INTER_AREA).astype(np.float32) / 255
+        jaw = np.clip(cv2.GaussianBlur(jaw, (0, 0), em * 0.035) * 2 - 0.55, 0, 1)
+        neck = np.clip(1 - (along - em * 0.02) / (em * 0.30), 0, 1)
+        slab = cv2.cvtColor(scene, cv2.COLOR_BGR2LAB).astype(np.float32)
+        collar = _like(slab, (along > em * 1.3) & (along < em * 2.3) & (side < em * 1.3), 9, 0.5) & (along > -em * 0.3)
+        collar = cv2.morphologyEx(collar.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)).astype(np.float32)
+        neck *= 1 - cv2.GaussianBlur(collar, (0, 0), 1.5)                  # the drawn collar lies in front of his neck
+        fade = np.maximum(jaw, np.minimum(fade, neck))
+    al *= fade
     side_c = np.abs((xx - c[0]) * down[1] - (yy - c[1]) * down[0])
     al *= np.clip(1 - (side_c - eye_d * side_at) / (eye_d * side_fade), 0, 1)       # only the head: no hand or shoulder
     al = cv2.GaussianBlur(cv2.erode(al, np.ones((3, 3), np.uint8)), (0, 0), 1.0)
     if fingers:
-        al *= 1 - fingers_over(scene, rgb, eyes, down, em, xx, yy)
+        hand = fingers_over(scene, al, feeling.face_area(scene, ps), eyes, down, em, xx, yy)
+        al *= 1 - np.maximum(hand, beyond(hand, c))
     # the light: the colours and the big light-and-shadow shapes of the drawn face, onto his face
     core_m = np.zeros((H, W), np.uint8)
     ang = np.degrees(np.arctan2(*(ps[1] - ps[0])[::-1]))
@@ -206,12 +274,16 @@ def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, fin
     m = core_m > 0
     if light:
         ball = _ball(xx, yy, eyes, mouth, (ps[1] - ps[0]) / eye_d, eye_d, em)
-        rgb2, lens = same_lens(lit(rgb, scene, ball, m, colour), scene, m)
+        rgb2, lens = same_lens(near_skin(lit(rgb, scene, ball, m, colour), scene, ball, m, eye_d, min(0.8, colour + 0.05)), scene, m)
         edge = np.clip(cv2.GaussianBlur(1 - al, (0, 0), eye_d * 0.10) * 1.6, 0, 1)[..., None] * al[..., None]       # the air around him
         near = cv2.GaussianBlur(scene.astype(np.float32), (0, 0), eye_d * 0.25)
         rgb2 = 255 - (255 - rgb2) * (1 - edge * near / 255 * 0.22)
         _finish(out_path, rgb2, al, scene, core, final, c, eye_d, em, ang, his_path)
         print(f'{out_path}: his head set in and lit like the body ({lens}); the face is {int(eye_d * 2.3)} px wide in the scene')
+        more = feeling.turned(ps) - feeling.turned(ph)
+        if abs(more) >= 5:
+            print(f'LOOK: the drawn head is turned about {abs(more):.0f} degrees more to our {"right" if more > 0 else "left"} than the real one: '
+                  f'that shows. A game character\'s head can follow (feel ... --turn {-more:.0f}); else another --seed of the body, or another photo.')
         return
     la = cv2.cvtColor(rgb, cv2.COLOR_BGR2LAB).astype(np.float32)
     lb = cv2.cvtColor(scene, cv2.COLOR_BGR2LAB).astype(np.float32)

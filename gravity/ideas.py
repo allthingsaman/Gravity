@@ -203,7 +203,8 @@ def steps(i, d, folder):
                   f'{run}scene {_q(folder / f"{name}.txt")} {f(name + "-body.png")} --edit --ref {f(at)} --ref {f(name + "-head.png")}',
                   '# does the drawn head face as the real one does, and is nothing in front of the face? If not: another --seed',
                   f'{run}lift {f(name + "-body.png")} {f(name + "-body-big.png")} --scene --times 2',
-                  f'{run}headset {f(name + "-body-big.png")} {f(name + "-big.png")} {f(name + "-big-cut.png")} {f(name + "-set.png")}', '']
+                  f'{run}headset {f(name + "-body-big.png")} {f(name + "-big.png")} {f(name + "-big-cut.png")} {f(name + "-set.png")} --grow 1.0',
+                  '# "turned about 9 degrees more": feel again with the --turn it names, then lift, cut and headset once more', '']
             at = f'{name}-set.png'
         elif p.get('kind') in ('film', 'owner'):
             L += [f'# {p["who"]}: the real picture as it is, never moved, never drawn. Laid in by the recipe ("person" for the owner, "picture" for a still)',

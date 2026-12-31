@@ -10,7 +10,7 @@ from unittest import mock
 import cv2
 import numpy as np
 
-from gravity import cli, config, headset, origin
+from gravity import cli, config, feeling, headset, origin
 from gravity.pictures import face_points, read, write
 from tests import headset_0_3_0
 from tests.test_alike import RAAVAN, RAM, drawn_face
@@ -114,15 +114,35 @@ class HeadSet(unittest.TestCase):
         self.assertTrue(np.array_equal(before[nose - 5:nose + 5, x - 30:x + 30], soft[nose - 5:nose + 5, x - 30:x + 30]))
 
     def test_drawn_fingers_stay_in_front_of_the_hair_only_when_asked(self):
-        scene = self.scene_img.copy()
-        skin = (100, 150, 215)
-        cv2.rectangle(scene, (600, 190), (640, 255), skin, -1)              # a finger over the forehead's hair line
-        p = write(self.dir / 'hand.png', scene)
-        hand = (slice(200, 235), slice(610, 630))
+        scene = np.where(self.scene_img == (60, 120, 200), (200, 170, 120), self.scene_img).astype(np.uint8)          # a blue sky
+        face = face_points(self.scene_img)
+        skin = np.median(self.scene_img[int(face[2][1]) - 6:int(face[2][1]) + 6, int(face[2][0]) - 40:int(face[2][0]) - 25].reshape(-1, 3), 0)
+        plain = scene.copy()
+        cv2.rectangle(scene, (590, 60), (650, 215), [int(v) for v in skin], -1)                   # a hand from above, down into the hair
+        cv2.rectangle(scene, (676, 214), (686, 224), [int(v) for v in skin], -1)                  # a loose spot in the hair is no hand
+        p, q = write(self.dir / 'hand.png', scene), write(self.dir / 'plain.png', plain)
+        hand, spot = (slice(180, 208), slice(600, 640)), (slice(216, 222), slice(678, 684))
         off, on = self.set(scene=p), self.set(scene=p, fingers=True)
-        far = lambda i: np.abs(i[hand] - np.array(skin)).mean()
-        self.assertGreater(far(off), 40)
-        self.assertLess(far(on), 8)
+        far = lambda i, where: np.abs(i[where] - skin).mean()
+        self.assertGreater(far(off, hand), 30)
+        self.assertLess(far(on, hand), 8)
+        self.assertGreater(far(on, spot), 30)
+        self.assertTrue(np.array_equal(self.set(scene=q), self.set(scene=q, fingers=True)))          # no hand: nothing changes
+
+    def test_a_sky_in_the_colour_of_skin_is_no_hand(self):
+        self.assertTrue(np.array_equal(self.set(), self.set(fingers=True)))
+
+    def test_a_cheek_in_coloured_shadow_is_no_shirt(self):
+        him = read(self.photo)
+        pts = face_points(him)
+        him[250:330, 230:270] = (him[250:330, 230:270] * np.array([1.6, 0.8, 0.5])).clip(0, 255).astype(np.uint8)        # blue light on the jaw
+        self.assertEqual(headset.shirt_of(him, pts)[250:300, 232:262].sum(), 0)
+
+    def test_a_head_that_is_turned_another_way_is_named(self):
+        points = np.array([[100, 100], [200, 100], [150, 150], [115, 200], [185, 200]], np.float32)
+        turned = points + np.array([[0, 0], [0, 0], [20, 0], [0, 0], [0, 0]], np.float32)
+        self.assertAlmostEqual(feeling.turned(points), 0, delta=0.1)
+        self.assertGreater(feeling.turned(turned), 10)
 
     def test_a_smaller_colour_number_keeps_more_of_the_photos_colour(self):
         blue_light = self.scene_img.copy()
