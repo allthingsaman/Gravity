@@ -11,7 +11,7 @@ You put all three into YouTube's own test, and the audience decides.
 It is part of the Vishwakarma family of creator tools. A video edited there hands over what it already understood
 (the title, the main point, who is in it, your expressions), so you explain nothing twice.
 
-## What it does today (0.5.0)
+## What it does today (0.6.0)
 
 - **Knows the video:** reads the edit's folder: the title, the main point, the mood, the strongest lines, every
   film and character named.
@@ -37,6 +37,9 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
 - **A blind critic with a mark:** a fresh helper that knows what the video is about, not the idea. First question: does this
   thumbnail suit this video? Under 9.5 of 10 it is fixed, at most three times; still under, you get one honest message
   instead of a weak picture.
+- **A cover for a Short or Reel:** laid out new in 9:16, never a thumbnail squeezed. It takes the finished clip, finds its best frames (sharp, a
+  strong feeling, open eyes), and makes the frame itself or a designed cover, with your face and the words where no app cuts them off. The check
+  shows it on a channel's page, in a search and as a square.
 - **A picture model on your graphics card** (4 GB is enough) for what no real picture can give: a place, smoke, a
   prop. Nothing is sent anywhere.
 - **The trend of the week:** what India talks about right now (memes about the video's own film or game, the
@@ -57,7 +60,9 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
   shadow is still the critic's work, and yours.
 - A moved face gets teeth that are invented, and no new wrinkles. A real picture with the feeling is better.
 - Your own face: only from your own photos, as they are. The face bank from a posed clip is not built yet.
-- No covers for vertical videos, no page to finish a thumbnail by hand, no series layout for games and live streams.
+- Nobody has measured that a cover brings a Short or Reel more views: it makes your page look good, no more is promised. Instagram takes only a
+  frame of the video, not a designed picture.
+- No page to finish a thumbnail by hand, no series layout for games and live streams.
 
 ## Start
 
@@ -71,6 +76,7 @@ Then open Claude Code in this folder and say: **make a thumbnail for <your video
 
 - [docs/installation.md](docs/installation.md): the tools and where they go
 - [docs/usage.md](docs/usage.md): every command
+- [knowledge/vertical.md](knowledge/vertical.md): covers for Shorts and Reels, and what nobody has proven about them
 - [docs/recipes.md](docs/recipes.md): how a thumbnail is written down
 - [docs/face-bank-guide.md](docs/face-bank-guide.md): how to record your expressions once
 - [knowledge/](knowledge/): the designer's rules, the craft handbook, layouts, YouTube's facts, the lessons

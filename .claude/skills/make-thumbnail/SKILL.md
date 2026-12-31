@@ -1,6 +1,6 @@
 ---
 name: make-thumbnail
-description: Make YouTube thumbnails for one video with Gravity, start to end. Reads what the video is about (from the folder EditKaro left, or from the owner), writes three different ideas (without his face, with his face, one riding a trend in India), finds real pictures (a game's official ones, film stills, his own face), gives a game's character the feeling the idea needs, builds the scene, checks that every known face is that face, lets a fresh blind critic mark them, and shows only what reaches 9.5 of 10. Use when the owner says "make a thumbnail for <video>", "thumbnail for my review", "new thumbnail", "change the words on the thumbnail", "the test ended" or gives a verdict on a thumbnail.
+description: Make YouTube thumbnails for one video with Gravity, start to end. Reads what the video is about (from the folder EditKaro left, or from the owner), writes three different ideas (without his face, with his face, one riding a trend in India), finds real pictures (a game's official ones, film stills, his own face), gives a game's character the feeling the idea needs, builds the scene, checks that every known face is that face, lets a fresh blind critic mark them, and shows only what reaches 9.5 of 10. Use when the owner says "make a thumbnail for <video>", "thumbnail for my review", "new thumbnail", "change the words on the thumbnail", "the test ended" or gives a verdict on a thumbnail. Also covers for vertical videos: "a cover for this Short", "a cover for this Reel", "covers for my clips".
 ---
 
 # Make a thumbnail
@@ -115,6 +115,21 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
 - Remind him: all of them go into YouTube's test, each with its own title (`python run.py texts "<project>" --check` makes the page
   with the pairs).
 - A change he asks for touches only what he points at ("other words": `build ... --words "ONE" "TWO"`).
+
+## A cover for this Short / Reel
+A vertical video gets **one** cover (no platform tests two), 9:16, laid out new: never a thumbnail squeezed or cut. Read `knowledge/vertical.md` first.
+1. **The clip:** `python run.py cover` lists his newest finished clips (settings `clips`). `python run.py cover "<finished clip | clip folder --clip 2 | edit folder>"`
+   writes what the clip says (`about-the-clip.md`) and its best frames (`frames.jpg`) into a folder of its own; nothing is written beside his clips. LOOK at the sheet.
+2. **Choose the way:** gaming or news = recipe A (the thing above, words in the middle, he below); a film = recipe B (a real still behind, he in
+   front, no words); the clip's own picture is strong, or he wants it quick = the best frame: `cover "<folder>" --take 3`. Say which and why in one line.
+3. **The pictures** as in step 3 above: the game's official ones, a film's real stills, his photos from the face bank. No face bank yet: the best frame of this
+   very clip is fine for a cover. For a cut-out take it uncut from the recording: `cover "<folder>" --wide 9`, then `guard`, then `cut`.
+4. **Build:** copy `recipes/cover-*.json` into the folder, name the pictures, `build`, look, change. The face and the words stay between y 0.22 and 0.78 of the
+   height. A line that is too wide gets smaller by itself and says so: fewer words are larger words. The guards hold here too.
+5. **Check and critic** as in step 5: `check <cover>.jpg --like gaming --about "<two sentences>"` (the title comes from the clip), a fresh `gravity-critic` with the job's path,
+   `verdict`. The same mark: under 9.5 he does not see it; the best frame is then the honest answer, and it goes past the critic as well.
+6. **Tell him how it gets there:** in PostKaro at the clip, "Upload image", for YouTube and Facebook. Instagram takes only a frame of the video: name the second of the best one.
+   Never promise views: nobody has measured that covers bring any.
 
 ## Step 7: learn
 - When he gives a verdict: add a row to `knowledge/lessons.md` (what it was, his words, the numbers), in the same turn. The file is

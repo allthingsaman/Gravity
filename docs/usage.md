@@ -20,7 +20,7 @@ the sources. Nothing of yours goes into this repo.
 | `frame <video> <seconds> <out.png>` | one frame of a video | 2 s |
 | `stills "<film>" "<folder>"` | the film's official posters and stills as two numbered sheets (`--show` for a series, `--year 2026`) | 1 min |
 | `stills --get P7 S12 "<folder>"` | downloads poster 7 and still 12 in full size | seconds |
-| `channel "<videos page link>" <folder>` | a channel's thumbnails, the most watched first | 1 min |
+| `channel "<videos page link>" <folder>` | a channel's thumbnails, the most watched first. A link to its Shorts page (`.../shorts`): the covers of its vertical videos | 1 min |
 | `trends "<film or game>" "<folder>"` | what India talks about this week, for the trend thumbnail: memes about the video's own subject in the news, the gaming videos trending on YouTube in India, new memes, the top searches; saved as `trends.md` (`--no-gaming` leaves the gaming list out). It sends only the subject you type | 10 s |
 | `guard <photo> <photo> ...` | before a photo is used: is the face sharp, does a hand blur, is the head whole, how far down does the photo go? (`--cutout <its cut-out>`) | 2 s |
 | `cut <picture>` | the person or thing cut out: `<name>-cut.png`, and `<name>-cut-see.jpg` to check the edges. **Cut first, enlarge after:** give it the first, small picture. It says so when a picture was enlarged already, and when a piece of the head is gone | 30-60 s |
@@ -34,6 +34,10 @@ the sources. Nothing of yours goes into this repo.
 | `alike <real pictures of the person> -- <picture> ...` | is it still the same person? A number for each picture (1 = the same picture), against the lowest number the person's own pictures give among each other, never under 0.75. `--source <picture>`: the real picture it was made from (shown, not counted when there are others). `--sheet faces.jpg`: the faces side by side | 2 s |
 | `gate "<character>" <thumbnail> --game "<game>" --source <the head it was made from>` | a character everybody knows must be that character: the number first, then the question for a blind look. `--drawn` when the face was drawn. `gate --look <folder>`: takes the answers in | 5 s |
 | `build <recipe.json>` | the thumbnail from its recipe (`--no-words`, `--words "ONE" "TWO"`, `--out <file>`). A broken face stops it: below, "No broken faces". `--anyway`: build it all the same | 5 s |
+| `cover` | your newest finished clips (setting `clips`) | 1 s |
+| `cover "<clip.mp4 or clip folder or edit folder>"` | step one of a cover for a Short or Reel: what the clip says, and its best frames on a numbered sheet (`--clip 2`: which clip of the folder; `--most 6`: fewer frames; a second path: where to). Below: "A cover for a Short or Reel" | 1 min |
+| `cover "<that folder>" --take 3` | frame 3 as the cover, 2160 x 3840 | 10 s |
+| `cover "<that folder>" --wide 3` | the same moment uncut, from the recording the clip was made of: for a cut-out | 2 s |
 | `check <a.jpg> <b.jpg> <c.jpg> --title "<title>" --like movies` | the sheet `check.jpg` and the measured facts; `--like` picks the neighbours from reference folders with that word in their name (movies, gaming). With `--about "<two sentences on the video>"` (or an `ideas.json`) also the critic's job, `critic-job.txt`, and every face and hand large, `check-faces.jpg` | 5 s |
 | `verdict <folder>` | what the critic and the gate said: show it, fix it (what, the worst first), or hold it back | 1 s |
 | `result` | whom to ask about YouTube's test today (each video once, after two weeks) | 1 s |
@@ -66,7 +70,9 @@ the sources. Nothing of yours goes into this repo.
 | `tools` | the paths of the big tools (`docs/installation.md`) |
 | `headset` | the parts of the clean join (below, "A real head in a drawn scene"). They are on since 0.4.0; all `false` and `"colour": 0.75` = the picture of 0.3.0, dot for dot |
 | `keys_file`, `key_names` | a file with your keys and the names to look for in it |
-| `references` | the folder of other channels' thumbnails for the check |
+| `references` | the folder of other channels' thumbnails and covers for the check |
+| `clips` | the folder where ClipKaro puts your finished clips: `cover` lists them. It is only read |
+| `covers` | where covers are made, a folder for each clip (empty: Gravity's cache folder) |
 | `face_bank` | the folder of your posed expressions |
 
 ## Titles and the description
@@ -162,6 +168,19 @@ arms around the head); nothing stops, and the critic is asked the same question.
 **Cut first, enlarge after.** A picture that was enlarged or brightened and then cut lost the dark hair on one side; the same picture cut
 first and enlarged afterwards keeps it. `cut` warns, and `sharpen` and `lift` take a cut-out and let the picture and its shape grow together.
 One cut needs about 7 GB of memory: a second one waits until the first is done.
+
+## A cover for a Short or Reel
+Say **"a cover for this Short"**, or by hand:
+1. `python run.py cover "<finished clip>"`. The frames come from the same clip without its captions when ClipKaro kept it, so no half sentence stands on
+   them. Sorted by code: sharp, a strong feeling, open eyes, a large face. Without a face in the clip: the sharpest and most colourful ones.
+2. The frame itself: `cover "<folder>" --take 3`. Or a designed one: copy `recipes/cover-thing-words-face.json` (gaming) or `recipes/cover-still-and-face.json` (film)
+   into the folder, put the pictures beside it, `python run.py build "<folder>/<name>.json"`: `cover-<name>.jpg`.
+3. `python run.py check "<folder>/cover-<name>.jpg" --like gaming`: on a channel's page among others (3:4), in a search (9:16), cut to 4:5 and to a square, in grey,
+   tiny. It says when a cut takes a word or a piece of the face away, when a word runs out of the frame, when letters are too small.
+4. PostKaro: "Upload image" at the clip. YouTube and Facebook take it; Instagram takes only a frame of the video.
+
+A cover is laid out new, 1080 x 1920 and saved twice as large; a lying picture behind it is cut at its sides, never squeezed. Nobody has measured
+that a cover brings views; it makes your page look good. More: [knowledge/vertical.md](../knowledge/vertical.md).
 
 ## The gate, the critic and the mark
 1. `gate`: the number to the real picture the face was made from (a drawn face: to the other real pictures). A moved or enlarged head

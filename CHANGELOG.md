@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0 (1 Jan 2027): covers for Shorts and Reels (GR-002, phase 4)
+
+- **`"shape": "vertical"` in a recipe:** a cover, 9:16, laid out as 1080 x 1920 and saved as 2160 x 3840. Laid out new, never a thumbnail squeezed: a lying picture
+  behind it is cut at its sides (`anchor` says which part stays). Sizes go by the shorter side; soft edges, shadows and the guards too (`shape.py`).
+- **`cover`:** a finished clip from ClipKaro's folder (setting `"clips"`, only read), an edit, or any video: what the clip says, and its best frames on a numbered sheet, from the
+  copy without captions when there is one. `--take 3` = that frame as the cover, `--wide 3` = the same moment uncut from the recording, for a cut-out.
+- **Two starting points:** `recipes/cover-thing-words-face.json` (gaming) and `recipes/cover-still-and-face.json` (film).
+- **Words:** `"align": "middle"`; a line that would run out of a cover gets smaller, and `build` says so (`"fit"`).
+- **The check for a cover:** on a channel's page among others (3:4), in a search (9:16), cut to 4:5 and to a square; it names every cut that takes a word or a
+  piece of the face away. No corner rule. The critic has a part "A cover" with one more must (`cropped`). Covers are not asked about in `result`: no platform tests them.
+- **`channel` takes a Shorts page:** the covers of a channel's vertical videos, the neighbours in the check.
+- `knowledge/vertical.md`: what each platform takes, which part is always seen, what big Hindi channels do, and that nobody has measured that a cover brings views.
+- A thumbnail is built as before, dot for dot (tests hold that).
+
 ## 0.5.0 (31 Dec 2026): no broken faces (GR-002, phase 3)
 
 "My face got cut and blurred, so I didn't use that": such a thumbnail does not reach him any more.

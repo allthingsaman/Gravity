@@ -7,9 +7,10 @@ the eye and holds it.
 
 When the owner asks for a thumbnail ("make a thumbnail for <video>", "thumbnail for my review", "a new thumbnail
 idea"), **use the `make-thumbnail` skill** (`.claude/skills/make-thumbnail/SKILL.md`) and follow it end to end. When he asks for a
-title or a description ("write the titles", "a better title", "I don't like the title"): **the `write-titles` skill**.
+title or a description ("write the titles", "a better title", "I don't like the title"): **the `write-titles` skill**. "A cover for this Short / Reel": the
+`make-thumbnail` skill too, its part about covers.
 
-Status: **0.5.0 (31 Dec 2026; GR-002 phases 1 to 3).** Works: reading what the video is about from the folder EditKaro left
+Status: **0.6.0 (1 Jan 2027; GR-002 phases 1 to 4).** Works: reading what the video is about from the folder EditKaro left
 (`video`), his face by feeling from that folder (`faces`), official stills of a film or show (`stills`), a channel's
 thumbnails by views (`channel`), cut-outs (`cut`), sharpening (`sharpen`), the picture model (`scene`, `blend`), his
 real head into a drawn scene (`headset`), the builder (`build`: a thumbnail from a recipe), the checks (`check`),
@@ -18,8 +19,10 @@ a page to copy from (`texts`, GR-001 phase 4). Since 0.4.0: the page of ideas be
 characters and places (`faces --game`), a feeling on a character's real picture (`feel`), better small pictures (`lift`), a head lit like the
 body (`headset`), the gate for known faces (`gate`), the critic's mark of 9.5 (`verdict`) and the test's result asked for once (`result`). Since 0.5.0:
 the guards against broken faces (`guards.py`, in every `build`; `guard` before a photo is used), cut first and enlarge after (`cut`, `sharpen`), one
-big model at a time on the whole computer (`memory.py`: always load a big model through it, also in tests). Not
-yet: the face bank from his posed clip, vertical covers, the page to finish by
+big model at a time on the whole computer (`memory.py`: always load a big model through it, also in tests). Since 0.6.0: covers for Shorts and Reels
+(`cover`, `"shape": "vertical"`; `shape.py` is the one place that knows which shape a picture has: ask it, never write 1280 or 16:9 anywhere else;
+`knowledge/vertical.md`; one cover for a clip, never promise views). Not
+yet: the face bank from his posed clip, the page to finish by
 hand, the gaming series layout. The plans: tasks GR-001 and GR-002 in Vishwakarma-HQ.
 
 ## The owner's standing rules (always)

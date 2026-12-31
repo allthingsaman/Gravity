@@ -18,6 +18,7 @@ the top. So a recipe works at any size.
 ```
 
 - **size**: the picture's width and height.
+- **shape**: `"vertical"` instead of a size: a cover for a Short or Reel, 9:16, 2160 x 3840. Left out: a thumbnail.
 - **light**: the colour of the scene's light (red, green, blue, each 0 to 255). It tints the shadows, the glow, and
   the edge of a person that faces the light.
 - **layers**: what the picture is made of, the bottom one first.
@@ -31,6 +32,7 @@ the top. So a recipe works at any size.
 |---|---|
 | `picture` | a real picture with soft shapes (smoke, clouds, a room). Left out: a plain dark colour |
 | `crop` | the part to use: left, top, right, bottom (0 to 1) |
+| `anchor` | only for a cover: which point of the picture stays in the frame, `[0.72, 0.5]`. A lying picture is cut at its sides, never squeezed |
 | `shapes` | `true` (the usual): only the light-and-dark shapes are kept, in one deep colour. `false`: the picture as it is (with `blur`, `brightness`) |
 | `tone` | the deep colour (red, green, blue, 0 to 1) |
 | `level` | how bright (0.20 is dark) |
@@ -96,8 +98,10 @@ Every face and body that is laid in is looked at first ([usage.md](usage.md), "N
 |---|---|
 | `text` | the words, in capitals usually |
 | `style` | `yellow-bar`, `black-bar`, `white-bar`, `red-bar` (letters on a rounded bar), `outline`, `outline-yellow` (big letters with a dark edge) |
-| `size` | the letters' height as a part of the frame's height (0.165 = big, 0.084 = a second line) |
+| `size` | the letters' height as a part of the frame's shorter side: a thumbnail's height, a cover's width (0.165 = big, 0.084 = a second line) |
 | `at` | the top left corner of the bar |
+| `align` | `"middle"`: `at` is the middle of the top edge, so the line stands in the middle whatever it says |
+| `fit` | `true`: a line that would run out of the frame gets smaller (and `build` says so). The usual: on a cover yes, on a thumbnail no |
 
 ## The finish
 One grade over the whole picture, so all pieces look like one photo: clarity, the light's colour in the shadows,
@@ -105,4 +109,6 @@ contrast, dark corners, a little grain. It has good usual values. To change one,
 `"finish": {"dark_corners": 0.4, "grain": 0.008, "contrast": 1.06, "clarity": 0.22, "sharpness": 0.22}`.
 
 ## Starting points
-`recipes/face-and-thing.json` (a face and one thing) and `recipes/two-stills.json` (two real stills that meet).
+`recipes/face-and-thing.json` (a face and one thing) and `recipes/two-stills.json` (two real stills that meet). For a cover:
+`recipes/cover-thing-words-face.json` (gaming: the thing above, two lines of words, the host below) and `recipes/cover-still-and-face.json` (film: a still
+fills the frame, the host in front). On a cover the face and the words stay between 0.22 and 0.78 of the height, and words do not lean (`"tilt"` is 0 there).

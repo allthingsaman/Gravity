@@ -89,3 +89,16 @@ Other weights of the same model (one for people, one for fine hair) are named in
 
 **The memory of one cut.** The model kept every step's memory until the end: 18 GB, on a computer with 15. Told to give it back at once
 it needs 7 GB and gives the same cut-out dot for dot, in the same time (25 s).
+
+## Covers for vertical videos (31 December 2026)
+What the platforms take, the cuts and the habits of big channels, with the sources: [knowledge/vertical.md](../knowledge/vertical.md). What was decided here:
+
+| Question | Decided | Why |
+|---|---|---|
+| Which size | 2160 x 3840, laid out in parts of 1080 x 1920 | YouTube advises it; PostKaro makes it smaller for the others |
+| Which part is safe | y 420 to 1500 of 1920 | what is left after the cuts to 3:4, 4:5 and a square, worked out by us: no platform publishes numbers for covers |
+| How large a face | 30 % of the width or more | at 160 dots wide (three beside each other on a phone) that is 48 dots; the thumbnail's rule, a third of the height, would fill a cover |
+| How small letters may be | 12 dots at 160 wide | the same limit as for thumbnails, at the size a cover is seen |
+| Is a cover measured by the same guards | yes, at 720 dots wide, the same shorter side as a thumbnail at 1280 | the marks for sharpness come from pictures at that scale |
+| Which frame is the best one | sharpness first (a blurred frame counts nothing), then how strong the feeling is, how large the face, and whether the eyes are open | on his film clip of 26 seconds the first four all had a lively face with open eyes; 1 minute for 240 looks and 12 frames |
+| Where the picture for a cut-out comes from | the recording, not the clip | a clip is a narrow piece of it: his shoulders ended at its edges, and the guard stopped the first try |
