@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import alike, config, guards, shape
+from . import air, alike, config, guards, shape
 from .pictures import faces, read, write
 
 
@@ -66,6 +66,8 @@ def facts_of(img, made=None, title=None):
         phone = GRID if tall else 320
         small = min(w['letters'] for w in words) * phone / W
         out.append((small >= 12, f'the smallest letters on a phone (12 px or more at {phone} px wide)', f'{small:.0f} px'))
+    out += air.lines((made or {}).get('air') or {})
+    if words:
         if title:
             a = set(re.findall(r'\w+', ' '.join(w['text'] for w in words).lower()))
             b = set(re.findall(r'\w+', title.lower()))

@@ -11,7 +11,8 @@ A recipe:
   "layers": [ {"kind": "backdrop" | "picture" | "person" | "light" | "print", ...}, ... ],   bottom first
   "finish": {...},                  optional: the numbers of the last grade
   "words": [ {"text": "...", "style": "yellow-bar", "size": 0.165, "at": [0.035, 0.64]}, ... ],
-  "tilt": 3
+  "tilt": 3,
+  "one_picture": true               one light, one grain, one black for all layers (one.py); without it the picture is as before
 }
 Places and sizes are parts of the frame (0 to 1), so a recipe works at any size. docs/recipes.md explains each key.
 """
@@ -22,7 +23,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from . import config, shape as shape_mod, words as words_mod
+from . import air, config, one, shape as shape_mod, words as words_mod
 from .pictures import faces, read, screen
 
 
@@ -39,6 +40,9 @@ class Frame:
         self.pic = np.zeros((self.H, self.W, 3), np.float32)
         self.facts = {'size': [self.W, self.H], 'faces': [], 'words': []}
         self.shapes = []            # for the guards: what each layer covers (small), and where its picture ends
+        self.behind = None         # a real picture as the backdrop: the faces in it
+        self.meets = []             # photos that fade into another photo
+        self.one, self.laid = one.parts(recipe), []         # what makes it one picture, and for it: what each layer covers, full size
 
     def file(self, name):
         p = Path(name)
@@ -74,10 +78,43 @@ def _prepare(img, L):
     return img
 
 
+def _calm(F, img):
+    """The colour speckles of a dark still, out before it is laid in (one.py)."""
+    if not F.one.get('speckles'):
+        return img
+    img, much = one.calm_colour(img)
+    if much >= one.SPECKLED:
+        F.facts['speckles'] = max(F.facts.get('speckles', 0), round(much * 255, 2))
+    return img
+
+
+def _lay(F, L, shape, photo=True):
+    """Keeps what a layer covers for the one finish at the end."""
+    if F.one.get('finish'):
+        F.laid.append({'kind': L['kind'], 'who': L.get('who') or ('the owner' if L['kind'] == 'person' else L.get('picture') or 'the background'), 'al': shape, 'photo': photo})
+
+
 def _covers(F, L, shape, edges, **more):
     """Keeps what a layer covers, half as large as the guards look, and the frame's coordinates of its picture's edges."""
     small = cv2.resize(shape, (640, max(1, round(640 * F.H / F.W))), interpolation=cv2.INTER_AREA)
     F.shapes.append({'layer': L, 'shape': small, 'edges': [float(v) for v in edges], **more})
+
+
+def _meets(F, L, layer, la):
+    """Two photos that fade into each other are kept for the guards' question: how much there is to see in each, where they meet."""
+    sides = [s for s in ('top', 'bottom', 'left', 'right') if L.get('fade_' + s) and not (s == 'bottom' and L.get('ground'))]
+    if not F.guard or not sides or L.get('cutout'):
+        return
+    a, both = air.small(la, F.W, F.H), []
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]] / np.array(a.shape, np.float32)[:, None, None]
+    c = np.array([(yy * a).sum(), (xx * a).sum()]) / max(a.sum(), 1e-6)
+    for i in (layer, F.pic):
+        g = cv2.cvtColor(np.clip(air.small(i, F.W, F.H), 0, 1).astype(np.float32), cv2.COLOR_BGR2GRAY)
+        both.append(np.abs(cv2.GaussianBlur(g, (0, 0), 2) - cv2.GaussianBlur(g, (0, 0), 14)))
+    for s in sides:
+        m = (a > 0.1) & (a < 0.9) & {'top': yy < c[0], 'bottom': yy > c[0], 'left': xx < c[1], 'right': xx > c[1]}[s]
+        if m.sum() > 200:
+            F.meets.append({'who': L.get('who') or L['picture'], 'side': s, 'own': round(float(both[0][m].mean()), 4), 'under': round(float(both[1][m].mean()), 4)})
 
 
 def person_place(pts, L, W, H):
@@ -103,7 +140,7 @@ def backdrop(F, L):
     if not L.get('picture'):
         bg = np.ones((H, W, 3), np.float32) * tone * level
     else:
-        src = _prepare(read(F.file(L['picture'])), L)
+        src = _calm(F, _prepare(read(F.file(L['picture'])), L))
         tall = shape_mod.tall(W, H)
         bg = (_fill(src, W, H, L.get('anchor')) if tall else cv2.resize(src, (W, H), interpolation=cv2.INTER_CUBIC)).astype(np.float32) / 255
         if L.get('shapes', True):
@@ -118,23 +155,65 @@ def backdrop(F, L):
     if sp:      # a little light where the main face or thing is, dark at the edges
         bg *= (sp.get('floor', 0.38) + sp.get('gain', 0.80) * _spot(F, sp['at'], sp['size']))[..., None]
     F.pic = bg
+    if F.guard and L.get('picture') and not L.get('shapes', True):
+        F.behind = {'layer': L, 'shape': np.ones(air.small(bg, W, H).shape[:2], np.float32), 'faces': air.inside((np.clip(bg, 0, 1) * 255).astype(np.uint8), (0, 0, W, H), W, H)}
+    _lay(F, L, np.ones((H, W), np.float32), bool(L.get('picture')) and not L.get('shapes', True))
+
+
+def _downwards(F, L, mk, high, y0):
+    """The picture keeps its own ground: under its last row it goes on, down to the frame's edge, as a wet street shows what stands above it: its
+    own light and colours, softer and darker the further down. So nothing has to fade into another photo. "ground": true, or {"soft": how soft
+    the lowest part is, "dark": how much light is left there, "from": where in the frame it begins to get softer}."""
+    g = L['ground'] if isinstance(L['ground'], dict) else {}
+    need = F.H - (y0 + mk.shape[0])
+    if need > 0:
+        mk = cv2.copyMakeBorder(mk, 0, need, 0, 0, cv2.BORDER_REFLECT)
+    n = mk.shape[0]
+    start = g['from'] * F.H - y0 if g.get('from') is not None else high - 0.02 * F.H
+    end = max(start + 1, F.H - y0)
+    deep = np.clip((np.arange(n, dtype=np.float32) - start) / (end - start), 0, 1)
+    out, most, last = mk, g.get('soft', 0.030) * F.wide, 0.0
+    for k, at in enumerate((0.05, 0.16, 0.36, 0.70)):        # four softer and softer copies, one melting into the next
+        sigma = most * (0.12, 0.30, 0.60, 1.0)[k]
+        soft = cv2.GaussianBlur(mk[max(0, int(start) - int(3 * sigma)):], (0, 0), sigma)
+        w = np.clip((deep - last) / (at - last), 0, 1)[:, None, None]
+        w = w * w * (3 - 2 * w)
+        full = np.concatenate([mk[:n - soft.shape[0]], soft])
+        out, last = out * (1 - w) + full * w, at
+    dark = g.get('dark', 0.55)
+    return out * (1 - (1 - dark) * np.clip(deep * 2.2, 0, 1) ** 0.8)[:, None, None].astype(np.float32)
 
 
 def picture(F, L):
     """A real picture set into the frame: sized by "width" (or "height"), one point of it ("anchor", for example an
-    eye) put at a place of the frame, its edges faded where it should melt into what is under it."""
+    eye) put at a place of the frame, its edges faded where it should melt into what is under it, or going on downwards on its own "ground"."""
     W, H = F.W, F.H
-    mk = _prepare(read(F.file(L['picture'])), L)
-    s = (W * L['width']) / mk.shape[1] if L.get('width') else (H * L.get('height', 1.0)) / mk.shape[0]
+    src = read(F.file(L['picture']))
+    mk = _prepare(src, L)
+    ground = bool(L.get('ground')) and not L.get('cutout')
+    high = mk.shape[0]
+    if ground and L.get('crop'):         # what the crop left away under it is the best ground there is
+        mk = _prepare(src, {**L, 'crop': [*L['crop'][:3], 1.0]})
+    mk = _calm(F, mk)
+    s = (W * L['width']) / mk.shape[1] if L.get('width') else (H * L.get('height', 1.0)) / high
     interp = cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC
-    mk = cv2.resize(mk, (int(mk.shape[1] * s), int(mk.shape[0] * s)), interpolation=interp).astype(np.float32) / 255
+    whole = (lambda v: int(np.ceil(v - 1e-6))) if ground else int       # a ground reaches the frame's edge to the last dot
+    mk = cv2.resize(mk, (whole(mk.shape[1] * s), whole(mk.shape[0] * s)), interpolation=interp).astype(np.float32) / 255
     mh, mw = mk.shape[:2]
+    high = int(high * s)
     anchor = L.get('anchor', [0.5, 0.5])
-    ax, ay = anchor[0] * mw, anchor[1] * mh
+    ax, ay = anchor[0] * mw, anchor[1] * high
     at = L.get('at', [0.5, 0.5])
     align = L.get('align')
     x0 = W - mw if align == 'right' else 0 if align == 'left' else int(W * at[0] - ax)
     y0 = int(H * at[1] - ay)
+    if ground:
+        if y0 > 0 and not L.get('fade_top'):          # and a little more sky over it: its top part made longer, up to the frame's edge
+            t = min(high // 2, 2 * y0)
+            mk = np.concatenate([cv2.resize(mk[:t], (mw, t + y0), interpolation=cv2.INTER_CUBIC), mk[t:]])
+            ay, high, y0 = ay + y0, high + y0, 0
+        mk = _downwards(F, L, mk, high, y0)
+        mh = mk.shape[0]
     layer = np.zeros((H, W, 3), np.float32)
     la = np.zeros((H, W), np.float32)
     xs, xe, ys, ye = max(0, x0), min(W, x0 + mw), max(0, y0), min(H, y0 + mh)
@@ -150,7 +229,7 @@ def picture(F, L):
         la *= (np.clip(((x0 + mw - W * start) - xr) / (W * L['fade_right']), 0, 1) ** 1.4)[None, :]
     if L.get('fade_top'):
         la *= (np.clip((yr - (y0 + H * start)) / (H * L['fade_top']), 0, 1) ** 1.4)[:, None]
-    if L.get('fade_bottom'):
+    if L.get('fade_bottom') and not ground:
         la *= (np.clip(((y0 + mh - H * start) - yr) / (H * L['fade_bottom']), 0, 1) ** 1.4)[:, None]
     la = cv2.GaussianBlur(la, (0, 0), 6 * F.dot)
     if L.get('cutout'):              # a character cut out of its still (python run.py cut): only that shape is laid in
@@ -159,10 +238,13 @@ def picture(F, L):
             raise SystemExit(f'{L["cutout"]} is not a cut-out (it has no see-through part). Make it with: python run.py cut')
         ca = cv2.resize(_prepare(cut, L)[..., 3], (mw, mh), interpolation=interp)
         ca = cv2.GaussianBlur(cv2.erode(ca, _k(F, 5)), (0, 0), 1.6 * F.dot).astype(np.float32) / 255
+        if F.one.get('edge'):
+            layer[ys:ye, xs:xe] = one.own_edge(mk, ca, F.wide * 0.004)[ys - y0:ye - y0, xs - x0:xe - x0]
         shape = np.zeros((H, W), np.float32)
         shape[ys:ye, xs:xe] = ca[ys - y0:ye - y0, xs - x0:xe - x0]
         la *= shape
-    _covers(F, L, la, (x0, y0, x0 + mw, y0 + mh))
+    end = y0 + (high if ground else mh)
+    _covers(F, L, la, (x0, y0, x0 + mw, y0 + mh), faces=air.inside(_prepare(src, L), (x0, y0, x0 + mw, end), W, H)[:1 if L.get('cutout') else 4] if F.guard else [])
     layer = layer * L.get('brightness', 1.0)
     if L.get('saturation') is not None:
         g = cv2.cvtColor(np.clip(layer, 0, 1), cv2.COLOR_BGR2GRAY)[..., None]
@@ -172,6 +254,15 @@ def picture(F, L):
         k = L['toward_light']
         layer = layer * (1 - k) + g * F.light * 1.15 * k
     layer = np.clip((layer - 0.5) * L.get('contrast', 1.0) + 0.5, 0, 1)
+    if L.get('cutout') and F.one.get('light'):
+        found = faces((layer * 255).astype(np.uint8), side=1280)
+        if found:
+            pts = found[0]['points']
+            layer, done = one.light_person(layer, la, pts, one.place_light(F.pic, pts.mean(0), max(W, H) * 0.5), F.dot, L.get('place_light', 1.0),
+                                           one.gentle(F.file(L['picture']), False))
+            F.facts.setdefault('light', []).append({'who': L.get('who', L['picture']), **done})
+    _lay(F, L, la)
+    _meets(F, L, layer, la)
     F.pic = layer * la[..., None] + F.pic * (1 - la[..., None])
     px, py = x0 + ax, y0 + ay
     r = np.sqrt((F.xx - px) ** 2 + (F.yy - py) ** 2)
@@ -206,7 +297,7 @@ def person(F, L):
     background's colour wrapped around the edges, a soft shadow behind. Never a hard outline all around: that is
     what makes a cut-out look pasted."""
     W, H, xx, yy, LIGHT = F.W, F.H, F.xx, F.yy, F.light
-    him = read(F.file(L['picture']))
+    him = _calm(F, read(F.file(L['picture'])))
     cut = read(F.file(L['cutout']), cv2.IMREAD_UNCHANGED)
     if cut.ndim != 3 or cut.shape[2] != 4:
         raise SystemExit(f'{L["cutout"]} is not a cut-out (it has no see-through part). Make it with: python run.py cut')
@@ -256,30 +347,41 @@ def person(F, L):
     h_rgb = np.clip(h_rgb * (1 + L.get('face_lift', 0.16) * fc) * (1 + fc * np.array([-0.03, 0.0, 0.05], np.float32)), 0, 1)
     g2 = cv2.cvtColor(h_rgb, cv2.COLOR_BGR2GRAY)[..., None]
     h_rgb = np.clip(g2 + (h_rgb - g2) * (1 + 0.14 * fc), 0, 1)
+    if F.one.get('edge'):
+        h_rgb = one.own_edge(h_rgb, h_al, F.wide * 0.004)
+    own, place = {k: L.get(k, v) for k, v in (('side_shade', 0.24), ('side_light', 0.20), ('edge_light', 0.16), ('edge_glow', 0.03), ('wrap', 0.30))}, None
+    if F.one.get('light'):           # the light is measured in the place he stands in; numbers of his own count only where the place has no clear side
+        place = one.place_light(F.pic, (cx, cy), max(W, H) * 0.5)
+        own = {k: L.get(k, 0) if place['strength'] <= 0 and k != 'wrap' else 0 for k in own}
     # the scene's light comes from one side: the far side of the face falls into shadow, its colour touches the near
     side = np.tanh((xx - cx) * d / (ed * 1.15))
-    sh = L.get('side_shade', 0.24)
+    sh = own['side_shade']
     h_rgb *= (1 - sh + sh * side)[..., None]
-    h_rgb = screen(h_rgb, (np.clip(side, 0, 1) * L.get('side_light', 0.20))[..., None] * LIGHT * g * 1.6)
+    h_rgb = screen(h_rgb, (np.clip(side, 0, 1) * own['side_light'])[..., None] * LIGHT * g * 1.6)
     # an edge light only on the edges that face the light, soft and wide
     soft = cv2.GaussianBlur(h_al, (0, 0), 5 * F.dot)
     rim = h_al * np.clip(soft - np.roll(soft, int(-16 * F.dot * d), axis=1), 0, 1) * 1.6
     rim = cv2.GaussianBlur(rim, (0, 0), 7 * F.dot)
     low, melt = (cy + ed * 2.0, ed * 0.85) if shape_mod.tall(W, H) else (H * 0.80, H * 0.15)
     rim *= np.clip((low - yy) / melt, 0, 1)                         # none low on the body
-    h_rgb = screen(h_rgb, (rim * L.get('edge_light', 0.16))[..., None] * LIGHT)
+    h_rgb = screen(h_rgb, (rim * own['edge_light'])[..., None] * LIGHT)
     bloom = cv2.GaussianBlur(rim, (0, 0), 22 * F.dot)
     # the background's colour wraps a little around the edges
     wrap = cv2.GaussianBlur(F.pic, (0, 0), 14 * F.dot)
     inner = np.clip(cv2.GaussianBlur(1 - h_al, (0, 0), 7 * F.dot) * 2.0, 0, 1) * h_al
-    h_rgb = screen(h_rgb, wrap * inner[..., None] * L.get('wrap', 0.30))
+    h_rgb = screen(h_rgb, wrap * inner[..., None] * own['wrap'])
+    if place:
+        h_rgb, done = one.light_person(h_rgb, h_al, pts @ A[:, :2].T + A[:, 2], place, F.dot, L.get('place_light', 1.0), one.gentle(F.file(L['picture']), True))
+        F.facts.setdefault('light', []).append({'who': L.get('who', 'the owner'), **done})
     # a soft dark shape behind, so the person stands off what is behind
     shadow = cv2.GaussianBlur(np.roll(h_al, int(40 * F.dot * d), axis=1), (0, 0), 60 * F.dot)[..., None]
     pic = F.pic * (1 - L.get('shadow', 0.55) * shadow)       # in a bright scene (a sky) set it low: there it is a dirty cloud
     pic = h_rgb * h_al[..., None] + pic * (1 - h_al[..., None])
-    F.pic = screen(pic, (bloom * L.get('edge_glow', 0.03))[..., None] * LIGHT)
+    F.pic = screen(pic, (bloom * own['edge_glow'])[..., None] * LIGHT)
+    _lay(F, L, h_al)
     painted = mouth[1] + ed * 1.82 if L.get('hide_hands') else H        # from here down the cloth lies over him
-    _covers(F, L, h_al, (A[0, 2], A[1, 2], him.shape[1] * k + A[0, 2], him.shape[0] * k + A[1, 2]), painted=float(painted), map=A)
+    _covers(F, L, h_al, (A[0, 2], A[1, 2], him.shape[1] * k + A[0, 2], him.shape[0] * k + A[1, 2]), painted=float(painted), map=A,
+            faces=air.inside(him, (A[0, 2], A[1, 2], him.shape[1] * k + A[0, 2], him.shape[0] * k + A[1, 2]), W, H)[:1] if F.guard else [])
     F.facts['faces'].append({'who': L.get('who', 'the owner'), 'from': 'person', 'centre': [round(cx), round(cy)],
                              'eye_distance': round(ed), 'height': round(ed * 2.9)})
 
@@ -298,7 +400,9 @@ def finish(F, f):
     dd = np.sqrt(((F.xx - W * 0.5) / (W * 0.66)) ** 2 + ((F.yy - H * 0.45) / (H * 0.74)) ** 2)
     pic *= (1 - f.get('dark_corners', 0.55) * np.clip(dd - 0.70, 0, 1) ** 1.4)[..., None]
     grain = f.get('grain', 0.012)
-    if grain:
+    if F.laid:                       # the same black and the same grain in every layer, instead of one grain over all of them
+        pic, F.facts['finish'] = one.same_finish(pic, F.laid, F.dot, grain)
+    elif grain:
         pic = np.clip(pic + np.random.default_rng(7).normal(0, grain, (H, W)).astype(np.float32)[..., None], 0, 1)
     F.pic = pic
 
@@ -336,6 +440,12 @@ def printed(F, L):
 KINDS = {'backdrop': backdrop, 'picture': picture, 'person': person, 'light': light, 'print': printed}
 
 
+def _all(F, seen):
+    """What every layer covers and how much of it is seen, a real picture at the very back included."""
+    shapes = ([F.behind] if F.behind else []) + F.shapes
+    return shapes, seen(shapes)
+
+
 def build(recipe, folder, with_words=True, guard=False):
     """Returns the finished picture (a PIL image) and the facts measured while building. `guard`: the guards look at it too, before
     the words are on it (facts "guards"); they measure, the picture is the same."""
@@ -343,6 +453,7 @@ def build(recipe, folder, with_words=True, guard=False):
         folder = folder or Path(recipe).parent
         recipe = json.loads(Path(recipe).read_text(encoding='utf-8'))
     F = Frame(recipe, folder)
+    F.guard = guard
     for n, L in enumerate(recipe.get('layers') or [], 1):
         if L.get('kind') not in KINDS:
             raise SystemExit(f'Layer {n} has the kind "{L.get("kind")}". The kinds are: {", ".join(KINDS)}.')
@@ -351,7 +462,11 @@ def build(recipe, folder, with_words=True, guard=False):
     img = Image.fromarray(cv2.cvtColor((np.clip(F.pic, 0, 1) * 255).astype(np.uint8), cv2.COLOR_BGR2RGB))
     if guard:
         from . import guards
-        F.facts['guards'] = guards.look(F, cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR))
+        bare = cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR)
+        F.facts['guards'] = guards.look(F, bare)
+    masks = []
     if with_words and recipe.get('words'):
-        F.facts['words'] = words_mod.put_all(img, recipe['words'], recipe.get('tilt', 0 if shape_mod.tall(F.W, F.H) else 3), recipe.get('font'))
+        F.facts['words'] = words_mod.put_all(img, recipe['words'], recipe.get('tilt', 0 if shape_mod.tall(F.W, F.H) else 3), recipe.get('font'), bool(F.one), masks)
+    if guard:
+        F.facts['air'] = air.measure(*_all(F, guards._seen), masks, F.W, F.H)
     return img, F.facts

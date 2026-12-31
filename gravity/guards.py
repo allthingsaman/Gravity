@@ -8,6 +8,7 @@ recipe names, then at the built thumbnail without its words:
   hand    a hand is blurred (moved while the photo was taken)
   end     the photo ends before the frame does: its last row would be stretched into streaks, or a body ends in the air
   light   a dark face in front of something brighter
+  ground  a photo that fades out over another photo (a sign whose feet dissolve over a city)
 
 Each finding is one of: "stop" (it is not a thumbnail yet), "ask" (code can be wrong here: caps, helmets, long hair, arms around the
 head; the blind critic answers it), "ok". Settings "guards": false = they only tell, and stop nothing. Where the marks come from:
@@ -411,6 +412,26 @@ def _ends(F, s, seen, img, who):
     return out
 
 
+MELT, THERE, HALF = 0.015, 0.008, 0.030   # how much there is to see where a photo fades out: in itself, in the photo under it, and so much that something is rubbed out
+
+
+def grounds(meets):
+    """A question for every photo that fades out over another one: each has to have its own ground."""
+    out = []
+    for m in meets:
+        if m['own'] >= MELT and m['under'] >= THERE:
+            what = 'the picture fades out over another photo: do you see two places melting into each other, something that stands on nothing?'
+        elif m['own'] >= HALF:
+            what = 'the picture fades out where there is still something to see: is a thing half rubbed out there?'
+        else:
+            continue
+        side = {'top': 'at the top', 'bottom': 'at the bottom', 'left': 'on the left', 'right': 'on the right'}[m['side']]
+        fix = '"ground": true instead of "fade_bottom": the picture goes on downwards by itself, and nothing else is needed under it' if m['side'] == 'bottom' else \
+            f'no "fade_{m["side"]}": make it larger or move it until the frame\'s edge cuts it'
+        out.append(_say('ground', 'ask', m['who'], f'{side} {what}', fix, m['own'], MELT))
+    return out
+
+
 STREAK = 2.5                 # how strong the stretched lines are (0 to 255): plain cloth 0.0, his patterned shirt of 28 Dec 20.3
 
 
@@ -436,7 +457,7 @@ def look(F, img):
     small = cv2.resize(img, size, interpolation=cv2.INTER_AREA)
     h, w = small.shape[:2]
     short = min(h, w)
-    out, owners, before = [], [], {}
+    out, owners, before = grounds(getattr(F, 'meets', [])), [], {}
     for s, seen in zip(F.shapes, _seen(F.shapes)):
         L = s['layer']
         first, cut, laid, shape = _laid(F, s)
@@ -498,7 +519,7 @@ def _once(found):
     """One line for one thing: the face blurred in the photo and in the result is the same news."""
     best = {}
     for f in found:
-        key = (f['guard'], f['who'], f['what'].split(' is ')[0] if f['guard'] in ('hand', 'end') else '', f['how'] == 'ask' and ('colour' in f['what'], 'square' in f['what'] and f['what'][:30]))
+        key = (f['guard'], f['who'], f['what'].split(' is ')[0] if f['guard'] in ('hand', 'end') else '', f['guard'] == 'ground' and f['what'][:12], f['how'] == 'ask' and ('colour' in f['what'], 'square' in f['what'] and f['what'][:30]))
         if key not in best or RANK[f['how']] < RANK[best[key]['how']]:
             best[key] = f
     return list(best.values())

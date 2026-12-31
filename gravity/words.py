@@ -58,10 +58,12 @@ def _fits(rr, x, W, middle):
     return max(room, W * 0.1) / rr.size[0]
 
 
-def put_all(img, words, tilt=3, font=None):
+def put_all(img, words, tilt=3, font=None, wide_shadow=False, masks=None):
     """Draws the words on the picture (in place). Returns where each landed: text, box (x, y, w, h), letter height; "wanted": the height
     the recipe asked for, when the line had to get smaller. A word's own keys: "align": "middle" ("at" is then the middle of its top edge),
-    "fit": true or false (does it get smaller when it would run out of the frame; the usual: on a cover yes, on a thumbnail no)."""
+    "fit": true or false (does it get smaller when it would run out of the frame; the usual: on a cover yes, on a thumbnail no).
+    `wide_shadow`: the shadow's layer is large enough for it to fade to nothing (without it, as before 0.7.0, a straight line is left where the layer
+    ends). `masks`: a list that gets every line's shape, for the air around it (air.py)."""
     W, H = img.size
     short, dot = min(W, H), shape_mod.dots(W, H)
     font_path = font or config.settings().get('font')
@@ -81,11 +83,14 @@ def put_all(img, words, tilt=3, font=None):
             size = max(12, min(size - 1, int(size * room)))
         if middle:
             x -= rr.size[0] // 2
-        sh = Image.new('RGBA', rr.size, (0, 0, 0, 0))
-        sh.paste((0, 0, 0, 170), mask=rr.split()[3])
+        more = int(round(4 * 12 * dot)) if wide_shadow else 0
+        sh = Image.new('RGBA', (rr.size[0] + 2 * more, rr.size[1] + 2 * more), (0, 0, 0, 0))
+        sh.paste((0, 0, 0, 170), (more, more), rr.split()[3])
         sh = sh.filter(ImageFilter.GaussianBlur(12 * dot))
-        img.paste(sh, (x + int(10 * dot), y + int(16 * dot)), sh)
+        img.paste(sh, (x + int(10 * dot) - more, y + int(16 * dot) - more), sh)
         img.paste(rr, (x, y), rr)
+        if masks is not None:
+            masks.append((w['text'], x, y, rr.split()[3]))
         placed.append({'text': w['text'], 'box': [x, y, rr.size[0], rr.size[1]], 'letters': size, **({'wanted': asked} if size < asked else {})})
     return placed
 

@@ -6,6 +6,7 @@
   "headset": {"shirt": true, "soft": true, "fingers": true, "light": true, "colour": 0.75},
   "gate": true,
   "guards": true,
+  "one_picture": true,
   "keep_hands": true,
   "cut_way": "auto",
   "sharpen_real": 0.45,
