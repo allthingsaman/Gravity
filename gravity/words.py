@@ -1,7 +1,7 @@
 """The words on a thumbnail: put on last, few and big. Styles: a coloured bar with letters on it (yellow-bar,
 black-bar, white-bar, red-bar) or big letters with a dark edge (outline). Sizes and places are parts of the frame."""
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from . import config
 
@@ -34,7 +34,19 @@ def _box(text, size, style, font_path, H):
         w, h = r - l + edge * 2, b - t + edge * 2
         box = Image.new('RGBA', (w + 24, h + 24), (0, 0, 0, 0))
         ImageDraw.Draw(box).text((12 + edge - l, 12 + edge - t), text, font=f, fill=fill, stroke_width=edge, stroke_fill=(8, 8, 8))
+        box = _no_holes(box, edge)
     return box
+
+
+def _no_holes(box, edge):
+    """The picture behind the words must not look through between two bars of a letter (an E next to a G): gaps narrower than
+    the dark edge are dark too. The outside of the words stays as it was."""
+    k = edge // 2 * 2 + 1
+    a = ImageOps.expand(box.split()[3], k, 0)
+    a = a.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k))
+    under = Image.new('RGBA', box.size, (8, 8, 8, 0))
+    under.putalpha(ImageOps.crop(a, k))
+    return Image.alpha_composite(under, box)
 
 
 def put_all(img, words, tilt=3, font=None):

@@ -10,6 +10,7 @@
   `bend` for a bent paper, `fingers` when a thumb lies on it.
 - **Two faults mended:** a quite black dot in a drawing (a pupil) no longer spoils the light of `--twin`; the gate measures a head that was cut
   out of a picture or turned upright against that piece, not against the clearest other face in the whole picture.
+- **Big letters with a dark edge** have no specks between their bars any more (an E next to a G): the picture behind looked through the gap.
 - Everything made before stays the same: both are new words, no old one changed.
 
 ## 0.4.0 (31 Dec 2026): the real face with the right feeling, checked before you see it (GR-002, phase 2)

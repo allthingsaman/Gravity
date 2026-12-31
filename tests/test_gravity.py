@@ -176,6 +176,18 @@ class Build(Folder):
             self.assertGreater(np.asarray(img).max(), 200, style)
             self.assertEqual(placed[0]['letters'], 54)
 
+    def test_nothing_looks_through_between_the_bars_of_big_letters(self):
+        import cv2
+        path = config.settings().get('font')
+        try:
+            words.ImageFont.truetype(path, 40)
+        except OSError:
+            self.skipTest('the font is not on this computer')
+        box = words._box('EMI', 309, 'outline', path, 1440)
+        a = np.asarray(box.split()[3]) > 128
+        n, _ = cv2.connectedComponents((~a).astype(np.uint8))
+        self.assertEqual(n, 2, 'letters, and one outside: no hole in between')
+
 
 class Checks(Folder):
     def _facts(self, made=None, title=None):
