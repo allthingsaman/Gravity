@@ -10,7 +10,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import config
+from . import config, origin
 from .pictures import sheet, write
 
 API = 'https://api.themoviedb.org/3'
@@ -91,6 +91,7 @@ def get(codes, out):
             continue
         p = out / f'{"poster" if code[0].upper() == "P" else "still"}-{it["n"]}.jpg'
         p.write_bytes(raw)
+        origin.mark(p, **{'from': 'film', 'who': listed.get('title', '')})        # real actors: their faces are never changed
         saved.append(p)
         print(f'{code} -> {p} ({it["width"]}x{it["height"]})')
     return saved

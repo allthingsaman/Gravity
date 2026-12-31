@@ -9,7 +9,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import config
+from . import config, origin
 
 MODELS = {
     # fast scenes from words, and the soft blending pass over a finished picture
@@ -71,5 +71,6 @@ def sharpen(src, out, scale=4):
                         '-g', str(card), '-t', '200'], cwd=str(Path(exe).parent), capture_output=True, text=True)
     if r.returncode != 0 or not Path(out).exists():
         raise SystemExit('The sharpening program stopped: ' + (r.stderr or '').strip()[-300:])
+    origin.made(out, src, 'sharpen')
     print(f'{out}: {scale} times bigger and sharp in {time.time() - t:.0f} s')
     return Path(out)

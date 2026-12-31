@@ -1,5 +1,5 @@
-"""Sets Gravity up: its own Python environment (.venv), the libraries, and two small face models: the face finder
-(230 KB) and the face match ("is it the same person?", 39 MB).
+"""Sets Gravity up: its own Python environment (.venv), the libraries, and three small face models: the face finder
+(230 KB), the face match ("is it the same person?", 39 MB) and the expression model (which feeling is on a face, 16 MB).
 Run:  python install.py      (python3 on macOS and Linux). Safe to run again.
 The big tools (the cut-out model, the sharpening program, the picture model) are yours to place: docs/installation.md."""
 import os
@@ -14,8 +14,11 @@ PY = ROOT / '.venv' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python'
 CACHE = Path(os.environ.get('GRAVITY_CACHE') or Path.home() / '.cache' / 'gravity')
 FACE = 'face_detection_yunet_2023mar.onnx'
 ZOO = 'https://github.com/opencv/opencv_zoo/raw/main/models/'
-SMALL_MODELS = [(FACE, 'face_detection_yunet/', 'the small face finder (230 KB)'),
-                ('face_recognition_sface_2021dec.onnx', 'face_recognition_sface/', 'the small face match (39 MB)')]
+FEELINGS = ('https://raw.githubusercontent.com/sb-ai-lab/EmotiEffLib/af833487321c3efdcb1768a91a6c656a1986fdf6/'
+            'models/affectnet_emotions/onnx/')
+SMALL_MODELS = [(FACE, ZOO + 'face_detection_yunet/', 'the small face finder (230 KB)'),
+                ('face_recognition_sface_2021dec.onnx', ZOO + 'face_recognition_sface/', 'the small face match (39 MB)'),
+                ('enet_b0_8_best_vgaf.onnx', FEELINGS, 'the expression model (16 MB)')]
 
 if not PY.exists():
     print('Making the Python environment (.venv) ...')
@@ -33,7 +36,7 @@ for name, folder, what in SMALL_MODELS:
         shutil.copy2(other, model)
     else:
         print(f'Downloading {what} ...')
-        urllib.request.urlretrieve(ZOO + folder + name, model)
+        urllib.request.urlretrieve(folder + name, model)
 local = ROOT / 'settings.local.json'
 if not local.exists():
     local.write_text('{\n  "tools": {"cutout_model": "", "sharpen": "", "sharpen_card": 0, "picture_model": ""},\n'

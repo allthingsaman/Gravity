@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = Path(os.environ.get('GRAVITY_CACHE') or Path.home() / '.cache' / 'gravity')
 FACE_MODEL = 'face_detection_yunet_2023mar.onnx'
 MATCH_MODEL = 'face_recognition_sface_2021dec.onnx'
+FEELING_MODEL = 'enet_b0_8_best_vgaf.onnx'
 
 
 def _merge(a, b):
@@ -50,6 +51,25 @@ def match_model():
     if not p.exists():
         raise SystemExit('The small face-match model is missing. Run: python install.py')
     return str(p)
+
+
+def expression_model():
+    """The small expression model (16 MB, which feeling is on a face): settings "tools" -> "expression", else Gravity's own copy.
+    '' when it is not there: then no feeling is named, and everything else works."""
+    p = Path((settings().get('tools') or {}).get('expression') or CACHE / 'models' / FEELING_MODEL)
+    return str(p) if p.exists() else ''
+
+
+def points_model():
+    """The points model that comes with the face mover (203 points of a face); '' without the face mover."""
+    base = (settings().get('tools') or {}).get('face_mover') or ''
+    p = Path(base) / 'weights' / 'liveportrait' / 'landmark.onnx' if base else None
+    return str(p) if p and p.exists() else ''
+
+
+def games():
+    """The folder of the games' official pictures: settings "games", else Gravity's cache."""
+    return Path(settings().get('games') or CACHE / 'games')
 
 
 def key(name):

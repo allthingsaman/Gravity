@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import config
+from . import config, origin
 from .pictures import read, write
 
 _sess = None
@@ -35,6 +35,7 @@ def cut(src, dst=None):
     m = (m - m.min()) / max(1e-6, float(m.max() - m.min()))
     m = cv2.resize(m, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LANCZOS4).clip(0, 1)
     write(dst, np.dstack([img, (m * 255).astype(np.uint8)]))
+    origin.made(dst, src, 'cut')
     pink = np.zeros_like(img) + np.array([200, 0, 255], np.uint8)
     see = (img * m[..., None] + pink * (1 - m[..., None])).astype(np.uint8)
     k = 1000 / max(see.shape[:2])

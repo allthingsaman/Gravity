@@ -8,6 +8,8 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
 
   python run.py video <EditKaro project folder>            what the video is about (EditKaro already understood it)
   python run.py faces <EditKaro project folder | folder of photos> [<out folder>]   your face: frames by feeling, to choose
+  python run.py faces --game "<game>" "<character>" [--from <picture page>]   official pictures of a game's character, by feeling
+  python run.py faces --game "<game>" --place "<place>" [--from <picture page>]   the real place of the game, as a guide for a scene
   python run.py frame <video> <seconds> <out.png>          one frame of a video as a picture
   python run.py stills "<film or show>" <folder> [--show] [--year 2026]   official posters and stills, as sheets
   python run.py stills --get P7 S12 <folder>               download the chosen ones in full size
@@ -49,8 +51,24 @@ def main(argv=None):
         from . import video
         video.about(a.project, a.out)
     elif cmd == 'faces':
-        p.add_argument('source'); p.add_argument('out', nargs='?'); p.add_argument('--each', type=int, default=3); p.add_argument('--raw')
+        p.add_argument('source', nargs='?'); p.add_argument('out', nargs='?'); p.add_argument('--each', type=int, default=3); p.add_argument('--raw')
+        p.add_argument('--game'); p.add_argument('--place'); p.add_argument('--from', dest='pages', action='append', default=[])
+        p.add_argument('--most', type=int, default=30)
+        for word in ('--playing', '--art', '--not-them'):
+            p.add_argument(word, type=int, nargs='+', default=[])
         a = p.parse_args(rest)
+        if a.game:
+            from . import gamefaces
+            who = a.place or a.source
+            if not who:
+                raise SystemExit('Like this: python run.py faces --game "<game>" "<character>" --from <a page with pictures of them>')
+            if a.playing or a.art or a.not_them:
+                gamefaces.correct(a.game, who, a.playing, a.art, a.not_them)
+            else:
+                gamefaces.fetch(a.game, who, a.pages, a.most, bool(a.place))
+            return 0
+        if not a.source:
+            raise SystemExit('Like this: python run.py faces "<edit folder or folder of photos>"')
         from . import faces
         src = Path(a.source)
         if (src / 'read' / 'face-hands.json').exists():

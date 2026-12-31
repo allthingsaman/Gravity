@@ -13,6 +13,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from . import origin
 from .pictures import faces as find_faces, read, sheet, write
 
 PHOTOS = ('.jpg', '.jpeg', '.png', '.webp')
@@ -98,6 +99,7 @@ def from_project(project, out, each=3, raw=None):
             picked.append(t)
             p = out / f'{feeling}-{len(picked)}-{tt:.1f}s.png'
             write(p, im)
+            origin.mark(p, **{'from': 'owner'})
             tiles.append(im)
             labels.append(f'{len(tiles)} {feeling} {v:.2f} at {tt:.1f}s')
             picked_all.append({'n': len(tiles), 'file': p.name, 'feeling': feeling, 'strength': round(v, 2),
