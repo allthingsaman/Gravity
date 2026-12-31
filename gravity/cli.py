@@ -19,7 +19,8 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
   python run.py sharpen <picture> <out.png>                a small picture 4 times bigger and sharp
   python run.py lift <picture> <out.png> [--times 2] [--game "<game>" --who "<character>"] [--scene]
                                                            a small or old picture better, the same face: a game character's head, a drawn scene
-  python run.py scene "<words>" <out.png> [--edit --ref a.jpg --ref b.jpg] [--seed 7] [--size 1280x720]
+  python run.py idea <folder>                              checks ideas.json (the three ideas), then writes the words for the picture model and the steps
+  python run.py scene "<words>" | <words.txt> <out.png> [--edit --ref a.jpg --ref b.jpg] [--seed 7] [--size 1280x720]
                                                            a scene no real picture can give (never a real face)
   python run.py blend <picture> <out.png> [--strength 0.25] ["<words>"]   one soft pass so pieces share one light
   python run.py headset <scene> <your photo> <your cut-out> <out.png> [--grow 1.05] [--core <blended> <final>]
@@ -28,7 +29,7 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
                                                            is it still the same person? a number for each picture
   python run.py feel <feeling> <out.png> --game "<game>" --who "<character>"   the feeling the idea needs: a real picture, else a moved one
   python run.py feel <feeling> <out.png> --from <picture> [--turn 10] [--nod -5]   shock, anger, grin, laugh, fear, calm (only turned)
-  python run.py gate "<character>" <picture> --real <official pictures> [--source <the one it was made from>] [--drawn]
+  python run.py gate "<character>" <picture> --game "<game>" | --real <official pictures> [--source <the one it was made from>] [--drawn]
                                                            a known character must be that character: the number, then a blind look
   python run.py gate --look <folder>                       what the blind looks said: passes, or dropped
   python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"]   the thumbnail from its recipe
@@ -37,7 +38,8 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
   python run.py texts <project or folder> --check          the checks on texts.json, then the page to copy from (texts.html)
   python run.py test                                       Gravity's own tests
 
-Every video gets three thumbnails: without your face, with it, and one that rides a trend (settings "versions").
+Every video gets three thumbnails with three ideas: without your face, with it, and one that rides a trend (settings "versions").
+No photos of you yet (settings "face_bank"): three without.
 """
 
 
@@ -136,6 +138,8 @@ def main(argv=None):
         if cmd == 'scene':
             if a.ref and not a.edit:
                 a.edit = True
+            if a.words.endswith('.txt') and Path(a.words).exists():
+                a.words = Path(a.words).read_text(encoding='utf-8').strip()
             model.draw(a.words, a.out, 'edit' if a.edit else 'scene', size, a.seed, a.ref)
         else:
             model.draw(a.words, a.out, 'scene', size, a.seed, start=a.picture, strength=a.strength)
@@ -164,6 +168,10 @@ def main(argv=None):
         from . import alike
         r = alike.alike(a.pictures, b.pictures, a.source or b.source, a.sheet or b.sheet)
         return 0 if all(x['same'] for x in r['pictures']) else 1
+    elif cmd == 'idea':
+        p.add_argument('folder')
+        from . import ideas
+        return ideas.idea(p.parse_args(rest).folder)
     elif cmd == 'feel':
         p.add_argument('feeling'); p.add_argument('out'); p.add_argument('--from', dest='picture'); p.add_argument('--game'); p.add_argument('--who')
         p.add_argument('--turn', type=float, default=0); p.add_argument('--nod', type=float, default=0); p.add_argument('--strength', type=float)
@@ -176,9 +184,12 @@ def main(argv=None):
         return 0 if r else 1
     elif cmd == 'gate':
         p.add_argument('who', nargs='?'); p.add_argument('picture', nargs='?'); p.add_argument('--real', nargs='+', default=[])
-        p.add_argument('--source'); p.add_argument('--drawn', action='store_true'); p.add_argument('--out'); p.add_argument('--look')
+        p.add_argument('--source'); p.add_argument('--drawn', action='store_true'); p.add_argument('--out'); p.add_argument('--look'); p.add_argument('--game')
         a = p.parse_args(rest)
         from . import gate
+        if a.game and a.who:
+            from . import gamefaces
+            a.real = a.real + gamefaces.guides(a.game, a.who)
         if a.look:
             return 0 if all(r['passes'] for r in gate.looks(a.look)) else 1
         if not a.who or not a.picture or not (a.real or a.source):

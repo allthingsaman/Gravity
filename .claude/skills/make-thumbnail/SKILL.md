@@ -1,6 +1,6 @@
 ---
 name: make-thumbnail
-description: Make YouTube thumbnails for one video with Gravity, start to end. Reads what the video is about (from the folder EditKaro left, or from the owner), thinks of ideas, finds real pictures (official stills, his own face), builds three thumbnails with three different ideas (without his face, with his face, one riding a trend in India) from recipes, checks them at phone size, lets a fresh blind critic look, and shows them with what is weak. Use when the owner says "make a thumbnail for <video>", "thumbnail for my review", "new thumbnail", "change the words on the thumbnail", "the test ended" or gives a verdict on a thumbnail.
+description: Make YouTube thumbnails for one video with Gravity, start to end. Reads what the video is about (from the folder EditKaro left, or from the owner), writes three different ideas (without his face, with his face, one riding a trend in India), finds real pictures (a game's official ones, film stills, his own face), gives a game's character the feeling the idea needs, builds the scene, checks that every known face is that face, lets a fresh blind critic mark them, and shows only what reaches 9.5 of 10. Use when the owner says "make a thumbnail for <video>", "thumbnail for my review", "new thumbnail", "change the words on the thumbnail", "the test ended" or gives a verdict on a thumbnail.
 ---
 
 # Make a thumbnail
@@ -22,62 +22,87 @@ subfolder `pictures/` for sources. Nothing of it goes into this repo. Speak to h
   the picture must not repeat their title. Titles there already (`texts.json` in the thumbnail folder): make the three
   thumbnails for those three.
 
-## Step 2: think (no pictures yet)
-- Write 3 ideas, each one sentence ("the hero afraid of the villain's eye"), each with: the two things that meet,
-  the feeling, the colour that rules, the words (or none) and why a viewer would click.
-- Choose the layout for each from `knowledge/layouts.md`.
-- Plan the three versions, **three different ideas**: (1) without his face, (2) with his face, (3) the trend one:
-  something everyone in India is using right now (a meme, a format, a phrase), fitted honestly to this video.
-  Read `knowledge/what-works-india.md` for his kind of video, and look for the trend fresh every time
-  (`knowledge/trends.md` says where to look): a trend is over in days.
-- If nothing trending fits the video honestly, say so and make the third one the strongest other idea instead. A
-  forced meme is worse than none.
+## Step 2: the scene writer (no pictures yet)
+Read `knowledge/scene-words.md` first. Write `ideas.json` into the folder (`python run.py idea "<folder>"` leaves an example
+when there is none), one entry for each version:
+- **the idea** in one short sentence ("the hero sees the bridge break behind him"), why a stranger clicks, and where the video
+  shows it (the promise);
+- **who** is in it: a game's character, a film's actor, the owner, or somebody nobody knows; what the body does; **the feeling on
+  the face**; which side; how large the head is (a third of the height or more for the main one);
+- **the one thing that tells the story,** and what must be readable on it (a number, a sign: code lays it on, the model draws it blank);
+- **what is behind,** with the place's real picture as guide; **the light:** its side and its colour (a soft light is easier);
+- **the words** (4 at most, not the title's) and where they go; the layout from `knowledge/layouts.md`.
+
+The versions are **three different ideas**: (1) without his face, (2) with his face, (3) the trend one: something everyone in India
+is using right now (a meme, a format, a phrase), fitted honestly to this video. Read `knowledge/what-works-india.md` for his kind of
+video, and look for the trend fresh every time (`knowledge/trends.md`): a trend is over in days.
+- **No photos of his in the face bank yet: three without his face** (never a frame of a video instead: those were soft and calm).
+- Nothing trending fits honestly: say so, and make the third one an experiment: the strongest other idea. A forced meme is worse than none.
 - What works for this kind of video now: `python run.py channel "<a channel's videos page>" <folder>` shows a
   channel's thumbnails by views (he names channels he admires; their sheets are also the neighbours in the check).
+- `python run.py idea "<folder>"` until it has nothing to FIX. It then writes the words for the picture model and
+  `<version>-steps.txt`: every command of the next two steps, in the order that keeps faces whole.
 - Tell him the ideas in a few lines and go on (he can stop you). Ask only when you cannot find what an idea needs.
 
 ## Step 3: gather real pictures
+- **A game's character:** `python run.py faces --game "<game>" "<character>"` (add `--from <a page with official pictures>` when the
+  store page has too few). LOOK at `faces.jpg`: is every one marked "playing" really how the game looks while it is played? Put wrong
+  ones right (`--art 3`, `--not-them 7`). The maker's own pictures only: never a frame of his stream, never a fan's drawing.
+- **A place of the game:** `python run.py faces --game "<game>" --place "<place>" --from <page>`; copy the best one into `pictures/`.
 - **A film or show:** `python run.py stills "<title>" "<folder>/pictures"` (add `--show` for a series). Look at
   `posters.jpg` and `stills.jpg`, choose by number, then `python run.py stills --get P7 S12 "<folder>/pictures"`.
-  Choose pictures with a clear face or thing, enough pixels, and light from a side that fits. Pictures with words
-  in them cannot be mirrored.
-- **From the video itself** (a game, a moment he shows): `python run.py frame <video> <seconds> <out.png>`.
-- **His face:** from the face bank (settings `face_bank`) when it exists: `python run.py faces "<face bank>"`. Else
-  from the video: `python run.py faces "<project folder>"`. Look at `faces.jpg`; choose the frame whose feeling fits
-  the idea, whose head looks toward the other thing, and that is sharp. Then `python run.py cut <photo>` and look
-  at the `-see.jpg`: hair and edges right?
-- **A small picture:** `python run.py sharpen <in> <out.png>` (4 times bigger) before using it large.
-- **Only what no real picture can give** (a place, smoke, a prop, a body in a pose): `python run.py scene "<words>"
-  <out.png>`. Never a real person or character. His head into a drawn scene: `docs/usage.md`, "His head in a drawn
-  scene" (the stand-in must look the same way as his photo).
+  Choose pictures with a clear face or thing, the feeling the idea needs, enough pixels, and light from a side that fits. Pictures
+  with words in them cannot be mirrored. **A real actor stays the real still:** never moved, never drawn, never set on a drawn body.
+- **From the video itself** (a thing he shows, never a face): `python run.py frame <video> <seconds> <out.png>`.
+- **His face:** only from the face bank (settings `face_bank`): `python run.py faces "<face bank>"`. Look at `faces.jpg`; choose the
+  photo whose feeling fits the idea, whose head looks toward the other thing, and that is sharp. Then `python run.py cut <photo>` and
+  look at the `-see.jpg`: hair and edges right? His face is used as it is: never moved, never drawn.
+- **A small picture of a real person or a thing:** cut first, then `python run.py sharpen <in> <out.png>` before using it large.
+- **Only what no real picture can give** (a place, smoke, a prop, a body in a pose): `python run.py scene`.
 - Can't find a picture an idea needs? Ask him for it in one line and go on with the other idea meanwhile.
-- One heavy job at a time: `cut`, `sharpen`, `scene` and `blend` never run together.
+- One heavy job at a time: `cut`, `sharpen`, `scene`, `feel`, `lift` and `blend` never run together.
 
-## Step 4: build
-- Copy the nearest recipe from `recipes/` into the folder as `with-face.json` and `without-face.json`, name the
-  pictures, set the places (`docs/recipes.md` explains every key).
-- `python run.py build "<folder>/with-face.json"` (about 5 seconds), look at the result, change, build again.
-  Expect two to four rounds per version. Look at the picture every time: numbers alone design nothing.
-- The light's colour (`"light"`) is the scene's own; the person's `light_from` is the side of the bright thing.
+## Step 4: build (the order in `<version>-steps.txt`; look at every picture before the next step)
+- **The feeling:** `feel` takes a real picture that has it. None: it moves the nearest one, tries ten strengths and keeps the
+  strongest that is still the same person and does not look like rubber. LOOK at `-tries.jpg`: does it read at phone size? Shock that
+  looks pulled: another start picture, or a real one with teeth.
+- **The head better:** `lift` (a small or moved head, the same face). Then `cut` it.
+- **The scene:** without people, then the same with a stand-in whose head faces as the real one does. Not right: another `--seed`
+  (two or three), then other words. Not after five tries: another idea.
+- **The scene larger** (`lift --scene`), **then the head goes on last** (`headset`): it is lit like the body by itself. Look at the
+  jaw, the ears and the hair at full size. No `blend` over a known face afterwards.
+- **The recipe:** copy the nearest one from `recipes/`, name the pictures, set the places (`docs/recipes.md` explains every key).
+  `python run.py build "<folder>/<version>.json"` (about 5 seconds), look, change, build again. Two to four rounds are normal. Keep
+  the file's name: the rounds are counted by it.
+- **The gate, for every known character:** `python run.py gate "<character>" <thumbnail> --game "<game>" --source <the head it was made
+  from>`. The number under the mark: dropped. Over it: a fresh `gravity-face-look` helper gets the path of the `look-....txt` it
+  names, and not one word more (no name, no reason); then `python run.py gate --look "<folder>"`. Under 95 of 100: dropped, make
+  another. A dropped one is never shown.
 
 ## Step 5: check, then the critic
-- `python run.py check "<without>.jpg" "<with>.jpg" "<trend>.jpg" --title "<the exact title>" --like movies` (or `gaming`: the kind of channels it will stand between), then LOOK at `check.jpg`: the
-  phone-size one among the others first. Fix every `LOOK` line or know why it is fine.
-- Start a fresh `gravity-critic` helper. Give it only: the title, one or two sentences on what the video is about,
-  the paths of `check.jpg` and `check.json`. Never the idea, never your reasons.
-- Fix what it calls a must; think about each should. Build and check again. At most 2 rounds with the critic (a
-  fresh helper each time); what is still open after that, tell him.
+- `python run.py check <all versions>.jpg --title "<the exact title>" --about "<two sentences on what the video is about>" --like movies`
+  (or `gaming`: the kind of channels it will stand between; title and sentences come from `ideas.json` by themselves). LOOK at
+  `check.jpg`: the phone-size one among the others first. Fix every `LOOK` line or know why it is fine.
+- Start a fresh `gravity-critic` helper with the path of `critic-job.txt` and **not one word more**: never the idea, never your
+  reasons, never "I fixed the jaw".
+- `python run.py verdict "<folder>"` says for each: **show**, **fix** (what, the worst first) or **hold**. The mark is 9.5
+  (settings `"min_score"`). Fix, build, gate, check again, a fresh critic: at most 3 rounds (`"max_fix_rounds"`). A round that only
+  moves a number is wasted: when the critic names the idea, take another idea.
 
 ## Step 6: show him
-- All three with their full paths, each also built with `--no-words`.
-- For each: the idea in one sentence, and **what is weak**, honestly. Say which one you would pick and why.
-- Remind him: all three go into YouTube's test, each with its own title (`python run.py texts "<project>" --check` makes
-  the page with the pairs); ask him for the result when it ends.
+- **Only what `verdict` says to show.** On hold: no picture, one plain message with the best mark it reached and what is missing. He may
+  ask to see it anyway.
+- The ones that passed with their full paths, each also built with `--no-words`. For each: the idea in one sentence, the critic's
+  mark, and **what is weak**, honestly. Say which one you would pick and why.
+- Remind him: all of them go into YouTube's test, each with its own title (`python run.py texts "<project>" --check` makes the page
+  with the pairs).
 - A change he asks for touches only what he points at ("other words": `build ... --words "ONE" "TWO"`).
 
 ## Step 7: learn
-- When he gives a verdict, or a test ends: add a row to `knowledge/lessons.md` (what it was, his words, the
-  numbers), in the same turn.
+- When he gives a verdict: add a row to `knowledge/lessons.md` (what it was, his words, the numbers), in the same turn. The file is
+  public: no names, no scene of his.
+- **The test's result is asked for once a video.** At the start of a thumbnail job: `python run.py result` (quiet when nothing is
+  due). It names whom to ask about; his answer goes in with `python run.py result "<folder>" --what "..." --won <version> --share 41 33 26`.
 - A wish of his own ("never ...", "always ...") goes into `CLAUDE.local.md` in his words.
 - A lesson that would hold for every video: offer it as a rule for `knowledge/designer-rules.md`, and add it only
   with his yes.

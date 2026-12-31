@@ -26,7 +26,7 @@ EYES, MOUTH = [1, 2, 11, 13, 15, 16, 18], [3, 6, 7, 12, 14, 17, 19, 20]       # 
 STEPS = {'eyes': (1.0, 0.75), 'mouth': (1.2, 1.0, 0.85, 0.7, 0.55)}           # tried parts of the usual strength
 WIDE = 0.63             # eyes opened further than this are a doll's
 TURN, NOD = 20, 10      # how far a head may be turned (tested: 16 of 18 stayed the same person by both numbers)
-CALM = {'turn': 0, 'nod': 0}
+HEAD = 1.25             # how much around the face the head's own picture shows (hair, neck, shoulders)
 
 
 def moves():
@@ -185,10 +185,12 @@ def feel(wanted, out, picture=None, game=None, who=None, force=False, say=print,
             out = Path(out).with_suffix(Path(r['file']).suffix)
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(folder / r['file'], out)
-            origin.made(out, folder / r['file'], 'copied')
+            head = write(out.with_name(out.stem + '-head.png'), alike.around(read(out), r['face'], HEAD))
+            for p in (out, head):
+                origin.made(p, folder / r['file'], 'copied')
             say(f'{out}: a real picture of {who} that has {wanted} already (number {r["n"]}, code is {r["sure"]:.0%} sure, the face is '
                 f'{r["face"][2]} px wide). LOOK at it: does it fit the idea? If not, --move makes the feeling on the nearest calm one.')
-            return {'out': str(out), 'real': r['n']}
+            return {'out': str(out), 'head': str(head), 'real': r['n']}
         if not rows:
             raise SystemExit(f'No official pictures of {who} yet, or none marked "playing": python run.py faces --game "{game}" "{who}"')
         r = nearest(rows)
