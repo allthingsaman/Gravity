@@ -60,18 +60,28 @@ class HeadSet(unittest.TestCase):
             self.assertTrue(np.array_equal(self.set(headset_0_3_0.set_head, core=core), self.set(core=core)))
         self.assertTrue(np.array_equal(self.set(), self.set(shirt=False, soft=False, fingers=False, colour=0.75)))
 
-    def test_the_settings_that_come_with_gravity_are_all_off(self):
+    def test_the_clean_join_is_the_normal_way_and_every_part_can_be_switched_off(self):
         import json
         s = json.loads((config.ROOT / 'settings.json').read_text(encoding='utf-8'))['headset']
-        self.assertEqual(s, {'shirt': False, 'soft': False, 'fingers': False, 'colour': 0.75})
+        self.assertEqual(s, {'shirt': True, 'soft': True, 'fingers': True, 'light': True, 'colour': 0.75})
+        off = {'headset': {'shirt': False, 'soft': False, 'fingers': False, 'light': False, 'colour': 0.75}}
+        args = ['headset', str(self.scene), str(self.photo), str(self.cut), str(self.dir / 'cli.png')]
+        with contextlib.redirect_stdout(io.StringIO()):
+            headset_0_3_0.set_head(self.scene, self.photo, self.cut, self.dir / 'old.png', 1.05)
+            real = config.settings()
+            with mock.patch.object(config, 'settings', return_value={**real, **off}):
+                cli.main(args)                                              # the way back in the settings ...
+            self.assertTrue(np.array_equal(read(self.dir / 'cli.png'), read(self.dir / 'old.png')))
+            cli.main(args + ['--no-shirt', '--no-soft', '--no-fingers', '--no-light', '--colour', '0.75'])       # ... and in the command
+            self.assertTrue(np.array_equal(read(self.dir / 'cli.png'), read(self.dir / 'old.png')))
 
     def test_the_command_passes_the_switches_and_the_settings_on(self):
         with mock.patch.object(config, 'settings', return_value={'headset': {'soft': True, 'colour': 0.5}}), \
                 mock.patch.object(headset, 'set_head') as f:
             cli.main(['headset', 's', 'p', 'c', 'o', '--shirt'])
-            self.assertEqual(f.call_args.kwargs, {'shirt': True, 'soft': True, 'fingers': False, 'colour': 0.5})
-            cli.main(['headset', 's', 'p', 'c', 'o', '--no-soft', '--colour', '0.4', '--fingers'])
-            self.assertEqual(f.call_args.kwargs, {'shirt': False, 'soft': False, 'fingers': True, 'colour': 0.4})
+            self.assertEqual(f.call_args.kwargs, {'shirt': True, 'soft': True, 'fingers': False, 'light': False, 'colour': 0.5})
+            cli.main(['headset', 's', 'p', 'c', 'o', '--no-soft', '--colour', '0.4', '--fingers', '--light'])
+            self.assertEqual(f.call_args.kwargs, {'shirt': False, 'soft': False, 'fingers': True, 'light': True, 'colour': 0.4})
 
     def test_shirt_takes_the_photos_own_shirt_out_and_leaves_the_face(self):
         him = read(self.photo)
@@ -112,6 +122,47 @@ class HeadSet(unittest.TestCase):
         cheek = (slice(400, 440), slice(620, 660))
         warm = lambda i: (i[cheek][..., 2] - i[cheek][..., 0]).mean()        # red over blue, as skin is
         self.assertGreater(warm(self.set(scene=p, colour=0.4)), warm(self.set(scene=p)) + 10)
+
+    def sides(self, img):
+        """How bright the left and the right cheek are."""
+        points = face_points(self.scene_img)
+        y = int((points[2][1] + points[3][1]) / 2)
+        x, d = int(points[2][0]), int(np.linalg.norm(points[1] - points[0]) * 0.6)
+        return img[y - 12:y + 12, x - d - 12:x - d + 12].mean(), img[y - 12:y + 12, x + d - 12:x + d + 12].mean()
+
+    def test_light_puts_the_scenes_side_light_on_the_head(self):
+        got = {}
+        for name, ramp in (('left', np.linspace(1.5, 0.35, 1280)), ('right', np.linspace(0.35, 1.5, 1280))):
+            x = np.linspace(0, 1, 1280)
+            ramp = np.interp(x, [0, 0.34, 0.66, 1], [ramp[0], ramp[0], ramp[-1], ramp[-1]])
+            p = write(self.dir / f'{name}.png', np.clip(self.scene_img * ramp[None, :, None], 0, 255).astype(np.uint8))
+            got[name] = self.sides(self.set(scene=p, soft=True, light=True))
+        self.assertGreater(got['left'][0], got['left'][1] * 1.25)
+        self.assertGreater(got['right'][1], got['right'][0] * 1.25)
+
+    def test_light_gives_the_head_the_bodys_sharpness_and_grain(self):
+        texture = cv2.GaussianBlur(np.random.default_rng(5).normal(0, 40, (720, 1280, 1)).astype(np.float32), (0, 0), 0.8)[..., None]
+        sharp = np.clip(self.scene_img + texture, 0, 255).astype(np.float32)
+        core = np.zeros((720, 1280), bool)
+        core[330:450, 580:700] = True
+        head, said = headset.same_lens(sharp, self.scene_img, core)
+        self.assertIn('softened', said)
+        before, after = [cv2.Laplacian(i.astype(np.uint8), cv2.CV_64F)[core].std() for i in (sharp, head)]
+        self.assertLess(after, before)
+        noisy = np.clip(self.scene_img + np.random.default_rng(3).normal(0, 5, (720, 1280, 1)), 0, 255).astype(np.uint8)
+        grainy, _ = headset.same_lens(self.scene_img.astype(np.float32), noisy, core)
+        far = np.abs(grainy - self.scene_img)[core].mean()
+        self.assertGreater(far, 1)
+        self.assertLess(far, 8)
+
+    def test_light_keeps_who_it_is(self):
+        from gravity import alike
+        with contextlib.redirect_stdout(io.StringIO()):
+            r = alike.alike([self.photo], [self.write_png('lit.png', self.set(shirt=True, soft=True, light=True))])
+        self.assertGreater(r['pictures'][0]['best'], 0.85)
+
+    def write_png(self, name, img):
+        return write(self.dir / name, img.astype(np.uint8))
 
 
 if __name__ == '__main__':

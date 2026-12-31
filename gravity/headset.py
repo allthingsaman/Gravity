@@ -12,7 +12,12 @@ Four switches for a cleaner join (settings "headset", or the command's own words
   soft     the fade at the jaw starts higher and is longer, and so is the one at the sides
   fingers  drawn fingers that lie on the hair stay in front of it (a stand-in with his hands on his head)
   colour   how much of the drawn face's colour goes onto the real one: 0.75 as before; 0.4 for a small head in strongly
-           coloured light (with 0.75 it turned blue)"""
+           coloured light (with 0.75 it turned blue)
+And one that lights the head like the body (0.4.0, the normal way now; off = as before):
+  light    the stand-in's drawn face says from which side the scene's light comes, how strong and in which colour; the real
+           head loses its own light and gets that one, hair and ears too. Then the same sharpness and the same grain as the
+           drawn body, and a little of the background's colour at the edge. `lit()` says how it is measured.
+           What it cannot do: throw a hard shadow (of the nose, of a hand) that the photo doesn't have, or invent a shine."""
 import cv2
 import numpy as np
 
@@ -58,8 +63,112 @@ def fingers_over(scene, rgb, eyes, down, em, xx, yy):
     return np.clip(f, 0, 1)
 
 
+def _ball(xx, yy, eyes, mouth, across, eye_d, em):
+    """Which way every dot of a head looks, as if the head were an egg: to the side, down, toward us."""
+    down = (mouth - eyes) / em
+    mid = eyes + down * em * 0.25
+    side = ((xx - mid[0]) * across[0] + (yy - mid[1]) * across[1]) / (eye_d * 1.45)
+    low = ((xx - mid[0]) * down[0] + (yy - mid[1]) * down[1]) / (em * 2.1)
+    far = np.sqrt(side ** 2 + low ** 2)
+    k = 1 / np.maximum(1, far / 0.98)
+    side, low = side * k, low * k
+    return side, low, np.sqrt(np.clip(1 - side ** 2 - low ** 2, 0, 1))
+
+
+def _light_on(ball):
+    """The nine shapes a soft light can make on an egg (even, from a side, from above, from the front, and their mixtures)."""
+    x, y, z = ball
+    return np.stack([np.ones_like(x), x, y, z, x * y, x * z, y * z, x * x - y * y, 3 * z * z - 1], -1)
+
+
+def _skin(img, ball, core):
+    """The skin of a face: the colour of its middle, wherever on the head it is (not the hair, not the background)."""
+    lab = cv2.cvtColor(np.clip(img, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)
+    mid = [np.median(lab[..., ch][core]) for ch in range(3)]
+    near = np.hypot(lab[..., 1] - mid[1], lab[..., 2] - mid[2]) < 20
+    x, y, z = ball
+    return near & (lab[..., 0] > mid[0] * 0.35) & (z > 0.22) & (y > -0.62) & (y < 0.72)
+
+
+def _shine(img, where, ball):
+    """The light on a face, one colour at a time, fitted to its skin (eyes, brows, mouth and beard fall out as the dots that don't fit)."""
+    B = _light_on(ball)[where]
+    hold = np.diag([1, 1, 1, 1, 6, 6, 6, 6, 6]) * 2e-3               # the finer shapes only where the skin really shows them
+    out = []
+    for ch in range(3):
+        y, keep, x = img[..., ch][where], np.ones(len(B), bool), None
+        for _ in range(6):
+            A = B[keep]
+            x = np.linalg.solve(A.T @ A + hold * len(A), A.T @ y[keep])
+            off = y - B @ x
+            s = np.median(np.abs(off[keep])) * 1.5 + 1e-5
+            keep = (off > -1.6 * s) & (off < 2.6 * s)
+            if keep.sum() < 90:
+                break
+        out.append(x)
+    return np.array(out)
+
+
+def _spread(rest, where):
+    """How contrasty a face is, its light taken away."""
+    v = rest[where]
+    return float(np.percentile(v, 84) - np.percentile(v, 16)) / 2 + 1e-4
+
+
+def lit(head, scene, ball, core, colour=0.75):
+    """The real head in the scene's light. Both faces are taken as an egg under a soft light (`_shine`); the head is divided by its
+    own light and multiplied by the drawn one's. The side of the light goes over fully, its overall brightness and tint by
+    `colour`, because a part of that is the stand-in's own skin. Then the same contrast."""
+    h, s = [(np.clip(i, 0, 255).astype(np.float32) / 255) ** 2.2 for i in (head, scene)]
+    sh, ss = _skin(head, ball, core), _skin(scene, ball, core)
+    sh, ss = [m if m.sum() > 400 else core for m in (sh, ss)]
+    seen = [(np.percentile(np.r_[ball[k][sh], ball[k][ss]], 2), np.percentile(np.r_[ball[k][sh], ball[k][ss]], 98)) for k in (0, 1)]
+    x, y = [np.clip(ball[k], *seen[k]) for k in (0, 1)]                 # above the forehead the light is taken as at its edge
+    B = _light_on((x, y, np.sqrt(np.clip(1 - x * x - y * y, 0, 1))))
+    grey = np.array([0.114, 0.587, 0.299], np.float32)
+    own, new = [np.maximum(B @ _shine(i, m, ball).T, 1e-4) for i, m in ((h, sh), (s, ss))]
+    own, new = [np.maximum(f, 0.10 * np.median(f[core], 0)) for f in (own, new)]
+    m_own, m_new = np.median(own[core], 0), np.median(new[core], 0)
+    rest = [np.log(np.maximum(i @ grey, 2e-4) / (f @ grey)) for i, f in ((h, own), (s, new))]
+    more = np.clip(_spread(rest[1], core) / _spread(rest[0], core), 0.8, 1.35) - 1
+    gain = np.clip((new / m_new) / (own / m_own), 0.25, 2.2) * (m_new / np.maximum(m_own, 1e-3)) ** colour
+    out = h * gain * np.exp(np.clip(more * rest[0], -1.2, 0.5))[..., None]
+    out = np.where(out > 0.8, 0.8 + 0.2 * np.tanh((out - 0.8) / 0.2), out)                # no burnt-out cheek
+    return np.clip(out, 0, 1) ** (1 / 2.2) * 255
+
+
+def _fine(grey, where, s=1.0):
+    """How sharp a part is: its finest detail beside its middle detail (so a contrasty picture is not taken for a sharp one)."""
+    a = np.abs(grey - cv2.GaussianBlur(grey, (0, 0), s))[where].mean()
+    b = np.abs(cv2.GaussianBlur(grey, (0, 0), s) - cv2.GaussianBlur(grey, (0, 0), s * 4))[where].mean()
+    return float(a / (b + 1e-6))
+
+
+def _grain(grey, where):
+    """The noise in the calmest skin."""
+    d = grey - cv2.GaussianBlur(grey, (0, 0), 1.0)
+    v = np.sqrt(cv2.boxFilter(d * d, -1, (9, 9)))[where]
+    return float(np.percentile(v, 15)) if v.size else 0.0
+
+
+def same_lens(head, scene, core, seed=7):
+    """The head as sharp and as grainy as the drawn body, never sharper by force. Returns it and what was done."""
+    g = lambda i: cv2.cvtColor(np.clip(i, 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
+    want, have, done = _fine(g(scene), core), _fine(g(head), core), 'as sharp as the body'
+    if have > want * 1.12:
+        steps = [0.4, 0.55, 0.7, 0.9, 1.1, 1.4, 1.8, 2.3, 3.0]
+        s = min(steps, key=lambda k: abs(_fine(g(cv2.GaussianBlur(head, (0, 0), k)), core) - want))
+        head, done = cv2.GaussianBlur(head, (0, 0), s), f'softened a little ({s} px) to the body\'s sharpness'
+    elif have < want * 0.75:
+        done = 'softer than the body: use `lift` on the head first'
+    more = _grain(g(scene), core) ** 2 - _grain(g(head), core) ** 2
+    if more > 0.05:
+        head = head + np.random.default_rng(seed).normal(0, min(6.0, more ** 0.5 * 1.25), head.shape[:2]).astype(np.float32)[..., None]
+    return np.clip(head, 0, 255), done
+
+
 def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, final=None, shirt=False, soft=False,
-             fingers=False, colour=0.75):
+             fingers=False, colour=0.75, light=False):
     """`soft` may also be the four numbers themselves (AS_BEFORE, SOFT)."""
     chin_at, chin_fade, side_at, side_fade = soft if isinstance(soft, (tuple, list)) else SOFT if soft else AS_BEFORE
     scene, him, cut = read(scene_path), read(his_path), read(cut_path, cv2.IMREAD_UNCHANGED)
@@ -93,6 +202,15 @@ def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, fin
     ang = np.degrees(np.arctan2(*(ps[1] - ps[0])[::-1]))
     cv2.ellipse(core_m, (int(c[0]), int(c[1])), (int(eye_d * 0.95), int(em * 1.25)), ang, 0, 360, 255, -1)
     m = core_m > 0
+    if light:
+        ball = _ball(xx, yy, eyes, mouth, (ps[1] - ps[0]) / eye_d, eye_d, em)
+        rgb2, lens = same_lens(lit(rgb, scene, ball, m, colour), scene, m)
+        edge = np.clip(cv2.GaussianBlur(1 - al, (0, 0), eye_d * 0.10) * 1.6, 0, 1)[..., None] * al[..., None]       # the air around him
+        near = cv2.GaussianBlur(scene.astype(np.float32), (0, 0), eye_d * 0.25)
+        rgb2 = 255 - (255 - rgb2) * (1 - edge * near / 255 * 0.22)
+        _finish(out_path, rgb2, al, scene, core, final, c, eye_d, em, ang)
+        print(f'{out_path}: his head set in and lit like the body ({lens}); the face is {int(eye_d * 2.3)} px wide in the scene')
+        return
     la = cv2.cvtColor(rgb, cv2.COLOR_BGR2LAB).astype(np.float32)
     lb = cv2.cvtColor(scene, cv2.COLOR_BGR2LAB).astype(np.float32)
     k = colour
@@ -109,6 +227,12 @@ def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, fin
         lowb = cv2.GaussianBlur(lb[..., ch] * cf, (0, 0), sig) / w
         la[..., ch] += (lowb - lowa) * inside * (0.8 if ch == 0 else 0.6) * (colour / 0.75)
     rgb2 = cv2.cvtColor(np.clip(la, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR).astype(np.float32)
+    _finish(out_path, rgb2, al, scene, core, final, c, eye_d, em, ang)
+    print(f'{out_path}: his head set in; the face is {int(eye_d * 2.3)} px wide in the scene')
+
+
+def _finish(out_path, rgb2, al, scene, core, final, c, eye_d, em, ang):
+    H, W = scene.shape[:2]
     out = rgb2 * al[..., None] + scene * (1 - al[..., None])
     write(out_path, out.astype(np.uint8))
     if core and final:          # after the blending pass: his true eyes, nose and mouth set back softly
@@ -117,4 +241,3 @@ def set_head(scene_path, his_path, cut_path, out_path, grow=1.05, core=None, fin
         cv2.ellipse(inner, (int(c[0]), int(c[1])), (int(eye_d * 0.82), int(em * 1.05)), ang, 0, 360, 255, -1)
         s = cv2.GaussianBlur(inner.astype(np.float32) / 255, (0, 0), eye_d * 0.18)[..., None] * 0.85 * al[..., None]
         write(final, (out * s + hz * (1 - s)).astype(np.uint8))
-    print(f'{out_path}: his head set in; the face is {int(eye_d * 2.3)} px wide in the scene')

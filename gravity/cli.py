@@ -21,7 +21,7 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
                                                            a scene no real picture can give (never a real face)
   python run.py blend <picture> <out.png> [--strength 0.25] ["<words>"]   one soft pass so pieces share one light
   python run.py headset <scene> <your photo> <your cut-out> <out.png> [--grow 1.05] [--core <blended> <final>]
-                                                           [--shirt] [--soft] [--fingers] [--colour 0.4]   a cleaner join (off = as before)
+                                                           [--no-shirt] [--no-soft] [--no-fingers] [--no-light] [--colour 0.4]   the parts of the clean join (all off = 0.3.0)
   python run.py alike <pictures of the person> -- <picture> ... [--source <the one it was made from>] [--sheet faces.jpg]
                                                            is it still the same person? a number for each picture
   python run.py feel <feeling> <out.png> --game "<game>" --who "<character>"   the feeling the idea needs: a real picture, else a moved one
@@ -136,13 +136,13 @@ def main(argv=None):
         p.add_argument('--grow', type=float, default=1.05); p.add_argument('--core', nargs=2)
         from . import config
         usual = config.settings().get('headset') or {}
-        for name in ('shirt', 'soft', 'fingers'):
+        for name in ('shirt', 'soft', 'fingers', 'light'):
             p.add_argument('--' + name, action=argparse.BooleanOptionalAction, default=usual.get(name, False))
         p.add_argument('--colour', type=float, default=usual.get('colour', 0.75))
         a = p.parse_args(rest)
         from . import headset
         headset.set_head(a.scene, a.photo, a.cutout, a.out, a.grow, *(a.core or (None, None)),
-                         shirt=a.shirt, soft=a.soft, fingers=a.fingers, colour=a.colour)
+                         shirt=a.shirt, soft=a.soft, fingers=a.fingers, colour=a.colour, light=a.light)
     elif cmd == 'alike':
         if '--' not in rest or '-h' in rest or '--help' in rest:
             raise SystemExit('Like this: python run.py alike <real pictures of the person> -- <picture to judge> ... '
