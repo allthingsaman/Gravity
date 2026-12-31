@@ -11,7 +11,7 @@ You put all three into YouTube's own test, and the audience decides.
 It is part of the Vishwakarma family of creator tools. A video edited there hands over what it already understood
 (the title, the main point, who is in it, your expressions), so you explain nothing twice.
 
-## What it does today (0.6.0)
+## What it does today (0.7.0)
 
 - **Knows the video:** reads the edit's folder: the title, the main point, the mood, the strongest lines, every
   film and character named.
@@ -29,7 +29,8 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
   Something missing = nothing is drawn.
 - **Your real face:** the frames where your feeling was strongest, cut out cleanly, lit like the scene.
 - **One picture, not a collage:** a builder that follows working designers' craft: brightness first, then colour,
-  the scene's light on one side, a background with depth, one finish over everything, the words last.
+  the scene's light on one side, a background with depth, one finish over everything, the words last. Since 0.7.0 it looks at the background and gives every part
+  the light of the place, the same grain and the same black by itself, and a wide picture in a high cover keeps its own ground.
 - **A thumbnail is a recipe:** a small text file beside its pictures. Change a word or a place and build again in
   seconds; the same recipe always gives the same picture.
 - **Checks before you look:** at phone size among other channels' thumbnails, in grey, tiny; the face's size, the
@@ -38,7 +39,7 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
   thumbnail suit this video? Under 9.5 of 10 it is fixed, at most three times; still under, you get one honest message
   instead of a weak picture.
 - **A cover for a Short or Reel:** laid out new in 9:16, never a thumbnail squeezed. It takes the finished clip, finds its best frames (sharp, a
-  strong feeling, open eyes), and makes the frame itself or a designed cover, with your face and the words where no app cuts them off. The check
+  strong feeling, eyes to the viewer, no screen in the glasses), and makes the frame itself or a designed cover, with your face and the words where no app cuts them off. The check
   shows it on a channel's page, in a search and as a square.
 - **A picture model on your graphics card** (4 GB is enough) for what no real picture can give: a place, smoke, a
   prop. Nothing is sent anywhere.
@@ -56,6 +57,7 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
 - **9.5 is a mark, not a promise.** Often the message will be "the best was 8, this is missing".
 - The light on a head that was set in follows the scene's side and colour, but not hard shadows. Close up, the join can be seen in some
   pictures; a soft evening light hides it, a hard sun does not.
+- "One picture" makes the parts of one photo; it does not make two people look at each other, and it takes no grain away from a very grainy still.
 - The guards against broken faces measure sharpness, shape and light. They do not see everything: a strange finger or a wrong
   shadow is still the critic's work, and yours.
 - A moved face gets teeth that are invented, and no new wrinkles. A real picture with the feeling is better.

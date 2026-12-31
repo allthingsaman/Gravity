@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.0 (1 Jan 2027): it looks like one photo (GR-002, phase 5a)
+
+Four real pictures were held back for the same reason: every part was good, but one saw that they came from different cameras.
+- **`"one_picture": true` in a recipe** (`one.py`): coloured speckles go out of the shadows of a dark still, before it is laid in; a person gets the light of the place
+  behind him (measured: from where, how strong, which colour), darker on the far side and with a weak edge only where the light falls, nothing when the place has
+  no clear side; the old room's colour goes from the edge of the hair; and at the end all parts get the same grain and the same black. Only brightness and colour
+  change, never a shape. All recipes in `recipes/` have it.
+- **`"ground": true` on a picture:** it goes on downwards by itself, softer and darker, like a wet street, so a cover needs no second photo below. `build` asks when a
+  sharp picture fades out over another one, and the critic gets the question too.
+- **Air is measured** (`air.py`): 40 dots (of 1080) between the words and a head, 30 between a head and another face.
+- **The words' shadow** no longer ends in a straight line (its layer was too small). In recipes without `one_picture` it stays as it was.
+- **Which frame of him** (`moment.py`): the sheet of best frames says beside each one where the eyes look, whether a screen is mirrored in the glasses and whether the
+  mouth is caught in a word, and sorts the better ones first.
+- **`"mode": "away"` on a light layer:** a small lamp or lens spot beside a face goes; the grain of the place stays.
+- The way back: `"one_picture": false` in the settings. A recipe without the word is built as in 0.6.0, dot for dot (held against eight real recipes and by tests).
+
 ## 0.6.0 (1 Jan 2027): covers for Shorts and Reels (GR-002, phase 4)
 
 - **`"shape": "vertical"` in a recipe:** a cover, 9:16, laid out as 1080 x 1920 and saved as 2160 x 3840. Laid out new, never a thumbnail squeezed: a lying picture
