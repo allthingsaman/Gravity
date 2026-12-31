@@ -9,10 +9,11 @@ import numpy as np
 from . import feeling
 
 ASIDE = 18                   # eyes and head together this far to one side (roughly degrees), both the same way: he looks past the viewer
-AT_US = 0.09                 # the dark of the eye this near to the middle (a part of the eye's width), and the head turned under FACING degrees
-FACING = 16
+AT_US = 0.09                 # the dark of the eye this near to the middle (a part of the eye's width), the head turned under FACING degrees,
+FACING = 16                  # and both together under STRAIGHT: over it he often looks up past the camera, and nothing is said
+STRAIGHT = 10
 AWAKE = 0.30                 # eyes narrower than this look down or are about to close
-MIRROR = 0.030               # this share of both lenses is bright and colourless: a screen or a lamp in the glasses
+MIRROR = 0.018               # this share of both lenses is bright and colourless: a screen or a lamp in the glasses
 TALKING = 0.15               # the mouth is open this far, a part of its width
 
 
@@ -47,7 +48,7 @@ def eyes(img, five, p):
     way = dark * 100 + head
     if abs(way) >= ASIDE and dark * head > 0 and abs(dark) > AT_US:
         return 'side', round(way)
-    if abs(dark) <= AT_US and abs(head) <= FACING:
+    if abs(dark) <= AT_US and abs(head) <= FACING and abs(way) < STRAIGHT:
         return 'camera', round(way)
     return '', round(way)
 

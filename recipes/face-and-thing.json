@@ -1,5 +1,6 @@
 {
   "size": [2560, 1440],
+  "one_picture": true,
   "light": [77, 255, 107],
   "layers": [
     {"kind": "backdrop", "picture": "smoke.jpg", "crop": [0, 0.30, 0.36, 1], "blur": 7, "level": 0.20,

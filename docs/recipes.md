@@ -10,6 +10,7 @@ the top. So a recipe works at any size.
 ```json
 {
   "size": [2560, 1440],
+  "one_picture": true,
   "light": [77, 255, 107],
   "layers": [ ... ],
   "words": [ ... ],
@@ -19,11 +20,28 @@ the top. So a recipe works at any size.
 
 - **size**: the picture's width and height.
 - **shape**: `"vertical"` instead of a size: a cover for a Short or Reel, 9:16, 2160 x 3840. Left out: a thumbnail.
+- **one_picture**: `true` = the parts get one light, one grain and one black, so they look like one photo (the next chapter). Every new recipe has it.
+  A recipe without the word is built exactly as before.
 - **light**: the colour of the scene's light (red, green, blue, each 0 to 255). It tints the shadows, the glow, and
   the edge of a person that faces the light.
 - **layers**: what the picture is made of, the bottom one first.
 - **words**: put on last. Leave it out for no words.
 - **tilt**: how much the words lean, in degrees.
+
+## One picture
+What gives a made picture away is that its parts come from different cameras. With `"one_picture": true` Gravity takes care of four things by itself, and
+`build` leaves in the `.facts.json` what it did:
+1. **Speckles:** a dark still that was made brighter shows red, green and blue dots in its shadows. The colour of the dots goes, the light and dark of
+   every dot stays. A still without them is not touched.
+2. **The light of the place:** Gravity looks at the picture behind a person: is one side clearly brighter, how much, in which colour? Then the side of him that
+   faces away gets a little darker and cooler, and the edges that face the light (hair, ear, shoulder) get a weak warm shine that is gone by the middle of the
+   head. Never a line all around him. No clear side: nothing is done. A real actor from a real still gets only a gentle darkening.
+3. **The edge of the hair:** a bright fringe of his room that hangs on a cut-out takes the hair's own colour.
+4. **One finish:** the grain of the main photo is measured, and every smoother part gets what it lacks. Blacks that are deeper than the main photo's are
+   lifted a little. Grain is only added, nothing is smoothed away.
+
+One of them off: `"one_picture": {"light": false}` (also `speckles`, `edge`, `finish`). Off for everything: `"one_picture": false` in the settings.
+`"place_light": 1.4` on a person makes the light of the place stronger, `0` takes it away.
 
 ## The layers
 
@@ -49,6 +67,7 @@ the top. So a recipe works at any size.
 | `anchor` | one point of the picture (an eye, a face's middle), as parts of the picture |
 | `at` | where that point goes in the frame |
 | `align` | `"right"` or `"left"`: stick to that edge of the frame instead of using `at`'s first number |
+| `ground` | `true`: under the picture's last row it goes on by itself down to the frame's edge, softer and darker, the way a wet street shows what stands above it. For a thing above and him below: **one** place, not two photos that melt into each other. What a `crop` left away under it is used first. `{"dark": 0.6, "soft": 0.02}`: how much light is left at the bottom (0.55), how soft it gets (0.03) |
 | `fade_left`, `fade_right`, `fade_top`, `fade_bottom` | melt that edge into what is under it (0.16 = over 16 % of the frame) |
 | `brightness`, `contrast`, `saturation` | 1 = as it is |
 | `toward_light` | lays the scene's colour over the picture's own (0.14 = a little), so two stills share one air |
@@ -63,6 +82,7 @@ the top. So a recipe works at any size.
 | `at` | where the face's middle goes |
 | `light_from` | `"right"` or `"left"`: where the scene's light comes from. The far side of the face gets a little darker, the near edge gets the light's colour |
 | `hide_mic`, `hide_hands` | paints dark cloth over a clip-on mic on the collar, and over hands cut by the bottom edge |
+| `place_light` | only with `one_picture`: how strong the light of the place falls on him (1 = as measured, 0 = not) |
 | `side_shade`, `side_light` | how much darker the far side of the face gets (0.24), how much of the light's colour the near side gets (0.20) |
 | `edge_light`, `edge_glow`, `wrap` | the thin light on the edge that faces the light (0.16: keep it low, a bright line looks like a sticker), its glow, the background's colour on the edges |
 | `shadow` | the soft dark shape behind the person (0.55 fits a dark scene). In a bright scene (a sky) set it low, about 0.10: there it looks like a dirty cloud |
@@ -71,7 +91,7 @@ the top. So a recipe works at any size.
 ### light: a pool of light painted on what is there
 | key | what it does |
 |---|---|
-| `mode` | `"dodge"`: makes what is there brighter (a face that sits too dark). `"lift"`: opens the shadows (both eyes of a half-lit face). `"shade"`: makes a part darker (a room that competes). `"screen"`: adds coloured light |
+| `mode` | `"dodge"`: makes what is there brighter (a face that sits too dark). `"lift"`: opens the shadows (both eyes of a half-lit face). `"shade"`: makes a part darker (a room that competes). `"screen"`: adds coloured light. `"away"`: takes a small spot of light out (a lamp mirrored in the camera, beside a face); its place takes the colour of what lies around it |
 | `at`, `size`, `strength` | where, how wide and tall, how strong |
 | `colour` | for `screen`: red, green, blue (0 to 255). Left out: the scene's light |
 
@@ -85,6 +105,10 @@ its folds and its shade stay.
 | `strength`, `soft` | how dark the ink is (0.92), how soft its edge (0.8) |
 | `bend` | for a bent paper: the middle of every line lies lower than its ends (0.03 = by 3 % of the sheet's height; -0.03 = higher) |
 | `fingers` | `true`: a thumb that lies on the paper stays in front of the letters |
+
+### Two photos that melt into each other
+A sharp picture that fades out over another sharp picture looks like fog that nobody asked for. `build` asks about it ("do you see two places
+melting into each other?"), and the critic gets the same question. The better way is `ground`, or one of the two as a soft `backdrop`.
 
 ## When the build stops
 Every face and body that is laid in is looked at first ([usage.md](usage.md), "No broken faces"). The usual two and what to change in the recipe:
@@ -104,11 +128,12 @@ Every face and body that is laid in is looked at first ([usage.md](usage.md), "N
 | `fit` | `true`: a line that would run out of the frame gets smaller (and `build` says so). The usual: on a cover yes, on a thumbnail no |
 
 ## The finish
-One grade over the whole picture, so all pieces look like one photo: clarity, the light's colour in the shadows,
+One grade over the whole picture: clarity, the light's colour in the shadows,
 contrast, dark corners, a little grain. It has good usual values. To change one, add
 `"finish": {"dark_corners": 0.4, "grain": 0.008, "contrast": 1.06, "clarity": 0.22, "sharpness": 0.22}`.
 
 ## Starting points
 `recipes/face-and-thing.json` (a face and one thing) and `recipes/two-stills.json` (two real stills that meet). For a cover:
-`recipes/cover-thing-words-face.json` (gaming: the thing above, two lines of words, the host below) and `recipes/cover-still-and-face.json` (film: a still
-fills the frame, the host in front). On a cover the face and the words stay between 0.22 and 0.78 of the height, and words do not lean (`"tilt"` is 0 there).
+`recipes/cover-thing-words-face.json` (gaming: the thing above on its own ground, two lines of words, the host below) and `recipes/cover-still-and-face.json` (film: a still
+fills the frame, the host in front). On a cover the face and the words stay between 0.22 and 0.78 of the height, and words do not lean (`"tilt"` is 0 there). All four have `"one_picture": true`; with it the numbers `side_shade`, `side_light` and `edge_light` count only
+where the place has no clear light side.

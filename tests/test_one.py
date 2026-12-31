@@ -360,5 +360,16 @@ class Air(Guarded):
         self.assertTrue(np.array_equal(a, b))
 
 
+
+class Starts(unittest.TestCase):
+    def test_every_starting_point_is_one_picture_with_one_ground(self):
+        for p in sorted((config.ROOT / 'recipes').glob('*.json')):
+            r = json.loads(p.read_text(encoding='utf-8'))
+            self.assertIs(r.get('one_picture'), True, p.name)
+            for L in r['layers']:
+                self.assertFalse(L['kind'] == 'picture' and L.get('fade_bottom'), p.name)       # nothing sharp that melts into another photo below it
+        self.assertTrue(config.settings()['one_picture'])
+
+
 if __name__ == '__main__':
     unittest.main()

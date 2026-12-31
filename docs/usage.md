@@ -36,6 +36,7 @@ the sources. Nothing of yours goes into this repo.
 | `build <recipe.json>` | the thumbnail from its recipe (`--no-words`, `--words "ONE" "TWO"`, `--out <file>`). A broken face stops it: below, "No broken faces". `--anyway`: build it all the same | 5 s |
 | `cover` | your newest finished clips (setting `clips`) | 1 s |
 | `cover "<clip.mp4 or clip folder or edit folder>"` | step one of a cover for a Short or Reel: what the clip says, and its best frames on a numbered sheet (`--clip 2`: which clip of the folder; `--most 6`: fewer frames; a second path: where to). Below: "A cover for a Short or Reel" | 1 min |
+| `cover "<a whole recording>" <folder> --most 18` | the same sheet from a recording: more frames to choose from | 4 to 6 min for 4K |
 | `cover "<that folder>" --take 3` | frame 3 as the cover, 2160 x 3840 | 10 s |
 | `cover "<that folder>" --wide 3` | the same moment uncut, from the recording the clip was made of: for a cut-out | 2 s |
 | `check <a.jpg> <b.jpg> <c.jpg> --title "<title>" --like movies` | the sheet `check.jpg` and the measured facts; `--like` picks the neighbours from reference folders with that word in their name (movies, gaming). With `--about "<two sentences on the video>"` (or an `ideas.json`) also the critic's job, `critic-job.txt`, and every face and hand large, `check-faces.jpg` | 5 s |
@@ -56,6 +57,7 @@ the sources. Nothing of yours goes into this repo.
 | `versions` | which versions are made for every video: `["without-face", "with-face", "trend"]`. While `face_bank` is empty, the one with your face becomes a second one without |
 | `gate` | `true`: a known character must pass the number and the blind look before a thumbnail is shown; `false`: as in 0.3.0 |
 | `guards` | `true`: a cut head, a blurred face or hand, a stretched photo or a face darker than its ground stops the build and is a "must" for `verdict`. `false`: they are only told |
+| `one_picture` | `true`: a recipe that says `"one_picture": true` gets one light, one grain and one black for all its parts ([recipes.md](recipes.md), "One picture"). `false`: off for every recipe. A recipe without the word is always built as before |
 | `keep_hands` | `true`: the smoothing of skin and cloth leaves hands alone, and a photo that is soft already gets none. `false`: as in 0.4.0, dot for dot |
 | `cut_way` | `"auto"`: one look; the closer look too when the head seems bitten, and the better one stays. `"once"`: as in 0.4.0. `"closer"`, `"second"` (with `tools.cutout_model_2`) |
 | `sharpen_real` | how much of a picture's own skin and grain `sharpen` keeps: `0.45`; `0` = as in 0.4.0 |
@@ -173,10 +175,13 @@ One cut needs about 7 GB of memory: a second one waits until the first is done.
 Say **"a cover for this Short"**, or by hand:
 1. `python run.py cover "<finished clip>"`. The frames come from the same clip without its captions when ClipKaro kept it, so no half sentence stands on
    them. Sorted by code: sharp, a strong feeling, open eyes, a large face. Without a face in the clip: the sharpest and most colourful ones.
+   Beside each frame it says what weakens it: **eyes aside** or **eyes down**, **glasses mirror** (a bright screen in the glasses), **mid-word** (the mouth is
+   open as in a word, without a smile). "eyes to us" is the good one. Nothing beside a frame: code could not say. A whole recording works too, and often has a better one.
 2. The frame itself: `cover "<folder>" --take 3`. Or a designed one: copy `recipes/cover-thing-words-face.json` (gaming) or `recipes/cover-still-and-face.json` (film)
    into the folder, put the pictures beside it, `python run.py build "<folder>/<name>.json"`: `cover-<name>.jpg`.
 3. `python run.py check "<folder>/cover-<name>.jpg" --like gaming`: on a channel's page among others (3:4), in a search (9:16), cut to 4:5 and to a square, in grey,
-   tiny. It says when a cut takes a word or a piece of the face away, when a word runs out of the frame, when letters are too small.
+   tiny. It says when a cut takes a word or a piece of the face away, when a word runs out of the frame, when letters are too small, and how much air there is:
+   40 dots (of 1080) between the words and a head, 30 between a head and another face. For a mask it can say 0 although there is room: the face finder expects a chin lower down.
 4. PostKaro: "Upload image" at the clip. YouTube and Facebook take it; Instagram takes only a frame of the video.
 
 A cover is laid out new, 1080 x 1920 and saved twice as large; a lying picture behind it is cut at its sides, never squeezed. Nobody has measured

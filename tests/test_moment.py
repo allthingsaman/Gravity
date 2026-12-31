@@ -58,6 +58,9 @@ class Eyes(unittest.TestCase):
     def test_a_turned_head_that_still_looks_at_us_is_not_aside(self):
         self.assertNotEqual(look(dark=-0.14, turn=18)['eyes'], 'side')
 
+    def test_a_look_that_is_only_nearly_at_us_says_nothing(self):
+        self.assertEqual(look(dark=0.06, turn=8)['eyes'], '')
+
     def test_nearly_closed_eyes_look_down_and_a_missing_model_says_nothing(self):
         self.assertEqual(look(lid=0.2)['eyes'], 'down')
         img, five, _ = face()
@@ -69,7 +72,7 @@ class Eyes(unittest.TestCase):
 
 class Glasses(unittest.TestCase):
     def test_a_screen_in_the_glasses_counts_and_the_white_of_the_eye_does_not(self):
-        self.assertLess(look()['mirror'], 0.02)
+        self.assertLess(look()['mirror'], moment.MIRROR - 0.004)
         a, b = look(screen=0.5)['mirror'], look(screen=1.0)['mirror']
         self.assertGreater(a, moment.MIRROR)
         self.assertGreater(b, a)

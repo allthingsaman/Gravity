@@ -1,5 +1,6 @@
 {
   "size": [2560, 1440],
+  "one_picture": true,
   "light": [77, 255, 107],
   "layers": [
     {"kind": "backdrop", "tone": [0.58, 0.92, 0.60], "level": 0.05, "spot": null},

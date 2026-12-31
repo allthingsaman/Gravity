@@ -86,6 +86,15 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
 - **The recipe:** copy the nearest one from `recipes/`, name the pictures, set the places (`docs/recipes.md` explains every key).
   `python run.py build "<folder>/<version>.json"` (about 5 seconds), look, change, build again. Two to four rounds are normal. Keep
   the file's name: the rounds are counted by it.
+- **It must look like one photo.** A new recipe always has `"one_picture": true` (the ones in `recipes/` do): Gravity then takes the coloured speckles out of dark
+  stills, gives a person the light of the place behind him, and gives all parts one grain and one black. Still yours to do:
+  - **One ground.** Never two sharp photos that fade into each other. The thing above keeps its own picture downwards (`"ground": true`), or one of the two is a
+    soft `backdrop`. `build` asks when it sees such a fade.
+  - **Air.** 40 dots of background (of 1080) between the words and a head, and no hair over another face. `check` measures both; smaller words or a lower
+    head, not a tighter stack.
+  - **One colour rules.** `light` is the scene's colour; `"toward_light": 0.3` on a still pulls its sky and cloth towards it. Warm light only on the face.
+  - A small lamp or lens spot beside a face: a `light` layer with `"mode": "away"`.
+  - No clear light side in the background (the facts say `"strength": 0`): name `light_from`, `side_light`, `edge_light` yourself, all low.
 - **The guards (no broken faces)** look at every build. **STOP** = it is not a thumbnail yet: it is saved as `...-stopped.jpg` and the line
   says what to change (a piece of a head missing, a face or a hand blurred, the photo ending before the frame does, a dark face in front of
   something bright). A photo that ends too early is moved lower or made larger, never stretched. **LOOK** = code is not sure: look yourself;
@@ -120,6 +129,9 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
 A vertical video gets **one** cover (no platform tests two), 9:16, laid out new: never a thumbnail squeezed or cut. Read `knowledge/vertical.md` first.
 1. **The clip:** `python run.py cover` lists his newest finished clips (settings `clips`). `python run.py cover "<finished clip | clip folder --clip 2 | edit folder>"`
    writes what the clip says (`about-the-clip.md`) and its best frames (`frames.jpg`) into a folder of its own; nothing is written beside his clips. LOOK at the sheet.
+   Beside each frame it says where his eyes look, whether a screen is mirrored in his glasses and whether his mouth is caught in a word; the good ones come first.
+   Take one with a feeling, eyes to the viewer and clean glasses. None there: run `cover` on the whole recording, or on another recording of the same day; the
+   better frame is worth the minutes. Code misses a soft lamp shine on the glasses: look at the frame at full size.
 2. **Choose the way:** gaming or news = recipe A (the thing above, words in the middle, he below); a film = recipe B (a real still behind, he in
    front, no words); the clip's own picture is strong, or he wants it quick = the best frame: `cover "<folder>" --take 3`. Say which and why in one line.
 3. **The pictures** as in step 3 above: the game's official ones, a film's real stills, his photos from the face bank. No face bank yet: the best frame of this

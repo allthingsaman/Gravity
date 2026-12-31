@@ -102,3 +102,34 @@ What the platforms take, the cuts and the habits of big channels, with the sourc
 | Is a cover measured by the same guards | yes, at 720 dots wide, the same shorter side as a thumbnail at 1280 | the marks for sharpness come from pictures at that scale |
 | Which frame is the best one | sharpness first (a blurred frame counts nothing), then how strong the feeling is, how large the face, and whether the eyes are open | on his film clip of 26 seconds the first four all had a lively face with open eyes; 1 minute for 240 looks and 12 frames |
 | Where the picture for a cut-out comes from | the recording, not the clip | a clip is a narrow piece of it: his shoulders ended at its edges, and the guard stopped the first try |
+
+## One picture (1 January 2027)
+Four finished pictures got 8.5, 8.2, 6.5 and 6.5 of 10. The parts were good; what held them back was the same each time: they did not look like one photo. What was
+measured on their real parts, and what follows from it (`gravity/one.py`, `gravity/air.py`):
+
+| Question | Measured | Decided |
+|---|---|---|
+| When does a still have coloured speckles | colour noise in the dark parts: dark film stills 0.45 to 0.66 (of 255), a clean still 0.04, phone and game pictures under 0.25 | over 0.34 the colour of the dots goes, their light and dark stays |
+| How different is the grain of the parts | a film still 1.5, a game picture 0.06, him from a phone 0.4 to 0.9, a dark still that was made brighter 3.3 | measured in three sizes and four brightnesses in the photo that covers most; each part gets what it lacks. Never taken away: smoothing makes skin look like wax, so a very grainy still stays the grainiest |
+| Has the place a light side | a low sun beside him 33 to 37 times brighter than the other side; lamps above him 2 to 4 times, from no side | from 1.55 times, and only when the light comes from a side. Then the far side about 18 % darker, a weak warm edge on what faces the light |
+| A photo that fades out over another photo | the finished game cover: 0.130 of detail at the edge that fades; the soft smoke behind a poster 0.004 | a question from 0.015 when there is a photo under it too |
+| Air | words on the hair: 0 dots; the good thumbnails 46 and more | 40 dots of 1080 to a head, 30 between two heads |
+
+**One ground.** Three ways were possible under a wide picture in a high cover: another photo (two places, fog between them), a plain colour (a poster on a wall), or the picture
+itself, turned over and getting softer and darker like a wet street. The third one needs no other picture and keeps the place's own colours.
+
+**Is it the light or the edge?** A glowing line around a person is the first thing that says "cut out". So the light follows only the edges that face it, is weak, is gone by the
+middle of the head, and is left out when the place has no side.
+
+## Which frame of him (1 January 2027)
+What the sheet of best frames can say, with the 203 points of the face mover's small model, checked by eye on 44 frames of two recordings and a clip:
+
+| What | How | How sure |
+|---|---|---|
+| eyes to the viewer, aside, down | where the dark of the eye lies between its corners, together with how far the head is turned | "aside" and "down" were right every time; "to us" once called a look **up** past the camera so. Near the border it says nothing (7 of 44) |
+| a screen in the glasses | bright, colourless patches on the lenses that are more than the white of the eye: clean lenses up to 0.014 of them, a small screen from 0.017, a large one 0.044 to 0.13 | right on all but one. A soft shine of the ceiling lamp is not seen by it |
+| caught in a word | an open mouth, no smile, and eyes no wider open than usual in this video | a hint, not a proof: it needs at least four frames to know what is usual for him |
+| calm brows | left out | a nod moves the brows as much as a feeling does |
+
+The first real use: a recording of ten minutes had a screen in the glasses on nearly every frame; another one of 84 seconds from the same day had clean glasses all the way.
+Two sheets, ten minutes, and the cover had a better face than any fixing could give.
