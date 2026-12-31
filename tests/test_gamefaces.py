@@ -64,6 +64,8 @@ class Reading(unittest.TestCase):
                 {'name': 'Ram-Screenshot.png', 'kind': 'playing'}, {'name': 'RamOfAyodhya.png', 'kind': '?'}]
         self.assertEqual([p['name'] for p in gamefaces._order(pics, WHO)],
                          ['RamOfAyodhya.png', 'Ram-Screenshot.png', 'Artwork-Ram.png', 'Bridge.png'])
+        pics[0]['asked'] = True                                             # from the page named just now: the scene he plays in this video
+        self.assertEqual(gamefaces._order(pics, WHO)[0]['name'], 'Bridge.png')
 
 
 class Origin(unittest.TestCase):

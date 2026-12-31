@@ -79,6 +79,10 @@ class Mark(unittest.TestCase):
         self.assertIn('8.5 of 10', self.said[-1])
         self.assertIn('two things fight', self.said[-1])
 
+    def test_the_way_back_shows_everything(self):
+        with mock.patch.object(config, 'settings', return_value={'min_score': 0, 'gate': False}):
+            self.assertEqual(self.critic(t('thumbnail-a.jpg', 5, suits=False))['thumbnail-a.jpg']['do'], 'show')
+
     def test_a_picture_changed_after_the_review_waits(self):
         write(self.a, clouds(320, 180, seed=9), 90)
         self.assertEqual(self.critic(t('thumbnail-a.jpg', 9.9))['thumbnail-a.jpg']['do'], 'wait')

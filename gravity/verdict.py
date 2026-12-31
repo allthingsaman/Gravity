@@ -7,7 +7,7 @@ The critic writes critic.json. Then this file says for every thumbnail one of th
   fix    not yet, and there are rounds left (`"max_fix_rounds": 3`): what to change, the worst first
   hold   the rounds are used up: one plain message with the best mark and what is missing; the picture only when he asks
 
-Nothing here is a taste of code's own: the mark is the critic's, the faces are the gate's."""
+`"min_score": 0` shows everything, as before 0.4.0. Nothing here is a taste of code's own: the mark is the critic's, the faces are the gate's."""
 import json
 import zlib
 from pathlib import Path
@@ -120,7 +120,7 @@ def judge(folder, say=print):
         rows = [r for r in past.get(name, []) if r['crc'] != crc] + [{'crc': crc, 'score': score}]        # one row a picture the critic saw
         past[name] = rows
         fixes, best = len(rows) - 1, max(r['score'] for r in rows)
-        good = score >= least and not any(b == 'must' for b, _, _ in lacks)
+        good = least <= 0 or score >= least and not any(b == 'must' for b, _, _ in lacks)
         do = 'show' if good else 'fix' if fixes < most else 'hold'
         out[name] = {'do': do, 'score': score, 'best': best, 'fix_rounds': fixes, 'missing': lacks}
         if do == 'show':

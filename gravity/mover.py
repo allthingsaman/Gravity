@@ -198,6 +198,8 @@ def feel(wanted, out, picture=None, game=None, who=None, force=False, say=print,
         more['real'] = more.get('real') or gamefaces.guides(game, who)
         say(('Turning the head' if only_turn else 'Moving, as asked' if hits else f'No real picture of {who} has {wanted} clearly')
             + f': the one to start from is number {r["n"]} ({r["face"][2]} px).')
+    elif game and who:
+        more['real'] = more.get('real') or gamefaces.guides(game, who)
     if not config.settings().get('move_faces', True):
         raise SystemExit('Moving faces is switched off (settings "move_faces"): take a real picture, or turn it on.')
     return move(picture, wanted, out, say=say, **more)

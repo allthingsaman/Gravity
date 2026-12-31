@@ -192,13 +192,13 @@ def _pages(game, who, new):
 
 
 def _order(pics, who):
-    """The pictures whose name says it is them first, played before drawn, big before small."""
+    """The pictures of a page named just now first, then those whose name says it is them, played before drawn, big before small."""
     words = [w for w in short(who).split('-') if len(w) > 2]
     joined = short(who).replace('-', '')
 
     def score(p):
         n = re.sub(r'[^a-z0-9]', '', p['name'].lower())
-        return (joined in n) * 4 + any(w in n for w in words) * 3 + (p['kind'] == 'playing') - (p['kind'] == 'art')
+        return p.get('asked', False) * 9 + (joined in n) * 4 + any(w in n for w in words) * 3 + (p['kind'] == 'playing') - (p['kind'] == 'art')
     for p in pics:
         n = re.sub(r'[^a-z0-9]', '', p['name'].lower())
         p['named'] = any(w in n for w in words)
@@ -214,7 +214,7 @@ def fetch(game, who, pages=(), most=30, place=False, say=print):
     name, pics = from_store(game)
     say(f'The store page of {name}: {len(pics)} screenshots by the maker' if pics else 'No store page found for this game')
     for link in links:
-        got = from_page(link)
+        got = [dict(p, asked=link in pages) for p in from_page(link)]          # a page named now is what is wanted now
         say(f'{link}: {len(got)} pictures')
         pics = got + pics
         time.sleep(WAIT)
