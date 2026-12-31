@@ -41,7 +41,7 @@ his own stream.
 
 | Version | What it was | His words | Numbers |
 |---|---|---|---|
-| 1, with his face | his own idea: he on the left with two thumbs up and a straight face, the girlfriend in orange jail clothes on the right, a prison gate at dusk behind (drawn by the picture model, no people), the words "GIFT KAHAN HAI?" | waiting for his verdict | - |
+| 1, with his face | his own idea: he on the left with two thumbs up and a straight face, the girlfriend in orange jail clothes on the right, a prison gate at dusk behind (drawn by the picture model, no people), the words "GIFT KAHAN HAI?" | **not used** (31 Dec 2026): "so bad, my face got cut and blurred"; he made his own by hand | - |
 
 **What the blind critic caught** (two rounds, 6 and 6.5 of 10)
 - A person from a room photo in front of a plain sky still reads as a studio backdrop, even when the sky has
@@ -58,6 +58,13 @@ his own stream.
 - Still open after two rounds: the critic wants a face with a feeling (panic, a forced grin) instead of the
   straight face. The straight face is his idea and the joke; his test decides. Also open: the screen's reflection
   in his glasses, his hands a little blurred from moving, her skin soft because the frame is small.
+
+**Why it failed** (looked up on 31 Dec 2026)
+- The character was enlarged four times and cut out afterwards: her dark hair was lost. Cut from the original frame, most of it
+  stays. **Cut first, enlarge after.**
+- His hands were already blurred in the photo. **A blurred photo is not used,** whatever else is good about it.
+- The photo ended above the frame's bottom edge and its last row was stretched into streaks. **Never stretch: move or enlarge him.**
+- The checks had no line for any of this, and the critic called the hair a "could". A cut head or a blurred face is a "must".
 
 **What I changed in his idea, and told him**
 - The sun comes from the left, not the right: her real picture is lit from the left.
