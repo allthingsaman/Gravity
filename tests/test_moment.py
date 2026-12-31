@@ -58,8 +58,8 @@ class Eyes(unittest.TestCase):
     def test_a_turned_head_that_still_looks_at_us_is_not_aside(self):
         self.assertNotEqual(look(dark=-0.14, turn=18)['eyes'], 'side')
 
-    def test_nearly_closed_eyes_and_a_missing_model_say_nothing(self):
-        self.assertEqual(look(lid=0.2)['eyes'], '')
+    def test_nearly_closed_eyes_look_down_and_a_missing_model_says_nothing(self):
+        self.assertEqual(look(lid=0.2)['eyes'], 'down')
         img, five, _ = face()
         with mock.patch.object(feeling, 'points', return_value=None):
             self.assertEqual(moment.look(img, five), {})
@@ -90,7 +90,7 @@ class Words(unittest.TestCase):
 class Sheet(unittest.TestCase):
     def test_each_fault_makes_a_frame_weaker_and_is_named(self):
         good = {'face': True, 'sharp': 2.6, 'strong': 0.9, 'height': 0.25, 'awake': 1, 'eyes': 'camera', 'mirror': 0.005}
-        for worse, said in (({'eyes': 'side'}, 'eyes aside'), ({'mirror': 0.08}, 'glasses mirror'), ({'word': True}, 'mid-word')):
+        for worse, said in (({'eyes': 'side'}, 'eyes aside'), ({'eyes': 'down'}, 'eyes down'), ({'mirror': 0.08}, 'glasses mirror'), ({'word': True}, 'mid-word')):
             self.assertLess(cover.mark({**good, **worse}), cover.mark(good) * 0.9)
             self.assertIn(said, moment.words({**good, **worse}))
         self.assertEqual(moment.words(good), 'eyes to us')

@@ -11,7 +11,7 @@ from . import feeling
 ASIDE = 18                   # eyes and head together this far to one side (roughly degrees), both the same way: he looks past the viewer
 AT_US = 0.09                 # the dark of the eye this near to the middle (a part of the eye's width), and the head turned under FACING degrees
 FACING = 16
-AWAKE = 0.30                 # eyes narrower than this look down or are about to close: nothing is said about where they look
+AWAKE = 0.30                 # eyes narrower than this look down or are about to close
 MIRROR = 0.030               # this share of both lenses is bright and colourless: a screen or a lamp in the glasses
 TALKING = 0.15               # the mouth is open this far, a part of its width
 
@@ -100,7 +100,7 @@ def look(img, five):
     if p is None:
         return {}
     s = feeling.shape_of(p)
-    where, gaze = eyes(img, five, p) if s['eyes_open'] >= AWAKE else ('', None)
+    where, gaze = eyes(img, five, p) if s['eyes_open'] >= AWAKE else ('down', None)
     return {'eyes': where, 'gaze': gaze, 'mirror': round(mirror(img, five, p), 3), 'mouth': s['mouth_open'], 'wide': s['mouth_wide'], 'open': s['eyes_open']}
 
 
@@ -118,13 +118,13 @@ def mid_word(rows):
 
 
 def worth(r):
-    """How much a frame's own mark is worth after this: a glance aside, a mirrored screen and a half word each make it a weaker cover."""
+    """How much a frame's own mark is worth after this: a glance aside or down, a mirrored screen and a half word each make it a weaker cover."""
     m = max(0.0, (r.get('mirror') or 0) - 0.01)
-    return (0.72 if r.get('eyes') == 'side' else 1.0) * (1 - min(0.35, m * 5)) * (0.80 if r.get('word') else 1.0)
+    return {'side': 0.72, 'down': 0.55}.get(r.get('eyes'), 1.0) * (1 - min(0.35, m * 5)) * (0.80 if r.get('word') else 1.0)
 
 
 def words(r):
     """The same in a few words, for the sheet."""
-    out = [{'camera': 'eyes to us', 'side': 'eyes aside'}.get(r.get('eyes'), '')]
+    out = [{'camera': 'eyes to us', 'side': 'eyes aside', 'down': 'eyes down'}.get(r.get('eyes'), '')]
     out += ['glasses mirror' if round(r.get('mirror') or 0, 2) >= MIRROR else '', 'mid-word' if r.get('word') else '']
     return ', '.join(w for w in out if w)
