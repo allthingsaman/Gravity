@@ -17,6 +17,8 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
   python run.py trends ["<film or game of the video>"] [<folder>] [--no-gaming]   what India talks about this week, for the trend thumbnail
   python run.py cut <picture> [<out.png>]                  cut a person or a thing out of its background
   python run.py sharpen <picture> <out.png>                a small picture 4 times bigger and sharp
+  python run.py lift <picture> <out.png> [--times 2] [--game "<game>" --who "<character>"] [--scene]
+                                                           a small or old picture better, the same face: a game character's head, a drawn scene
   python run.py scene "<words>" <out.png> [--edit --ref a.jpg --ref b.jpg] [--seed 7] [--size 1280x720]
                                                            a scene no real picture can give (never a real face)
   python run.py blend <picture> <out.png> [--strength 0.25] ["<words>"]   one soft pass so pieces share one light
@@ -114,6 +116,12 @@ def main(argv=None):
         a = p.parse_args(rest)
         from . import model
         model.sharpen(a.picture, a.out)
+    elif cmd == 'lift':
+        p.add_argument('picture'); p.add_argument('out'); p.add_argument('--times', type=int, choices=(1, 2, 4)); p.add_argument('--scene', action='store_true')
+        p.add_argument('--game'); p.add_argument('--who'); p.add_argument('--real', nargs='+', default=[]); p.add_argument('--game-character', action='store_true')
+        a = p.parse_args(rest)
+        from . import lift
+        return 0 if lift.lift(a.picture, a.out, a.times, a.scene, a.game_character, a.game, a.who, a.real) else 1
     elif cmd in ('scene', 'blend'):
         from . import model
         if cmd == 'scene':

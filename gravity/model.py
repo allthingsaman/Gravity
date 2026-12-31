@@ -58,6 +58,10 @@ def draw(words, out, kind='scene', size=(1280, 720), seed=7, refs=(), start=None
     args += ['-W', size[0], '-H', size[1], '--offload-to-cpu', '--vae-tiling', '-s', seed, '-o', out]
     secs = _run(args, out.with_suffix('.log'))
     out.with_suffix('.words.txt').write_text(words, encoding='utf-8')
+    if start:
+        origin.made(out, start, 'blend')
+    else:
+        origin.mark(out, **{'from': 'scene'})          # nobody real is in it
     print(f'{out}: drawn in {secs:.0f} s (seed {seed}). The words are kept in {out.with_suffix(".words.txt").name}.')
     return out
 
