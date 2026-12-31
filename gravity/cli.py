@@ -22,6 +22,9 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
                                                            [--shirt] [--soft] [--fingers] [--colour 0.4]   a cleaner join (off = as before)
   python run.py alike <pictures of the person> -- <picture> ... [--source <the one it was made from>] [--sheet faces.jpg]
                                                            is it still the same person? a number for each picture
+  python run.py gate "<character>" <picture> --real <official pictures> [--source <the one it was made from>] [--drawn]
+                                                           a known character must be that character: the number, then a blind look
+  python run.py gate --look <folder>                       what the blind looks said: passes, or dropped
   python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"]   the thumbnail from its recipe
   python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"] [--like movies]   the checks before you see it
   python run.py texts <EditKaro project folder>            what Claude reads before it writes the titles and the description
@@ -133,6 +136,17 @@ def main(argv=None):
         from . import alike
         r = alike.alike(a.pictures, b.pictures, a.source or b.source, a.sheet or b.sheet)
         return 0 if all(x['same'] for x in r['pictures']) else 1
+    elif cmd == 'gate':
+        p.add_argument('who', nargs='?'); p.add_argument('picture', nargs='?'); p.add_argument('--real', nargs='+', default=[])
+        p.add_argument('--source'); p.add_argument('--drawn', action='store_true'); p.add_argument('--out'); p.add_argument('--look')
+        a = p.parse_args(rest)
+        from . import gate
+        if a.look:
+            return 0 if all(r['passes'] for r in gate.looks(a.look)) else 1
+        if not a.who or not a.picture or not (a.real or a.source):
+            raise SystemExit('Like this: python run.py gate "<character>" <picture> --real <official pictures> '
+                             '[--source <the one it was made from>] [--drawn]')
+        return 0 if gate.gate(a.who, a.picture, a.real, a.source, a.drawn, a.out)['by_number'] else 1
     elif cmd == 'build':
         p.add_argument('recipe'); p.add_argument('--out'); p.add_argument('--no-words', action='store_true')
         p.add_argument('--words', nargs='+')

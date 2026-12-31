@@ -31,15 +31,8 @@ def _model():
     return _rec
 
 
-def print_of(img):
-    """The face's print (a row of numbers that belongs to the person) and the face itself; (None, None) without a face."""
-    h, w = img.shape[:2]
-    s = min(1.0, LOOK / max(h, w))
-    small = cv2.resize(img[..., :3], (max(1, round(w * s)), max(1, round(h * s))), interpolation=cv2.INTER_AREA) if s < 1 else img[..., :3]
-    found = faces(small, side=max(small.shape[:2]))
-    if not found:
-        return None, None
-    f = found[0]
+def _face_print(img, f, s):
+    """The print and the straightened face of one found face `f` (found in a copy `s` times the size)."""
     box, pts = [np.array(f[k], np.float32) / s for k in ('box', 'points')]
     k = min(1.0, FACE / max(1.0, float(box[2])))
     img = cv2.resize(img[..., :3], None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else img[..., :3]
@@ -48,6 +41,57 @@ def print_of(img):
     crop = rec.alignCrop(np.ascontiguousarray(img), row)
     v = rec.feature(crop).reshape(-1).astype(np.float64)
     return v / (np.linalg.norm(v) + 1e-9), crop
+
+
+def _found(img):
+    h, w = img.shape[:2]
+    s = min(1.0, LOOK / max(h, w))
+    small = cv2.resize(img[..., :3], (max(1, round(w * s)), max(1, round(h * s))), interpolation=cv2.INTER_AREA) if s < 1 else img[..., :3]
+    return faces(small, side=max(small.shape[:2])), s
+
+
+def print_of(img):
+    """The face's print (a row of numbers that belongs to the person) and the face itself; (None, None) without a face."""
+    found, s = _found(img)
+    return _face_print(img, found[0], s) if found else (None, None)
+
+
+def all_prints(img, most=8):
+    """Every face in the picture, the biggest first: (print, the straightened face, its box in the picture)."""
+    found, s = _found(img)
+    return [_face_print(img, f, s) + (tuple(float(v) / s for v in f['box']),) for f in found[:most]]
+
+
+def around(img, box, r):
+    """A square around a face, `r` times its longer side to each side; the picture's edge goes on where it ends."""
+    x, y, w, h = box
+    c, s = (x + w / 2, y + h / 2), max(w, h) * r
+    x0, y0, x1, y1 = [int(v) for v in (c[0] - s, c[1] - s, c[0] + s, c[1] + s)]
+    H, W = img.shape[:2]
+    left, top = max(0, -x0), max(0, -y0)
+    img = cv2.copyMakeBorder(img[..., :3], top, max(0, y1 - H), left, max(0, x1 - W), cv2.BORDER_REPLICATE)
+    return img[y0 + top:y1 + top, x0 + left:x1 + left]
+
+
+def steady_print(img, box=None):
+    """The mean of six looks at one face (three sizes, each also mirrored): it moves half as much as a single look. The gate
+    uses it. `box`: which face (else the biggest)."""
+    if box is None:
+        found, s = _found(img)
+        if not found:
+            return None
+        box = tuple(float(v) / s for v in found[0]['box'])
+    prints = []
+    for r in (0.95, 1.15, 1.4):
+        q = around(img, box, r)
+        for look in (q, q[:, ::-1]):
+            v, _ = print_of(np.ascontiguousarray(look))
+            if v is not None:
+                prints.append(v)
+    if not prints:
+        return None
+    v = np.mean(prints, 0)
+    return v / (np.linalg.norm(v) + 1e-9)
 
 
 def number(a, b):
