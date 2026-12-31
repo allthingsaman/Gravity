@@ -234,6 +234,7 @@ def load(folder):
 def idea(folder, say=print):
     """Checks ideas.json; when nothing is missing, writes the words and the steps of each idea beside it."""
     folder = Path(folder)
+    folder = folder.parent if folder.is_file() else folder                 # the page itself may be named too
     d = load(folder)
     if d is None:
         folder.mkdir(parents=True, exist_ok=True)

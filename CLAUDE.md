@@ -9,13 +9,16 @@ When the owner asks for a thumbnail ("make a thumbnail for <video>", "thumbnail 
 idea"), **use the `make-thumbnail` skill** (`.claude/skills/make-thumbnail/SKILL.md`) and follow it end to end. When he asks for a
 title or a description ("write the titles", "a better title", "I don't like the title"): **the `write-titles` skill**.
 
-Status: **0.3.0 (30 Dec 2026).** Works: reading what the video is about from the folder EditKaro left
+Status: **0.4.0 (31 Dec 2026; GR-002 phases 1 and 2).** Works: reading what the video is about from the folder EditKaro left
 (`video`), his face by feeling from that folder (`faces`), official stills of a film or show (`stills`), a channel's
 thumbnails by views (`channel`), cut-outs (`cut`), sharpening (`sharpen`), the picture model (`scene`, `blend`), his
 real head into a drawn scene (`headset`), the builder (`build`: a thumbnail from a recipe), the checks (`check`),
 the blind critic (`gravity-critic`), the trends of the week (`trends`), three titles and a description with their checks and
-a page to copy from (`texts`, GR-001 phase 4). Not yet: the face bank from his posed clip, the
-gaming series layout, learning from test results by itself. The plan and its phases: task GR-001 in Vishwakarma-HQ.
+a page to copy from (`texts`, GR-001 phase 4). Since 0.4.0: the page of ideas before any picture (`idea`), official pictures of a game's
+characters and places (`faces --game`), a feeling on a character's real picture (`feel`), better small pictures (`lift`), a head lit like the
+body (`headset`), the gate for known faces (`gate`), the critic's mark of 9.5 (`verdict`) and the test's result asked for once (`result`). Not
+yet: the face bank from his posed clip, broken-face guards for laid-in stills (GR-002 phase 3), vertical covers, the page to finish by
+hand, the gaming series layout. The plans: tasks GR-001 and GR-002 in Vishwakarma-HQ.
 
 ## The owner's standing rules (always)
 1. **Research online first.** Before choosing a tool or model, or when a problem forces a choice, look up the
@@ -40,17 +43,18 @@ gaming series layout, learning from test results by itself. The plan and its pha
 Every thumbnail follows `knowledge/designer-rules.md`, after his own wishes in `CLAUDE.local.md`. In short:
 - **One idea, one scene, a reason to click.** Read what the video is about and its exact title first; the words on
   the picture never repeat the title.
-- **Real people and characters are real pictures,** never drawn by a model. His face is his real face.
+- **Real people and characters are real pictures,** never drawn by a model. His face is his real face. Only a game's character may be
+  moved into a feeling (`feel`), and it passes the gate or it is not shown.
 - **It must look like ONE picture:** one light, one colour, a background with depth; never a cut-out on a flat
   colour, never an outline of light all around a person.
 - **Every video gets three thumbnails, three different ideas:** one without his face, one with it, and one that
   rides a trend of the moment in India. He puts all three into YouTube's test. What works for the audience
   decides, not what he or Claude likes: follow what is working, and say so when his own taste goes against it
   (he asked for that guidance: his own thumbnails were cluttered with hooks).
-- **Judged at phone size among other thumbnails,** then by a fresh blind critic, before he sees it. Say honestly
-  what is weak; never praise your own picture.
+- **Judged at phone size among other thumbnails,** then by a fresh blind critic, before he sees it. Under 9.5 it is not shown: one plain
+  message with the best mark and what is missing (`verdict`). Say honestly what is weak; never praise your own picture.
 - **His verdict and the test's result go into `knowledge/lessons.md`** every time, so the same mistake is not made
-  twice. A new rule for everyone needs his yes (rule 2).
+  twice. A new rule for everyone needs his yes (rule 2). `python run.py result` at the start of a thumbnail job names whose YouTube test to ask about, each once.
 
 ## The rules for titles and descriptions (always)
 `knowledge/packaging-playbook.md`, after his own wishes. In short: three titles with three angles, each paired with one
@@ -68,7 +72,7 @@ description say what the video is. His test decides. EditKaro's `final/` is neve
   `<EditKaro output>/<project>/final/thumbnail/` (pictures, recipes, results); for any other video, a folder he
   names. Gravity reads EditKaro's folders and never changes anything in them outside `final/thumbnail/`.
 - Gravity stands alone: no code imported from the other repos. Data is shared as files.
-- The big tools (the cut-out model, the sharpening program, the picture model) are on his D drive; their paths are
+- The big tools (the cut-out model, the sharpening program, the picture model, the face mover, the quality lift) are on his D drive; their paths are
   in `settings.local.json`. C has little space: download nothing big to C.
 - After changing code: `python run.py test`, and a test for what changed. Record changes in `CHANGELOG.md`.
 - Keep the docs (`docs/`) in step with what the code does, in simple words.

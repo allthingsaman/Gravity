@@ -92,6 +92,7 @@ class Page(unittest.TestCase):
     def test_the_words_for_the_model_and_the_steps(self):
         (self.dir / 'ideas.json').write_text(json.dumps(self.d), encoding='utf-8')
         self.assertEqual(ideas.idea(self.dir, self.said.append), 0)
+        self.assertEqual(ideas.idea(self.dir / ideas.FILE, self.said.append), 0)          # the page itself may be named too
         scene = (self.dir / 'without-face-scene.txt').read_text(encoding='utf-8')
         self.assertIn('right half', scene)                              # he stands left, so everything else is right
         self.assertIn('No people', scene)

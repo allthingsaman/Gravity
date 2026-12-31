@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.0 (31 Dec 2026): the real face with the right feeling, checked before you see it (GR-002, phase 2)
+
+- **The gate** (`gate`, setting `"gate"`): a character everybody knows must be that character. The number (the mean of six looks; for a
+  moved or sharpened face the one to its source, for a drawn face the one to the other real pictures), then a blind look at two
+  faces without a name (the new `gravity-face-look` helper): under 95 of 100 it is dropped. A likeness sheet for the critic.
+  A moved face is never its own witness: the gate goes back to the first real picture.
+- **`faces --game "<game>" "<character>"`** and `--place`: the maker's own pictures, kept by game, sorted by feeling and size; drawn art is
+  marked and never a guide for a face; the character is told from the others in the picture by the face match. One more
+  small model (16 MB, which feeling is on a face), fetched by `install.py`.
+- **`feel`:** the feeling the idea needs: a real picture first, else the nearest one moved; ten strengths, the strongest that is still them
+  and does not look like rubber. `--turn` and `--nod` turn the head. Needs the optional face mover. Setting `"move_faces"`.
+- **`lift`:** a head or a drawn scene 2 or 4 times bigger; only the fine detail is new, and a face that becomes another one is dropped. Needs the
+  optional quality lift. Setting `"lift"`.
+- **`headset`:** the clean join is the normal way now, and the head is lit like the body (`light`): the side and the colour of the scene's
+  light, the same sharpness and grain. Drawn hands lie on the hair with their sleeves, the real jaw goes to its edge, the drawn
+  collar lies in front of the neck, and a head that looks another way than the drawn one is said. All parts off: the picture of 0.3.0, dot for dot (tests hold that).
+- **`idea`:** three ideas on one page before a picture is made: what is missing is asked for; then the words for the picture model and
+  every step in its order. `scene` reads its words from a file too. `knowledge/scene-words.md`: what worked, what never did.
+- **The critic** is told what the video is about and says first whether the thumbnail suits it and keeps its promise; he gets every face
+  large and the likeness sheets. **`verdict`:** under `"min_score": 9.5` nothing is shown; it is fixed at most `"max_fix_rounds": 3` times,
+  then one plain message with the best mark and what is missing.
+- **Real people stay real:** every picture remembers where it comes from (`sources.json`). A film's actor and the owner's photo are refused by
+  `feel` and `lift`, an actor also by `headset`. A warning before a soft pass over a face that was set in.
+- **Three versions, three ideas:** without photos of the owner the one with his face becomes a second one without. **`result`:** the result of
+  YouTube's test is asked for once and goes into the lessons.
+- The way back: `"gate": false, "min_score": 0, "move_faces": false, "lift": false` and the parts of `"headset"` off.
+
 ## After 0.3.0 (31 Dec 2026): the measures of the trial (GR-002, phase 1)
 
 - `alike <real pictures of the person> -- <picture> ...`: is it still the same person? A number from code. The pass mark is the

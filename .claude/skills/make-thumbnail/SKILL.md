@@ -69,8 +69,8 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
 - **The head better:** `lift` (a small or moved head, the same face). Then `cut` it.
 - **The scene:** without people, then the same with a stand-in whose head faces as the real one does. Not right: another `--seed`
   (two or three), then other words. Not after five tries: another idea.
-- **The scene larger** (`lift --scene`), **then the head goes on last** (`headset`): it is lit like the body by itself. Look at the
-  jaw, the ears and the hair at full size. No `blend` over a known face afterwards.
+- **The scene larger** (`lift --scene`), **then the head goes on last** (`headset`): it is lit like the body by itself. When it
+  says "LOOK: the drawn head is turned ...", do what it names. Look at the jaw, the ears, the hair and the hands at full size. No `blend` over a known face afterwards.
 - **The recipe:** copy the nearest one from `recipes/`, name the pictures, set the places (`docs/recipes.md` explains every key).
   `python run.py build "<folder>/<version>.json"` (about 5 seconds), look, change, build again. Two to four rounds are normal. Keep
   the file's name: the rounds are counted by it.

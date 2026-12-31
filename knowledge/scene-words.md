@@ -42,6 +42,10 @@ why, so that what you write into the page fits.
 ## What still gives a picture away
 - **The head's own light.** `headset` gives it the scene's side and colour, but it cannot throw a hard shadow of a nose or an arm.
   So choose a soft light (evening, haze, a cloudy sky) more often than a hard noon sun or one lamp from the side.
+- **A head turned another way than the neck.** `headset` says by how many degrees. Turn the character's head to the body (`feel --turn`),
+  a little: every step costs likeness (0.86 moved and turned, 0.79 in the finished thumbnail, against a mark of 0.75).
+- **The wrong clothes.** Start from a picture of the same mission or scene: it has the clothes and the hair of that moment, and its
+  colour of shirt goes into the words for the stand-in.
 - **The neck and the ears** when the drawn head was larger than the real one: something of it looks out. Another `--seed`.
 - **Hands.** Count the fingers at full size.
 - **A crowd of small things** (planks, dust, sparks) hides the one thing. At phone size only the biggest counts.

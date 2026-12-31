@@ -12,6 +12,11 @@ the sources. Nothing of yours goes into this repo.
 | `video "<edit folder>"` | prints what the video is about (title, main point, mood, strongest lines, who is in it) and saves `about-the-video.md` | 1 s |
 | `faces "<edit folder>"` | your face by feeling: the strongest moments of each feeling as frames, a numbered sheet `faces.jpg`; `--each 5` for more | 1 min |
 | `faces "<folder of photos>"` | a numbered sheet of the photos with what was measured (size, sharpness, which way you look) | seconds |
+| `faces --game "<game>" "<character>"` | the maker's own pictures of a game's character: the store page's screenshots, and any page you name (`--from <link>`, several; they are remembered). Kept by game, sorted by feeling and size on `faces.jpg`: green = how the game looks while it is played, red = drawn art, never a guide for a face. Put wrong ones right: `--playing 2 5`, `--art 3`, `--not-them 7`. Slowly, small files, 30 at a time (`--most`) | 1-3 min |
+| `faces --game "<game>" --place "<place>" --from <link>` | the real pictures of a place of the game, as a guide for a drawn scene | 1 min |
+| `feel <feeling> <out.png> --game "<game>" --who "<character>"` | the feeling your idea needs (`shock`, `anger`, `grin`, `laugh`, `fear`, `calm`): a real picture that has it, else the nearest one moved. Below: "A game character's feeling" | 15 s |
+| `lift <picture> <out.png> --game "<game>" --who "<character>"` | a small or old head 2 or 4 times bigger, the same face: only the fine detail is new. `--scene`: a drawn scene, before the heads go in | 20-45 s |
+| `idea <folder>` | checks the three ideas in `ideas.json` (what is missing is asked for), then writes the words for the picture model and every step. Below: "The page of ideas" | 1 s |
 | `frame <video> <seconds> <out.png>` | one frame of a video | 2 s |
 | `stills "<film>" "<folder>"` | the film's official posters and stills as two numbered sheets (`--show` for a series, `--year 2026`) | 1 min |
 | `stills --get P7 S12 "<folder>"` | downloads poster 7 and still 12 in full size | seconds |
@@ -19,13 +24,17 @@ the sources. Nothing of yours goes into this repo.
 | `trends "<film or game>" "<folder>"` | what India talks about this week, for the trend thumbnail: memes about the video's own subject in the news, the gaming videos trending on YouTube in India, new memes, the top searches; saved as `trends.md` (`--no-gaming` leaves the gaming list out). It sends only the subject you type | 10 s |
 | `cut <picture>` | the person or thing cut out: `<name>-cut.png`, and `<name>-cut-see.jpg` to check the edges | 1 min |
 | `sharpen <picture> <out.png>` | 4 times bigger and sharp | 10-60 s |
-| `scene "<words>" <out.png>` | a scene from words (`--seed 12` for another try, `--size 1280x720`) | 1 min |
+| `scene "<words>" <out.png>` | a scene from words, or from a `.txt` file with the words (`--seed 12` for another try, `--size 1280x720`) | 1 min |
 | `scene "<words>" <out.png> --ref a.jpg --ref b.jpg` | a scene that follows one or two given pictures | 1 min |
 | `blend <picture> <out.png>` | one soft pass over a finished picture so its pieces share one light (`--strength 0.25`; 0.4 changes faces) | 20 s |
-| `headset <scene> <photo> <cut-out> <out.png>` | your real head over the stand-in in a drawn scene | 5 s |
+| `headset <scene> <photo> <cut-out> <out.png>` | a real head over the stand-in in a drawn scene, lit like the body | 10 s |
 | `alike <real pictures of the person> -- <picture> ...` | is it still the same person? A number for each picture (1 = the same picture), against the lowest number the person's own pictures give among each other, never under 0.75. `--source <picture>`: the real picture it was made from (shown, not counted when there are others). `--sheet faces.jpg`: the faces side by side | 2 s |
+| `gate "<character>" <thumbnail> --game "<game>" --source <the head it was made from>` | a character everybody knows must be that character: the number first, then the question for a blind look. `--drawn` when the face was drawn. `gate --look <folder>`: takes the answers in | 5 s |
 | `build <recipe.json>` | the thumbnail from its recipe (`--no-words`, `--words "ONE" "TWO"`, `--out <file>`) | 5 s |
-| `check <a.jpg> <b.jpg> <c.jpg> --title "<title>" --like movies` | the sheet `check.jpg` and the measured facts; `--like` picks the neighbours from reference folders with that word in their name (movies, gaming) | 5 s |
+| `check <a.jpg> <b.jpg> <c.jpg> --title "<title>" --like movies` | the sheet `check.jpg` and the measured facts; `--like` picks the neighbours from reference folders with that word in their name (movies, gaming). With `--about "<two sentences on the video>"` (or an `ideas.json`) also the critic's job, `critic-job.txt`, and every face large, `check-faces.jpg` | 5 s |
+| `verdict <folder>` | what the critic and the gate said: show it, fix it (what, the worst first), or hold it back | 1 s |
+| `result` | whom to ask about YouTube's test today (each video once, after two weeks) | 1 s |
+| `result <folder> --what "<kind of video>" --won <version> --share 41 33 26 --says "<words>"` | writes the test's result into `knowledge/lessons.md`. That file is public: no names, no links, not the title | 1 s |
 | `texts "<edit folder>"` | what Claude reads before it writes the titles and the description: what the video is about, the texts and thumbnails there are, every line of the finished video with its number and its time; saved as `texts-input.md` | 2 s |
 | `texts "<edit folder or any folder>" --check` | the checks on `texts.json` (below); when nothing is broken it makes `texts.html`, the page to copy from, and `post-texts.json`, the file EditKaro can take | 2 s |
 | `test` | Gravity's own tests | seconds |
@@ -37,12 +46,18 @@ the sources. Nothing of yours goes into this repo.
 |---|---|
 | `size` | the thumbnail's size (2560 x 1440) |
 | `font` | the words' font file |
-| `versions` | which versions are made for every video: `["without-face", "with-face", "trend"]` |
+| `versions` | which versions are made for every video: `["without-face", "with-face", "trend"]`. While `face_bank` is empty, the one with your face becomes a second one without |
+| `gate` | `true`: a known character must pass the number and the blind look before a thumbnail is shown; `false`: as in 0.3.0 |
+| `min_score` | the mark a thumbnail needs from the critic before it is shown: `9.5`; `0` = everything is shown |
+| `max_fix_rounds` | how often it is fixed and looked at again before it is held back: `3` |
+| `move_faces` | `false`: `feel` takes only real pictures |
+| `lift` | `false`: `lift` is off; `sharpen` enlarges as before |
+| `games` | where the games' pictures are kept (empty: Gravity's cache folder) |
 | `texts.titles` | how many titles are written for a video: 3, one for each thumbnail; `1` = one title, as before |
 | `texts.letters` | `"roman"`: Hindi is written in Roman letters, and the check tells you about Hindi letters; `"any"`: it says nothing |
 | `texts.description_language` | `"english"`: the check tells you when the description reads as Hinglish; empty: any language |
 | `tools` | the paths of the big tools (`docs/installation.md`) |
-| `headset` | the four switches of a cleaner join (below, "His head in a drawn scene"); all off as before |
+| `headset` | the parts of the clean join (below, "A real head in a drawn scene"). They are on since 0.4.0; all `false` and `"colour": 0.75` = the picture of 0.3.0, dot for dot |
 | `keys_file`, `key_names` | a file with your keys and the names to look for in it |
 | `references` | the folder of other channels' thumbnails for the check |
 | `face_bank` | the folder of your posed expressions |
@@ -96,23 +111,69 @@ is what EditKaro's `post` reads from the `final/` folder; Gravity never puts it 
   it on a real face that was moved, sharpened or set in; for a drawn face always look at the two side by side as well.
 - It measures who it is, nothing else: a face can pass and still look bent, blurred or pasted. Look at it too.
 
-## His head in a drawn scene
-Only when an idea needs a scene no real picture gives, with you inside it.
+## The page of ideas (`ideas.json`)
+Written before any picture is made. `python run.py idea "<folder>"` leaves an example. For each version: the idea in one
+sentence, why a stranger clicks, where the video shows it, who is in it with which feeling and which pose, the one thing that
+tells the story, what is behind (with the real picture of a game's place as guide), the side and colour of the light, the words
+and where they go.
+
+**FIX** has to be answered before anything is drawn: something is missing, more than 4 words, words that are in the title,
+words that describe a known face (they draw a stranger), two versions with nearly the same idea. **LOOK** is yours to decide.
+Then `<version>-steps.txt` holds every command in its order. Why the words are built as they are:
+[knowledge/scene-words.md](../knowledge/scene-words.md).
+
+## A game character's feeling
+`python run.py feel shock ram.png --game "Lanka Ka Yudh" --who "Ram"`
+
+1. A real picture that already has the feeling is taken as it is. Always better than anything made.
+2. None: the nearest real picture is **moved** (brows, eyes, mouth), never drawn anew. Ten strengths are tried; the strongest one that
+   is still the same person by the number and does not stretch like rubber stays. `-tries.jpg` shows all of them with the reason.
+3. `ram-head.png` is the head for `lift`, `cut` and `headset`.
+
+- `--turn 12 --nod -5` turns the head as well (at most 20 and 10 degrees); `calm` with `--turn` only turns it.
+- `--from <picture>` starts from the picture you choose, for example one with the clothes he wears in this part of the game.
+- `--move` moves even when a real picture has the feeling. `--strength 0.8` one strength instead of ten.
+- It needs the face mover ([installation.md](installation.md)); without a graphics card add `--cpu` (about 9 s a try).
+- **Weak:** the teeth are invented, and no new wrinkles come with the feeling. Fear reads as shock: it needs a hand or the scene.
+- **Never for real people.** A film's actor and your own photo are refused: choose a real picture with the feeling.
+
+## The gate, the critic and the mark
+1. `gate`: the number to the real picture the face was made from (a drawn face: to the other real pictures). A moved or enlarged head
+   is never its own witness: Gravity goes back to the first real picture. Under the mark: dropped.
+2. A fresh helper gets two faces side by side, no name and no reason, and says how sure he is that it is one person. Under 95 of
+   100: dropped.
+3. `check --about`: the critic gets the video's title, two sentences and the sheets, never the maker's reasons. He says first
+   whether the thumbnail suits this video and keeps its promise, then gives a mark. 9 = a professional channel would upload it.
+4. `verdict`: 9.5 and no "must" = it is shown. Else it is fixed and looked at again, at most three times. Then one plain message: the
+   best mark, and what is missing. You can always ask to see it.
+
+A strict mark means that some videos end with fewer than three thumbnails, or none, and the message says why.
+
+## A real head in a drawn scene
+Only when an idea needs a scene no real picture gives, with you or a game's character inside it. Never for a film's actor: a real
+still is laid in as it is.
 1. `scene` with a stand-in person whose head looks the same way as your photo (say so in the words: "a man looking
    straight at the camera").
-2. `cut` your photo; `headset <scene> <photo> <cut-out> set.png --grow 1.05`.
-3. `blend set.png blended.png` (strength 0.25).
-4. `headset <scene> <photo> <cut-out> set.png --core blended.png final.png`: your true eyes, nose and mouth go back.
-5. Use `final.png` as a `picture` layer (or a `backdrop` with `"shapes": false`) in a recipe.
+2. `cut` the photo; `headset <scene> <photo> <cut-out> set.png --grow 1.05` (`--grow 1.0` for a game's character: his head is the
+   drawn one's size already).
+3. Read what it says. "LOOK: the drawn head is turned about 9 degrees more to our left": that shows. A game character's head can
+   follow (it gives the numbers for `feel ... --turn`); for your own photo take another `--seed` of the body, or another photo.
+4. Look at the jaw, the ears, the hair and the hands at full size, then use `set.png` as a `picture` layer (or a `backdrop` with
+   `"shapes": false`) in a recipe.
 
-A cleaner join, four switches (all off = the picture is the same as before, dot for dot). In the command, or for good in
-`settings.local.json` as `"headset": {"shirt": true, "soft": true, "fingers": true, "colour": 0.75}`:
+The soft pass of 0.3.0 (`blend`, then `headset ... --core`) is still there, but no longer needed, and it draws over the face: not for
+your own face or a known one.
 
-| Switch | What it does | When |
+The clean join is on by itself since 0.4.0. Its parts, each with its way back in the command (`--no-shirt`) or for good in
+`settings.local.json` (`"headset": {"light": false}`). All off = the picture of 0.3.0, dot for dot:
+
+| Part | What it does | What it is for |
 |---|---|---|
+| `light` | the real head loses its own light and gets the scene's: the side it comes from, how strong, its colour, measured on the drawn face; then the same sharpness and grain as the drawn body. It cannot throw a hard shadow or invent a shine, and it needs a stand-in whose head faces as the real one does. A soft evening light works best | a face lit flat in a sunset |
 | `--shirt` | the photo's own collar and shirt are taken out by their colour | the photo's shirt shows at the jaw |
-| `--soft` | the fade at the jaw and at the sides is longer | a line shows at the jaw |
-| `--fingers` | drawn fingers on the hair stay in front of it | the stand-in has his hands on his head |
+| `--soft` | the real jaw to its edge, the drawn collar in front of the neck, a longer fade at the sides | a line shows at the jaw |
+| `--fingers` | drawn hands on the hair, with their sleeves, stay in front of it, and the hair ends behind them | the stand-in has his hands on his head |
 | `--colour 0.4` | less of the drawn face's colour goes onto the real one (0.75 as before) | a small head in strongly coloured light turns blue or grey |
 
-What fails: only the inner face pasted, a turned stand-in under a straight photo, anything held in front of the face.
+What fails: only the inner face pasted, a turned stand-in under a straight photo, anything held in front of the face, and a `blend`
+after the head of somebody known is on (it redraws the face; Gravity warns).

@@ -39,7 +39,8 @@ for name, folder, what in SMALL_MODELS:
         urllib.request.urlretrieve(folder + name, model)
 local = ROOT / 'settings.local.json'
 if not local.exists():
-    local.write_text('{\n  "tools": {"cutout_model": "", "sharpen": "", "sharpen_card": 0, "picture_model": ""},\n'
+    local.write_text('{\n  "tools": {"cutout_model": "", "sharpen": "", "sharpen_card": 0, "picture_model": "",\n'
+                     '            "face_mover": "", "quality_lift": ""},\n'
                      '  "keys_file": "",\n  "references": "",\n  "face_bank": ""\n}\n', encoding='utf-8')
     print('Made settings.local.json (private): put the paths of your tools there (docs/installation.md).')
 print('Done. Try:  python run.py')

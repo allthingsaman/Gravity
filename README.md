@@ -4,19 +4,26 @@
 
 Gravity works inside Claude Code. You say "make a thumbnail for this video"; it reads what the video is about,
 thinks of ideas, finds real pictures (the film's or game's official stills, your own face), builds the thumbnails,
-checks them the way a viewer sees them (small, on a phone, between other thumbnails), lets a fresh critic look, and
-shows you three different ideas: one without your face, one with it, and one that rides a trend of the moment.
+checks them the way a viewer sees them (small, on a phone, between other thumbnails), lets a fresh critic give a mark, and
+shows you only what is good enough. Three different ideas: one without your face, one with it, and one that rides a trend of the moment.
 You put all three into YouTube's own test, and the audience decides.
 
 It is part of the Vishwakarma family of creator tools. A video edited there hands over what it already understood
 (the title, the main point, who is in it, your expressions), so you explain nothing twice.
 
-## What it does today (0.3.0)
+## What it does today (0.4.0)
 
 - **Knows the video:** reads the edit's folder: the title, the main point, the mood, the strongest lines, every
   film and character named.
 - **Real pictures only for real people:** official posters and stills of a film or show, numbered on a sheet to
   choose from. An actor or a character is never drawn by a model.
+- **A game's character, really him:** the maker's own pictures of a character, sorted by feeling and size. The feeling your idea needs
+  (shock, anger, a grin) comes from a real picture, or a real picture is moved, never drawn anew. Then two tests: a
+  number from code, and a fresh pair of eyes that gets two faces and no name. Not him = you never see it.
+- **A scene that does not exist:** the place of the game as guide, the event, a body in the right pose, and the real head set on
+  it, in the same light, with the same sharpness and grain.
+- **Thinks before it draws:** the idea in one sentence, the feeling, the one thing that tells the story, what the video really shows.
+  Something missing = nothing is drawn.
 - **Your real face:** the frames where your feeling was strongest, cut out cleanly, lit like the scene.
 - **One picture, not a collage:** a builder that follows working designers' craft: brightness first, then colour,
   the scene's light on one side, a background with depth, one finish over everything, the words last.
@@ -24,7 +31,9 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
   seconds; the same recipe always gives the same picture.
 - **Checks before you look:** at phone size among other channels' thumbnails, in grey, tiny; the face's size, the
   brightness, the words' size, the corner where the video's length sits, words that repeat the title.
-- **A blind critic:** a fresh helper that is not told the idea and says what a viewer would see.
+- **A blind critic with a mark:** a fresh helper that knows what the video is about, not the idea. First question: does this
+  thumbnail suit this video? Under 9.5 of 10 it is fixed, at most three times; still under, you get one honest message
+  instead of a weak picture.
 - **A picture model on your graphics card** (4 GB is enough) for what no real picture can give: a place, smoke, a
   prop. Nothing is sent anywhere.
 - **The trend of the week:** what India talks about right now (memes about the video's own film or game, the
@@ -34,9 +43,16 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
 - **Three titles and a description:** each title takes another road (the moment, what people search, a question), is true
   to a line of the video and goes with one of the three thumbnails. Code checks YouTube's limits and the rules, and makes
   a page with copy buttons.
-- **It learns:** your verdict and every test's result are written down and read before the next thumbnail.
+- **It learns:** your verdict and every test's result are written down and read before the next thumbnail. It asks for the
+  result of YouTube's test once, when it can be over.
 
-Not yet: the face bank from a posed clip, the series layout for games and live streams.
+**What it cannot do yet, honestly:**
+- **9.5 is a mark, not a promise.** Often the message will be "the best was 8, this is missing".
+- The light on a head that was set in follows the scene's side and colour, but not hard shadows. Close up, the join can be seen in some
+  pictures; a soft evening light hides it, a hard sun does not.
+- A moved face gets teeth that are invented, and no new wrinkles. A real picture with the feeling is better.
+- Your own face: only from your own photos, as they are. The face bank from a posed clip is not built yet.
+- No covers for vertical videos, no page to finish a thumbnail by hand, no series layout for games and live streams.
 
 ## Start
 
@@ -57,9 +73,9 @@ Then open Claude Code in this folder and say: **make a thumbnail for <your video
 ## What it will not do
 
 - Promise views. Nobody can.
-- Draw a real person. Real people are real pictures.
+- Draw a real person, or give one a feeling they don't have in the picture. Real people are real pictures.
 - Send your photos anywhere. Everything runs on your computer; only the film database is asked for a film's
-  pictures by the film's name.
+  pictures by the film's name, and a game's own pages for the game's pictures.
 
 Film stills and posters belong to their owners; in a review they are used as fair use / fair dealing, which is
 decided case by case. Gravity warns, you decide.
