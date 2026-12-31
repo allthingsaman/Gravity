@@ -39,6 +39,16 @@ under 0.75. Tested on two characters of a game (their maker's pictures) and on r
 **Licences** are the reason for two choices: the face mover's usual face finder may not be used by a channel that earns money, so
 Gravity uses its own (YuNet) and the mover's points model; and only tools whose code **and** files may be used for business were tried.
 
+## A film still made larger (31 December 2026)
+The sharpening program works in tiles of 200 dots and wipes film grain away, and the skin with it. On a hero's still from an official page (his head 480 dots
+high) one tile's border ran straight across the cheek, the shadow under it turned green-black, and the skin looked like wax. The guards' measure says the same:
+
+| The hero's face, 1.8 times larger | Crispness | At full size |
+|---|---|---|
+| the program's picture (as in 0.4.0) | 2.02 | wax, a straight line on the cheek, black shadows |
+| the still itself, simply larger | 2.46 | real skin, strong grain |
+| **the program's edges, the still's own light and shade, 45 % of its own grain** | 2.18 | real skin, clean edges, no line: `sharpen` does this now |
+
 ## The guards' marks (31 December 2026)
 A thumbnail was turned down because "my face got cut and blurred". Which numbers find that, and never stop a good one? Measured on 359
 finished thumbnails of Hindi film and gaming channels (504 faces), 38 cut-outs, 35 hands of one recording, and the pictures of six real recipes,

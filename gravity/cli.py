@@ -128,10 +128,10 @@ def main(argv=None):
         from . import guards
         return 0 if all(q['how'] != 'stop' for f in a.pictures for q in guards.photo(Path(f), a.cutout)) else 1
     elif cmd == 'sharpen':
-        p.add_argument('picture'); p.add_argument('out')
+        p.add_argument('picture'); p.add_argument('out'); p.add_argument('--real', type=float)
         a = p.parse_args(rest)
         from . import model
-        model.sharpen(a.picture, a.out)
+        model.sharpen(a.picture, a.out, real=a.real)
     elif cmd == 'lift':
         p.add_argument('picture'); p.add_argument('out'); p.add_argument('--times', type=int, choices=(1, 2, 4)); p.add_argument('--scene', action='store_true')
         p.add_argument('--game'); p.add_argument('--who'); p.add_argument('--real', nargs='+', default=[]); p.add_argument('--game-character', action='store_true')

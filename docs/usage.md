@@ -25,7 +25,7 @@ the sources. Nothing of yours goes into this repo.
 | `guard <photo> <photo> ...` | before a photo is used: is the face sharp, does a hand blur, is the head whole, how far down does the photo go? (`--cutout <its cut-out>`) | 2 s |
 | `cut <picture>` | the person or thing cut out: `<name>-cut.png`, and `<name>-cut-see.jpg` to check the edges. **Cut first, enlarge after:** give it the first, small picture. It says so when a picture was enlarged already, and when a piece of the head is gone | 30-60 s |
 | `cut <picture> --ways` | the same picture cut in every way there is, side by side on pink. `--way once` (or `closer`, `second`) takes one | 1-2 min |
-| `sharpen <picture> <out.png>` | 4 times bigger and sharp. A cut-out stays one: the picture and its shape grow together | 10-60 s |
+| `sharpen <picture> <out.png>` | 4 times bigger and sharp. A cut-out stays one: the picture and its shape grow together. 45 % of the picture's own skin and grain stays, and all of its light and shade (`--real 0`: the program's smooth picture as it is). A still that is laid in less than twice as big needs no sharpening | 10-60 s |
 | `scene "<words>" <out.png>` | a scene from words, or from a `.txt` file with the words (`--seed 12` for another try, `--size 1280x720`) | 1 min |
 | `scene "<words>" <out.png> --ref a.jpg --ref b.jpg` | a scene that follows one or two given pictures | 1 min |
 | `blend <picture> <out.png>` | one soft pass over a finished picture so its pieces share one light (`--strength 0.25`; 0.4 changes faces) | 20 s |
@@ -54,6 +54,7 @@ the sources. Nothing of yours goes into this repo.
 | `guards` | `true`: a cut head, a blurred face or hand, a stretched photo or a face darker than its ground stops the build and is a "must" for `verdict`. `false`: they are only told |
 | `keep_hands` | `true`: the smoothing of skin and cloth leaves hands alone, and a photo that is soft already gets none. `false`: as in 0.4.0, dot for dot |
 | `cut_way` | `"auto"`: one look; the closer look too when the head seems bitten, and the better one stays. `"once"`: as in 0.4.0. `"closer"`, `"second"` (with `tools.cutout_model_2`) |
+| `sharpen_real` | how much of a picture's own skin and grain `sharpen` keeps: `0.45`; `0` = as in 0.4.0 |
 | `min_score` | the mark a thumbnail needs from the critic before it is shown: `9.5`; `0` = everything is shown |
 | `max_fix_rounds` | how often it is fixed and looked at again before it is held back: `3` |
 | `move_faces` | `false`: `feel` takes only real pictures |

@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 
 from . import config, origin
-from .pictures import grow_shape, read, write
+from .pictures import grow_shape, keep_real, read, write
 
 MODELS = {
     # fast scenes from words, and the soft blending pass over a finished picture
@@ -74,18 +74,21 @@ def draw(words, out, kind='scene', size=(1280, 720), seed=7, refs=(), start=None
     return out
 
 
-def sharpen(src, out, scale=4):
+def sharpen(src, out, scale=4, real=None):
     """A small picture made 4 times bigger and sharp (a small still, a face from a video). A cut-out grows with its shape: cut first,
-    enlarge after."""
+    enlarge after. `real` (settings "sharpen_real"): how much of the picture's own skin and grain stays; its own light always does."""
+    real = float(config.settings().get('sharpen_real', 0.45) if real is None else real)
     both = read(src, cv2.IMREAD_UNCHANGED)
-    if both.ndim == 3 and both.shape[2] == 4:
+    cut, t = both.ndim == 3 and both.shape[2] == 4, time.time()
+    if cut or real:
+        small = both[..., :3] if both.ndim == 3 and both.dtype == np.uint8 else read(src)
         with tempfile.TemporaryDirectory(prefix='gravity-') as d:
-            plain = write(Path(d) / 'in.png', both[..., :3])
-            big = read(_sharpen(plain, Path(d) / 'out.png', scale))
-        write(out, np.dstack([big, grow_shape(both[..., 3], both[..., :3], big)]))
-        print(f'{out}: the cut-out and its shape, {scale} times bigger together')
+            big = keep_real(small, read(_sharpen(write(Path(d) / 'in.png', small), Path(d) / 'out.png', scale)), real)
+        write(out, np.dstack([big, grow_shape(both[..., 3], small, big)]) if cut else big)
     else:
         _sharpen(src, out, scale)
+    print(f'{out}: {scale} times bigger and sharp in {time.time() - t:.0f} s' + (', the cut-out and its shape together' if cut else '')
+          + (f', {real:.0%} of its own skin and grain kept (--real 0 = none)' if real else ''))
     origin.made(out, src, 'sharpen')
     return Path(out)
 
@@ -93,10 +96,8 @@ def sharpen(src, out, scale=4):
 def _sharpen(src, out, scale):
     exe = config.tool('sharpen')
     card = (config.settings().get('tools') or {}).get('sharpen_card', 0)
-    t = time.time()
     r = subprocess.run([str(exe), '-i', str(src), '-o', str(out), '-n', 'realesrgan-x4plus', '-s', str(scale),
                         '-g', str(card), '-t', '200'], cwd=str(Path(exe).parent), capture_output=True, text=True)
     if r.returncode != 0 or not Path(out).exists():
         raise SystemExit('The sharpening program stopped: ' + (r.stderr or '').strip()[-300:])
-    print(f'{out}: {scale} times bigger and sharp in {time.time() - t:.0f} s')
     return Path(out)

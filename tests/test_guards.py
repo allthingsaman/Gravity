@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 
 from gravity import check, cli, compose, config, cutout, guards, memory, model, origin, verdict
-from gravity.pictures import faces, grow_shape, read, write
+from gravity.pictures import faces, grow_shape, keep_real, read, write
 from tests import builder_0_4_0
 from tests.test_alike import drawn_face
 from tests.test_headset import _finder_is_here
@@ -346,6 +346,16 @@ class CutFirst(Guarded):
         self.assertEqual(big.shape, (1600, 1600, 4))
         self.assertLess(np.abs((big[..., 3] > 127).mean() - (shape > 127).mean()), 0.01)
         self.assertEqual(origin.how(self.dir / 'head-big.png')[0], 'sharpen')
+
+    def test_an_enlarged_picture_keeps_its_own_shade_and_skin(self):
+        rng = np.random.default_rng(1)
+        small = np.clip(np.full((200, 200, 3), 90.0) + rng.normal(0, 12, (200, 200))[..., None], 0, 255).astype(np.uint8)       # skin with grain
+        big = np.full((800, 800, 3), 90, np.uint8)
+        big[400:] = 60                                                                      # the program: smooth, and one tile darker than the other
+        a = keep_real(small, big)
+        self.assertLess(abs(float(a[300:390].mean()) - float(a[410:500].mean())), 9)          # 30 before
+        self.assertGreater(a[:300].std(), 3)
+        self.assertTrue(np.array_equal(keep_real(small, big, 0), big))
 
     def test_the_grown_shape_follows_the_edge_of_the_picture(self):
         small = np.full((60, 60, 3), 230, np.uint8)

@@ -27,6 +27,24 @@ def write(path, img, quality=93):
     return path
 
 
+def keep_real(small, big, much=0.45):
+    """What an enlarging program takes away from a real picture, given back: its own light and shade (the program works in tiles, and one
+    tile's shadow is darker than its neighbour's: a straight line across a cheek), and `much` of its own skin and grain (the program
+    wipes both smooth). `small`: the picture before, `big`: after. 0 = the program's picture as it is."""
+    if not much:
+        return big
+    h, w = small.shape[:2]
+    H, W = big.shape[:2]
+    shade = cv2.GaussianBlur(small[..., :3].astype(np.float32) - cv2.resize(big, (w, h), interpolation=cv2.INTER_AREA), (0, 0), 5.5)
+    shade = cv2.resize(shade, (W, H), interpolation=cv2.INTER_LINEAR)
+    own = cv2.resize(small[..., :3], (W, H), interpolation=cv2.INTER_CUBIC)
+    out = np.empty_like(big)
+    for y in range(0, H, 512):                           # in strips: a picture of 5,000 dots is large in memory
+        s = slice(y, y + 512)
+        out[s] = np.clip((big[s] + shade[s]) * (1 - much) + own[s].astype(np.float32) * much, 0, 255).round()
+    return out
+
+
 def grow_shape(shape, small, big):
     """A cut-out's shape enlarged together with its picture: made larger softly, then drawn to the edges the enlarged picture has (a guided
     filter), only where the shape has an edge. `small`: the picture before, `big`: after."""

@@ -63,7 +63,8 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
 - **Cut first, enlarge after. Always in this order:** `python run.py cut <the FIRST picture>`, look at the `-see.jpg` (all the hair there?
   nothing of the wall hanging on it?), then `python run.py sharpen <the cut-out>` or `lift`: picture and shape grow together. An enlarged
   or brightened copy that is cut loses dark hair. `cut` says LOOK when a picture was enlarged already, and when a piece of the head is gone:
-  then another picture, with something lighter behind the hair. Unsure: `python run.py cut <picture> --ways` shows every way side by side.
+  then another picture, with something lighter behind the hair. A still that is laid in less than twice its size needs no sharpening at all: its
+  own grain and skin are what makes it look real; look at the face at full size (a straight line across a cheek, skin like wax: use the first one). Unsure: `python run.py cut <picture> --ways` shows every way side by side.
 - **Only what no real picture can give** (a place, smoke, a prop, a body in a pose): `python run.py scene`.
 - Can't find a picture an idea needs? Ask him for it in one line and go on with the other idea meanwhile.
 - One heavy job at a time: `cut`, `sharpen`, `scene`, `feel`, `lift` and `blend` never run together.
