@@ -28,6 +28,8 @@
   "keys_file": "",
   "key_names": {"tmdb": ["TMDB_API_KEY", "TMDB_API_KEY_2"]},
   "games": "",
+  "clips": "",
+  "covers": "",
   "references": "",
   "face_bank": ""
 }

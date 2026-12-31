@@ -36,6 +36,8 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
   python run.py gate --look <folder>                       what the blind looks said: passes, or dropped
   python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"] [--anyway]
                                                            the thumbnail from its recipe; a broken face stops it (settings "guards")
+  python run.py cover [<finished clip | clip folder | edit folder>] [<out folder>] [--clip 2]   a cover for a Short or Reel: what the clip says, its best frames
+  python run.py cover <that folder> --take 3 | --wide 3    the chosen frame as the cover (9:16) | the same moment uncut, for a cut-out in a designed one
   python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"] [--about "two sentences"] [--like movies]
                                                            the checks before you see it; with --about also the critic's job
   python run.py verdict <folder>                           show it, fix it, or hold it back: the critic's mark against settings "min_score"
@@ -226,7 +228,8 @@ def main(argv=None):
             for w, text in zip(recipe.get('words') or [], a.words):
                 w['text'] = text
             recipe['words'] = (recipe.get('words') or [])[:len(a.words)]
-        out = Path(a.out) if a.out else rp.with_name(f'thumbnail-{rp.stem}.jpg')
+        kind = 'cover' if recipe.get('shape') == 'vertical' else 'thumbnail'
+        out = Path(a.out) if a.out else rp.with_name(f'{kind}-{rp.stem}.jpg')
         if a.no_words:
             out = out.with_name(out.stem + '-no-words.jpg') if not a.out else out
         img, facts = compose.build(recipe, rp.parent, with_words=not a.no_words, guard=True)
@@ -236,16 +239,41 @@ def main(argv=None):
         img.save(out, quality=93, subsampling=0)
         out.with_suffix('.facts.json').write_text(json.dumps(facts, indent=1), encoding='utf-8')
         if not fine:
-            print(f'STOPPED: a broken face is not a thumbnail. {out.name} is only for you to look at; put the lines above right and build again.'
+            print(f'STOPPED: a broken face is not a {kind}. {out.name} is only for you to look at; put the lines above right and build again.'
                   + (f' {old.name} is still the one from before.' if old.exists() else '') + ' (The owner wants to see it as it is: --anyway)')
             return 1
+        for w in facts['words']:
+            if w.get('wanted'):
+                print(f'  "{w["text"]}" got smaller to stay in the frame: {w["wanted"]} -> {w["letters"]} dots high (fewer words are larger words)')
         print(f'{out} ({img.size[0]}x{img.size[1]}). Now: python run.py check "{out}"')
+    elif cmd == 'cover':
+        p.add_argument('source', nargs='?'); p.add_argument('out', nargs='?'); p.add_argument('--clip', type=int); p.add_argument('--take', type=int); p.add_argument('--wide', type=int)
+        p.add_argument('--most', type=int, default=12)
+        a = p.parse_args(rest)
+        from . import cover
+        if (a.take or a.wide) and not a.source:
+            raise SystemExit('Like this: python run.py cover "<the cover\'s folder>" --take 3')
+        if a.wide:
+            cover.wide(a.source, a.wide)
+            return 0
+        if a.take:
+            return main(['build', str(cover.recipe_of(a.source, a.take))])
+        if not a.source:
+            rows = cover.finished()
+            print('The newest finished clips:' if rows else 'No finished clips found: put the folder of your finished clips into settings.local.json ("clips"), or name a video file.')
+            for r in rows:
+                print(f'  {r["title"] or "(no title)"}\n      {r["video"]}')
+            return 0
+        cover.start(a.source, a.out, a.clip, a.most)
     elif cmd == 'check':
         p.add_argument('pictures', nargs='+'); p.add_argument('--title'); p.add_argument('--out'); p.add_argument('--like')
         p.add_argument('--about')
         a = p.parse_args(rest)
         from . import check, ideas
-        page = ideas.load(Path(a.pictures[0]).parent) or {}
+        folder = Path(a.pictures[0]).parent
+        page = ideas.load(folder) or {}
+        if not page and (folder / 'cover.json').exists():
+            page = json.loads((folder / 'cover.json').read_text(encoding='utf-8'))
         check.check(a.pictures, a.title or page.get('title'), a.out, a.like, a.about or page.get('about'))
     elif cmd == 'verdict':
         p.add_argument('folder')
