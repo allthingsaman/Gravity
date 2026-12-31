@@ -1,5 +1,13 @@
 # Changelog
 
+## After 0.3.0 (31 Dec 2026): the measures of the trial (GR-002, phase 1)
+
+- `alike <real pictures of the person> -- <picture> ...`: is it still the same person? A number from code. The pass mark is the
+  lowest number the person's own pictures give among each other, never under 0.75; the picture it was made from is shown,
+  not counted (`--source`); `--sheet` puts the faces side by side. One more small model (39 MB, Apache 2.0), fetched by
+  `install.py`; settings `"tools"` -> `"face_match"` when it is already somewhere else.
+- OpenCV's harmless warnings no longer fill the window.
+
 ## 0.3.0 (30 Dec 2026): titles and descriptions
 
 Task GR-001, phase 4. Nothing about the thumbnails' building changed.

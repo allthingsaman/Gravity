@@ -23,6 +23,7 @@ the sources. Nothing of yours goes into this repo.
 | `scene "<words>" <out.png> --ref a.jpg --ref b.jpg` | a scene that follows one or two given pictures | 1 min |
 | `blend <picture> <out.png>` | one soft pass over a finished picture so its pieces share one light (`--strength 0.25`; 0.4 changes faces) | 20 s |
 | `headset <scene> <photo> <cut-out> <out.png>` | your real head over the stand-in in a drawn scene | 5 s |
+| `alike <real pictures of the person> -- <picture> ...` | is it still the same person? A number for each picture (1 = the same picture), against the lowest number the person's own pictures give among each other, never under 0.75. `--source <picture>`: the real picture it was made from (shown, not counted when there are others). `--sheet faces.jpg`: the faces side by side | 2 s |
 | `build <recipe.json>` | the thumbnail from its recipe (`--no-words`, `--words "ONE" "TWO"`, `--out <file>`) | 5 s |
 | `check <a.jpg> <b.jpg> <c.jpg> --title "<title>" --like movies` | the sheet `check.jpg` and the measured facts; `--like` picks the neighbours from reference folders with that word in their name (movies, gaming) | 5 s |
 | `texts "<edit folder>"` | what Claude reads before it writes the titles and the description: what the video is about, the texts and thumbnails there are, every line of the finished video with its number and its time; saved as `texts-input.md` | 2 s |
@@ -77,6 +78,18 @@ title is only shown.
 `texts.html` opens with a double click: the three titles beside their thumbnails, the description with its chapter times,
 the tags and the Facebook text, each with a Copy button, and how to test all three in YouTube Studio. `post-texts.json`
 is what EditKaro's `post` reads from the `final/` folder; Gravity never puts it there itself.
+
+## Is it still the same person?
+`python run.py alike ram-1.png ram-2.png ram-3.png -- my-try.png --source ram-1.png --sheet faces.jpg`
+
+- Give it 3 to 5 real pictures of the person: a clear face, looking more or less at the camera.
+- The pass mark comes from those pictures, not from taste: what they give among each other. On the first real test a game
+  hero's own official pictures gave 0.77 to 0.82, another character of the game 0.34 to 0.43.
+- "Under the mark" means **not proven**, not "another person": a strongly tilted head, dark glasses or a tiny face pull even
+  a real picture down to 0.6 or 0.7.
+- A pass is not a proof by itself: two of 21 faces the picture model drew (close relatives, not him) got 0.79 and 0.80. Use
+  it on a real face that was moved, sharpened or set in; for a drawn face always look at the two side by side as well.
+- It measures who it is, nothing else: a face can pass and still look bent, blurred or pasted. Look at it too.
 
 ## His head in a drawn scene
 Only when an idea needs a scene no real picture gives, with you inside it.

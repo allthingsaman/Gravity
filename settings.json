@@ -7,7 +7,8 @@
     "cutout_model": "",
     "sharpen": "",
     "sharpen_card": 0,
-    "picture_model": ""
+    "picture_model": "",
+    "face_match": ""
   },
   "keys_file": "",
   "key_names": {"tmdb": ["TMDB_API_KEY", "TMDB_API_KEY_2"]},

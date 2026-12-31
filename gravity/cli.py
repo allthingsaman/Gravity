@@ -19,6 +19,8 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
                                                            a scene no real picture can give (never a real face)
   python run.py blend <picture> <out.png> [--strength 0.25] ["<words>"]   one soft pass so pieces share one light
   python run.py headset <scene> <your photo> <your cut-out> <out.png> [--grow 1.05] [--core <blended> <final>]
+  python run.py alike <pictures of the person> -- <picture> ... [--source <the one it was made from>] [--sheet faces.jpg]
+                                                           is it still the same person? a number for each picture
   python run.py build <recipe.json> [--out <file.jpg>] [--no-words] [--words "ONE" "TWO"]   the thumbnail from its recipe
   python run.py check <thumbnail.jpg> [<another.jpg>] [--title "the video's title"] [--like movies]   the checks before you see it
   python run.py texts <EditKaro project folder>            what Claude reads before it writes the titles and the description
@@ -111,6 +113,19 @@ def main(argv=None):
         a = p.parse_args(rest)
         from . import headset
         headset.set_head(a.scene, a.photo, a.cutout, a.out, a.grow, *(a.core or (None, None)))
+    elif cmd == 'alike':
+        if '--' not in rest or '-h' in rest or '--help' in rest:
+            raise SystemExit('Like this: python run.py alike <real pictures of the person> -- <picture to judge> ... '
+                             '[--source <the real picture it was made from>] [--sheet faces.jpg]')
+        cut_at = rest.index('--')
+        real, after = rest[:cut_at], rest[cut_at + 1:]
+        p.add_argument('pictures', nargs='*'); p.add_argument('--source'); p.add_argument('--sheet')
+        a, b = p.parse_args(real), p.parse_args(after)
+        if not a.pictures or not b.pictures:
+            raise SystemExit('Put the real pictures of the person before the --, and the pictures to judge after it.')
+        from . import alike
+        r = alike.alike(a.pictures, b.pictures, a.source or b.source, a.sheet or b.sheet)
+        return 0 if all(x['same'] for x in r['pictures']) else 1
     elif cmd == 'build':
         p.add_argument('recipe'); p.add_argument('--out'); p.add_argument('--no-words', action='store_true')
         p.add_argument('--words', nargs='+')

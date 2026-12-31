@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = Path(os.environ.get('GRAVITY_CACHE') or Path.home() / '.cache' / 'gravity')
 FACE_MODEL = 'face_detection_yunet_2023mar.onnx'
+MATCH_MODEL = 'face_recognition_sface_2021dec.onnx'
 
 
 def _merge(a, b):
@@ -40,6 +41,14 @@ def face_model():
     p = CACHE / 'models' / FACE_MODEL
     if not p.exists():
         raise SystemExit('The small face finder is missing. Run: python install.py')
+    return str(p)
+
+
+def match_model():
+    """The small face-match model (39 MB, "is it the same person?"): settings "tools" -> "face_match", else Gravity's own copy."""
+    p = Path((settings().get('tools') or {}).get('face_match') or CACHE / 'models' / MATCH_MODEL)
+    if not p.exists():
+        raise SystemExit('The small face-match model is missing. Run: python install.py')
     return str(p)
 
 

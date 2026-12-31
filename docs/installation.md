@@ -4,8 +4,8 @@
 ```
 python install.py
 ```
-It makes Gravity's own Python environment (`.venv`, about 270 MB), installs four libraries and puts the small face
-finder (230 KB) in `~/.cache/gravity/models`. Run it again any time; it is safe.
+It makes Gravity's own Python environment (`.venv`, about 270 MB), installs four libraries and puts two small face
+models in `~/.cache/gravity/models`: the face finder (230 KB) and the face match for `alike` (39 MB). Run it again any time; it is safe.
 
 ## 2. The big tools (yours to place; on a drive with space)
 Their paths go into `settings.local.json` (private), under `"tools"`:

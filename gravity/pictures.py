@@ -27,11 +27,11 @@ def write(path, img, quality=93):
     return path
 
 
-def faces(img, least=0.6):
+def faces(img, least=0.6, side=640):
     """Every face in the picture, biggest first: {'box': (x, y, w, h), 'points': 5 points (right eye, left eye, nose,
-    mouth corners, as the finder gives them), 'sure': 0..1}."""
+    mouth corners, as the finder gives them), 'sure': 0..1}. `side`: the longest side it is searched at."""
     h, w = img.shape[:2]
-    s = 640 / max(h, w)
+    s = side / max(h, w)
     small = cv2.resize(img[..., :3], (max(1, int(w * s)), max(1, int(h * s))))
     d = cv2.FaceDetectorYN.create(config.face_model(), '', (small.shape[1], small.shape[0]), least, 0.3, 50)
     found = d.detect(small)[1]
