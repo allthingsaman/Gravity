@@ -15,10 +15,10 @@ docs/research.md, "The guards' marks"."""
 import cv2
 import numpy as np
 
-from . import config
+from . import config, shape as shape_mod
 from .pictures import faces, read
 
-LOOK_W = 1280                # sharpness is measured at this width: more than any screen shows a thumbnail
+LOOK_W = 1280                # sharpness is measured at this width: more than any screen shows a thumbnail (a cover: 720 wide, shape.look)
 FACE_SOFT, FACE_ASK = 1.90, 2.02    # a face's crispness: 504 faces on other channels' thumbnails, 1.4 % lie under 1.90, 5 % under 2.08
 HAND_SOFT = 1.88             # a hand's: every hand under it was blurred by moving, every still hand lay over it (35 hands of one recording)
 BITE, BITE_ASK = 0.25, 0.16  # the deepest dent in the head's outline, in eye-to-mouth lengths: 34 whole heads 0.02 to 0.13, the broken one 0.47
@@ -339,8 +339,9 @@ def spare(img, shape, points):
     """For compose.person: where the smoothing may go (1) and where not (0): never on a hand, and nowhere in a photo that is soft already.
     `img` 0 to 1 and `shape`, both as large as the frame."""
     H, W = shape.shape
-    k = LOOK_W / W
-    small = cv2.resize((np.clip(img, 0, 1) * 255).astype(np.uint8), (LOOK_W, max(1, round(H * k))), interpolation=cv2.INTER_AREA)
+    size = shape_mod.look(W, H, LOOK_W)
+    k = size[0] / W
+    small = cv2.resize((np.clip(img, 0, 1) * 255).astype(np.uint8), size, interpolation=cv2.INTER_AREA)
     s = cv2.resize((shape * 255).astype(np.uint8), (small.shape[1], small.shape[0]), interpolation=cv2.INTER_AREA)
     if soft_photo(small, points * k):
         return np.zeros((H, W, 1), np.float32)
@@ -363,12 +364,12 @@ def _seen(shapes):
 def _laid(F, s):
     """The layer's own photo and cut-out, laid where the builder lays them, at the size the guards look at."""
     from . import compose
-    L, k = s['layer'], LOOK_W / F.W
+    L, size = s['layer'], shape_mod.look(F.W, F.H, LOOK_W)
+    k = size[0] / F.W
     img = compose._prepare(read(F.file(L['picture'])), L)
     cut = compose._prepare(read(F.file(L['cutout']), cv2.IMREAD_UNCHANGED), L)[..., 3] if L.get('cutout') else None
     x0, y0, x1, y1 = s['edges']
     times = (x1 - x0) / img.shape[1] * k
-    size = (LOOK_W, max(1, round(F.H * k)))
 
     def put(a, line):
         if times < 0.7:
@@ -403,7 +404,8 @@ def _ends(F, s, seen, img, who):
                 out.append(_say('end', 'stop' if cut else 'ask', who, where + (': the body ends in a straight line in the air' if cut else
                                 ': a straight edge of the still is seen'), fix if cut else fix + f', or let it melt ("fade_{name}")', per, 1.0))
             continue
-        streak = _streaks(img, name, at, np.repeat(on, int(np.ceil(1 / k)))[:H if name in ('left', 'right') else W])
+        far = H if name in ('left', 'right') else W
+        streak = _streaks(img, name, at, on[np.arange(far) * len(on) // far])
         out.append(_say('end', 'stop', who, where + ' and its last row is stretched into streaks', fix, streak, STREAK) if streak >= STREAK else
                    _say('end', 'ok', who, where + '; what goes on there is plain cloth, no streaks are seen', '', streak, STREAK))
     return out
@@ -429,9 +431,11 @@ def _streaks(img, name, at, on):
 
 def look(F, img):
     """Everything the guards have to say about a built thumbnail (`img`: without its words). `F`: the builder's frame."""
-    k = LOOK_W / F.W
-    small = cv2.resize(img, (LOOK_W, max(1, round(F.H * k))), interpolation=cv2.INTER_AREA)
+    size = shape_mod.look(F.W, F.H, LOOK_W)
+    k = size[0] / F.W
+    small = cv2.resize(img, size, interpolation=cv2.INTER_AREA)
     h, w = small.shape[:2]
+    short = min(h, w)
     out, owners, before = [], [], {}
     for s, seen in zip(F.shapes, _seen(F.shapes)):
         L = s['layer']
@@ -443,7 +447,7 @@ def look(F, img):
         out += _ends(F, s, cv2.resize(seen, (s['shape'].shape[1], s['shape'].shape[0]), interpolation=cv2.INTER_AREA), img, who)
         for f in found:
             c = f['points'].mean(0)
-            if not (0 <= c[0] < w and 0 <= c[1] < h) or seen[int(c[1]), int(c[0])] < 0.5 or f['box'][3] < h * 0.10:
+            if not (0 <= c[0] < w and 0 <= c[1] < h) or seen[int(c[1]), int(c[0])] < 0.5 or f['box'][3] < short * 0.10:
                 continue
             owners.append((who, f['box']))
             if shape is not None:
@@ -456,7 +460,7 @@ def look(F, img):
                 free[int(s.get('painted', F.H) * k):] = 0
                 out += of_hands(laid, free, f['points'], who, ' in the photo')
     for f in faces(small, least=0.7)[:4]:
-        if f['box'][3] < h * 0.14:
+        if f['box'][3] < short * 0.14:
             continue
         c = f['points'].mean(0)
         who = next((n for n, (x, y, bw, bh) in owners if x < c[0] < x + bw and y < c[1] < y + bh), 'a face in the picture')
@@ -473,9 +477,9 @@ def look(F, img):
 
 def of_picture(img):
     """A finished picture without a recipe (made by hand, or older than the guards): its faces, and nothing about cut-outs."""
-    small = cv2.resize(img[..., :3], (LOOK_W, max(1, round(img.shape[0] * LOOK_W / img.shape[1]))), interpolation=cv2.INTER_AREA)
+    small = cv2.resize(img[..., :3], shape_mod.look(img.shape[1], img.shape[0], LOOK_W), interpolation=cv2.INTER_AREA)
     out = []
-    for n, f in enumerate([f for f in faces(small, least=0.7)[:4] if f['box'][3] >= small.shape[0] * 0.14], 1):
+    for n, f in enumerate([f for f in faces(small, least=0.7)[:4] if f['box'][3] >= min(small.shape[:2]) * 0.14], 1):
         out += [of_face(small, f['box'], f'face {n}')] + _lit(small, f['points'], f'face {n}')
     return sorted(out, key=lambda f: RANK[f['how']])
 

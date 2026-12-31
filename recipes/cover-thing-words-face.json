@@ -1,0 +1,17 @@
+{
+  "shape": "vertical",
+  "light": [255, 165, 130],
+  "layers": [
+    {"kind": "backdrop", "picture": "place.jpg", "shapes": false, "blur": 9, "brightness": 0.75, "spot": null, "anchor": [0.72, 0.5]},
+    {"kind": "picture", "picture": "thing.jpg", "width": 1.03, "anchor": [0.50, 0.62], "at": [0.50, 0.208],
+     "brightness": 1.12, "contrast": 1.08, "saturation": 1.12, "fade_top": 0.05, "fade_bottom": 0.07},
+    {"kind": "light", "mode": "shade", "at": [0.5, 0.36], "size": [0.9, 0.10], "strength": 0.50},
+    {"kind": "person", "picture": "face.jpg", "cutout": "face-cut.png", "eye_distance": 0.165,
+     "at": [0.50, 0.668], "light_from": "right", "side_light": 0.26, "side_shade": 0.24, "face_lift": 0.17, "contrast": 1.04, "face_crisp": 0.08, "edge_light": 0.20, "shadow": 0.40}
+  ],
+  "words": [
+    {"text": "WHITE LINE", "style": "outline", "size": 0.162, "align": "middle", "at": [0.5, 0.266]},
+    {"text": "YELLOW LINE", "style": "outline-yellow", "size": 0.162, "align": "middle", "at": [0.5, 0.345]}
+  ],
+  "finish": {"dark_corners": 0.35, "clarity": 0.14, "sharpness": 0.14}
+}

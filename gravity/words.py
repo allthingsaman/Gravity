@@ -1,9 +1,12 @@
-"""The words on a thumbnail: put on last, few and big. Styles: a coloured bar with letters on it (yellow-bar,
-black-bar, white-bar, red-bar) or big letters with a dark edge (outline). Sizes and places are parts of the frame."""
+"""The words on a thumbnail or a cover: put on last, few and big. Styles: a coloured bar with letters on it (yellow-bar,
+black-bar, white-bar, red-bar) or big letters with a dark edge (outline). Places are parts of the frame, sizes parts of its shorter side
+(a thumbnail's height, a cover's width). On a cover a line that would run out of the frame gets smaller."""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-from . import config
+from . import config, shape as shape_mod
+
+ROOM = 0.045                   # a cover's words keep this part of the width free on both sides
 
 STYLES = {                     # letters, bar (None = no bar, letters with an edge)
     'yellow-bar': ((10, 10, 10), (255, 214, 0, 255)),
@@ -49,25 +52,41 @@ def _no_holes(box, edge):
     return Image.alpha_composite(under, box)
 
 
+def _fits(rr, x, W, middle):
+    """How much of a line's width there is room for (1 or more: it fits)."""
+    room = 2 * min(x, W - x) - 2 * W * ROOM if middle else W * (1 - ROOM) - x
+    return max(room, W * 0.1) / rr.size[0]
+
+
 def put_all(img, words, tilt=3, font=None):
-    """Draws the words on the picture (in place). Returns where each landed: text, box (x, y, w, h), letter height."""
+    """Draws the words on the picture (in place). Returns where each landed: text, box (x, y, w, h), letter height; "wanted": the height
+    the recipe asked for, when the line had to get smaller. A word's own keys: "align": "middle" ("at" is then the middle of its top edge),
+    "fit": true or false (does it get smaller when it would run out of the frame; the usual: on a cover yes, on a thumbnail no)."""
     W, H = img.size
+    short, dot = min(W, H), shape_mod.dots(W, H)
     font_path = font or config.settings().get('font')
     placed = []
     for w in words:
         style = w.get('style', 'yellow-bar')
         if style not in STYLES:
             raise SystemExit(f'The word style "{style}" does not exist. The styles are: {", ".join(STYLES)}.')
-        size = int(H * w.get('size', 0.12))
-        box = _box(w['text'], size, style, w.get('font') or font_path, H)
-        rr = box.rotate(w.get('tilt', tilt), expand=True, resample=Image.BICUBIC)
-        x, y = int(W * w['at'][0]), int(H * w['at'][1])
+        size = asked = int(short * w.get('size', 0.12))
+        x, y, middle = int(W * w['at'][0]), int(H * w['at'][1]), w.get('align') == 'middle'
+        while True:
+            box = _box(w['text'], size, style, w.get('font') or font_path, short)
+            rr = box.rotate(w.get('tilt', tilt), expand=True, resample=Image.BICUBIC)
+            room = _fits(rr, x, W, middle)
+            if room >= 1 or size <= 12 or not w.get('fit', shape_mod.tall(W, H)):
+                break
+            size = max(12, min(size - 1, int(size * room)))
+        if middle:
+            x -= rr.size[0] // 2
         sh = Image.new('RGBA', rr.size, (0, 0, 0, 0))
         sh.paste((0, 0, 0, 170), mask=rr.split()[3])
-        sh = sh.filter(ImageFilter.GaussianBlur(12))
-        img.paste(sh, (x + 10, y + 16), sh)
+        sh = sh.filter(ImageFilter.GaussianBlur(12 * dot))
+        img.paste(sh, (x + int(10 * dot), y + int(16 * dot)), sh)
         img.paste(rr, (x, y), rr)
-        placed.append({'text': w['text'], 'box': [x, y, rr.size[0], rr.size[1]], 'letters': size})
+        placed.append({'text': w['text'], 'box': [x, y, rr.size[0], rr.size[1]], 'letters': size, **({'wanted': asked} if size < asked else {})})
     return placed
 
 

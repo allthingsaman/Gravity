@@ -6,7 +6,7 @@ Every picture in a recipe is a real picture (a film's official still, the owner'
 
 A recipe:
 {
-  "size": [2560, 1440],
+  "size": [2560, 1440],             or "shape": "vertical" for a cover (9:16, 2160 x 3840)
   "light": [77, 255, 107],          the colour of the scene's light (red, green, blue)
   "layers": [ {"kind": "backdrop" | "picture" | "person" | "light" | "print", ...}, ... ],   bottom first
   "finish": {...},                  optional: the numbers of the last grade
@@ -22,7 +22,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from . import config, words as words_mod
+from . import config, shape as shape_mod, words as words_mod
 from .pictures import faces, read, screen
 
 
@@ -31,7 +31,8 @@ class Frame:
 
     def __init__(self, recipe, folder):
         self.folder = Path(folder)
-        self.W, self.H = recipe.get('size') or config.settings()['size']
+        self.W, self.H = shape_mod.size(recipe, config.settings()['size'])
+        self.wide, self.dot = shape_mod.unit(self.W, self.H), shape_mod.dots(self.W, self.H)      # a thumbnail: its width, and 1
         r, g, b = recipe.get('light') or [77, 255, 107]
         self.light = np.array([b, g, r], np.float32) / max(r, g, b, 1)
         self.yy, self.xx = np.mgrid[0:self.H, 0:self.W].astype(np.float32)
@@ -45,6 +46,21 @@ class Frame:
         if not p.exists():
             raise SystemExit(f'The recipe names a picture that is not there: {p}')
         return p
+
+
+def _k(F, n):
+    """A brush of n dots, as wide on a cover as on a thumbnail (always an odd number)."""
+    return np.ones((int(round((n - 1) * F.dot / 2)) * 2 + 1,) * 2, np.uint8)
+
+
+def _fill(src, W, H, at=None):
+    """A picture behind a cover fills it: made as large as it has to be and cut at the sides, never squeezed. `at`: which part stays."""
+    h, w = src.shape[:2]
+    k = max(W / w, H / h)
+    cw, ch, (ax, ay) = W / k, H / k, at or (0.5, 0.5)
+    x, y = min(max(0.0, ax * w - cw / 2), w - cw), min(max(0.0, ay * h - ch / 2), h - ch)
+    x0, y0 = int(round(x)), int(round(y))
+    return cv2.resize(src[y0:y0 + max(1, int(round(ch))), x0:x0 + max(1, int(round(cw)))], (W, H), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
 
 
 def _prepare(img, L):
@@ -88,14 +104,15 @@ def backdrop(F, L):
         bg = np.ones((H, W, 3), np.float32) * tone * level
     else:
         src = _prepare(read(F.file(L['picture'])), L)
-        bg = cv2.resize(src, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
+        tall = shape_mod.tall(W, H)
+        bg = (_fill(src, W, H, L.get('anchor')) if tall else cv2.resize(src, (W, H), interpolation=cv2.INTER_CUBIC)).astype(np.float32) / 255
         if L.get('shapes', True):
-            g = cv2.GaussianBlur(cv2.cvtColor(bg, cv2.COLOR_BGR2GRAY), (0, 0), L.get('blur', 7))
-            g = np.clip((g - cv2.GaussianBlur(g, (0, 0), 160)) * L.get('strength', 2.2) + level, 0.02, 1)
+            g = cv2.GaussianBlur(cv2.cvtColor(bg, cv2.COLOR_BGR2GRAY), (0, 0), L.get('blur', 7) * F.dot)
+            g = np.clip((g - cv2.GaussianBlur(g, (0, 0), 160 * F.dot)) * L.get('strength', 2.2) + level, 0.02, 1)
             bg = g[..., None] * tone
         else:
             if L.get('blur'):
-                bg = cv2.GaussianBlur(bg, (0, 0), L['blur'])
+                bg = cv2.GaussianBlur(bg, (0, 0), L['blur'] * F.dot)
             bg = bg * L.get('brightness', 1.0)
     sp = L.get('spot', {'at': [0.25, 0.34], 'size': [0.26, 0.50], 'floor': 0.38, 'gain': 0.80})
     if sp:      # a little light where the main face or thing is, dark at the edges
@@ -135,13 +152,13 @@ def picture(F, L):
         la *= (np.clip((yr - (y0 + H * start)) / (H * L['fade_top']), 0, 1) ** 1.4)[:, None]
     if L.get('fade_bottom'):
         la *= (np.clip(((y0 + mh - H * start) - yr) / (H * L['fade_bottom']), 0, 1) ** 1.4)[:, None]
-    la = cv2.GaussianBlur(la, (0, 0), 6)
+    la = cv2.GaussianBlur(la, (0, 0), 6 * F.dot)
     if L.get('cutout'):              # a character cut out of its still (python run.py cut): only that shape is laid in
         cut = read(F.file(L['cutout']), cv2.IMREAD_UNCHANGED)
         if cut.ndim != 3 or cut.shape[2] != 4:
             raise SystemExit(f'{L["cutout"]} is not a cut-out (it has no see-through part). Make it with: python run.py cut')
         ca = cv2.resize(_prepare(cut, L)[..., 3], (mw, mh), interpolation=interp)
-        ca = cv2.GaussianBlur(cv2.erode(ca, np.ones((5, 5), np.uint8)), (0, 0), 1.6).astype(np.float32) / 255
+        ca = cv2.GaussianBlur(cv2.erode(ca, _k(F, 5)), (0, 0), 1.6 * F.dot).astype(np.float32) / 255
         shape = np.zeros((H, W), np.float32)
         shape[ys:ye, xs:xe] = ca[ys - y0:ye - y0, xs - x0:xe - x0]
         la *= shape
@@ -203,7 +220,7 @@ def person(F, L):
     interp = cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC
     h_rgb = cv2.warpAffine(him, A, (W, H), flags=interp, borderMode=cv2.BORDER_REPLICATE).astype(np.float32) / 255
     h_al = cv2.warpAffine(cut[..., 3], A, (W, H), flags=interp, borderMode=cv2.BORDER_REPLICATE).astype(np.float32) / 255
-    h_al = cv2.GaussianBlur(cv2.erode(h_al, np.ones((5, 5), np.uint8)), (0, 0), 1.6)     # the edge pulled in a little and softened; the body runs on to the frame's edge
+    h_al = cv2.GaussianBlur(cv2.erode(h_al, _k(F, 5)), (0, 0), 1.6 * F.dot)     # the edge pulled in a little and softened; the body runs on to the frame's edge
     ed = eye_d * k
     mouth = (pts[3] + pts[4]) / 2 * k + A[:, 2]
     # the cloth's own colour, from the chest just above where the hands begin (so a painted-over part is not a black block)
@@ -245,18 +262,19 @@ def person(F, L):
     h_rgb *= (1 - sh + sh * side)[..., None]
     h_rgb = screen(h_rgb, (np.clip(side, 0, 1) * L.get('side_light', 0.20))[..., None] * LIGHT * g * 1.6)
     # an edge light only on the edges that face the light, soft and wide
-    soft = cv2.GaussianBlur(h_al, (0, 0), 5)
-    rim = h_al * np.clip(soft - np.roll(soft, int(-16 * d), axis=1), 0, 1) * 1.6
-    rim = cv2.GaussianBlur(rim, (0, 0), 7)
-    rim *= np.clip((H * 0.80 - yy) / (H * 0.15), 0, 1)              # none low on the body
+    soft = cv2.GaussianBlur(h_al, (0, 0), 5 * F.dot)
+    rim = h_al * np.clip(soft - np.roll(soft, int(-16 * F.dot * d), axis=1), 0, 1) * 1.6
+    rim = cv2.GaussianBlur(rim, (0, 0), 7 * F.dot)
+    low, melt = (cy + ed * 2.0, ed * 0.85) if shape_mod.tall(W, H) else (H * 0.80, H * 0.15)
+    rim *= np.clip((low - yy) / melt, 0, 1)                         # none low on the body
     h_rgb = screen(h_rgb, (rim * L.get('edge_light', 0.16))[..., None] * LIGHT)
-    bloom = cv2.GaussianBlur(rim, (0, 0), 22)
+    bloom = cv2.GaussianBlur(rim, (0, 0), 22 * F.dot)
     # the background's colour wraps a little around the edges
-    wrap = cv2.GaussianBlur(F.pic, (0, 0), 14)
-    inner = np.clip(cv2.GaussianBlur(1 - h_al, (0, 0), 7) * 2.0, 0, 1) * h_al
+    wrap = cv2.GaussianBlur(F.pic, (0, 0), 14 * F.dot)
+    inner = np.clip(cv2.GaussianBlur(1 - h_al, (0, 0), 7 * F.dot) * 2.0, 0, 1) * h_al
     h_rgb = screen(h_rgb, wrap * inner[..., None] * L.get('wrap', 0.30))
     # a soft dark shape behind, so the person stands off what is behind
-    shadow = cv2.GaussianBlur(np.roll(h_al, int(40 * d), axis=1), (0, 0), 60)[..., None]
+    shadow = cv2.GaussianBlur(np.roll(h_al, int(40 * F.dot * d), axis=1), (0, 0), 60 * F.dot)[..., None]
     pic = F.pic * (1 - L.get('shadow', 0.55) * shadow)       # in a bright scene (a sky) set it low: there it is a dirty cloud
     pic = h_rgb * h_al[..., None] + pic * (1 - h_al[..., None])
     F.pic = screen(pic, (bloom * L.get('edge_glow', 0.03))[..., None] * LIGHT)
@@ -270,9 +288,9 @@ def finish(F, f):
     """Once over everything, so all the pieces share one look: clarity, the light's colour in the shadows, contrast,
     dark corners, a little grain (it hides the joins)."""
     W, H, pic = F.W, F.H, F.pic
-    wide = cv2.GaussianBlur(pic, (0, 0), W * 0.012)
+    wide = cv2.GaussianBlur(pic, (0, 0), F.wide * 0.012)
     pic = np.clip(pic + f.get('clarity', 0.22) * (pic - wide), 0, 1)
-    fine = cv2.GaussianBlur(pic, (0, 0), 1.6)
+    fine = cv2.GaussianBlur(pic, (0, 0), 1.6 * F.dot)
     pic = np.clip(pic + f.get('sharpness', 0.22) * (pic - fine), 0, 1)
     lum = cv2.cvtColor(pic, cv2.COLOR_BGR2GRAY)[..., None]
     pic = pic + (1 - lum) ** 2 * F.light * 0.028 * f.get('shadow_colour', 1.0)      # the light's colour in the shadows
@@ -335,5 +353,5 @@ def build(recipe, folder, with_words=True, guard=False):
         from . import guards
         F.facts['guards'] = guards.look(F, cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR))
     if with_words and recipe.get('words'):
-        F.facts['words'] = words_mod.put_all(img, recipe['words'], recipe.get('tilt', 3), recipe.get('font'))
+        F.facts['words'] = words_mod.put_all(img, recipe['words'], recipe.get('tilt', 0 if shape_mod.tall(F.W, F.H) else 3), recipe.get('font'))
     return img, F.facts
