@@ -178,6 +178,10 @@ cut-out figure, for one with nothing in front of him. `--much 0.7`: less of the 
 warm light). `--fingers`: hands drawn on his head stay in front of it. A thin cold line of light on a nostril or under the jaw, which
 game pictures often have, goes by itself (small, it reads like a ring in the nose).
 
+**A head that lies on its side in the real picture** (somebody falls, climbs, jumps) is turned upright first, the whole figure with it: the
+model that measures faces only knows upright ones, and `lift` drops a tilted head although it is the right one. The turned piece (written down in
+`sources.json` as `turned upright` or `cropped`) is then what the gate measures against: in the whole picture somebody else may be the clearest face.
+
 **A new pose (hands on the head) in two passes.** The first drawing changes the head too. So: draw it, set the real head back roughly
 (`--twin --fingers`), make that picture small again (1280 x 720) and give it to the model as the guide once more, with the words "keep the
 man exactly as he is". The second drawing has his own head under the hands; then `lift`, and `--twin --fingers` for good.

@@ -7,6 +7,9 @@
   join runs where both look the same. `--whole` for a whole figure, `--at 0.8 0.35` to say whose face in a scene with two.
   `--fingers`: drawn hands on his head stay in front. A thin cold line of light on the skin (a nostril, the jaw) goes by itself.
 - **`print`, a new layer in a recipe:** letters on a blank paper, sign or board in its own four corners; folds and shade stay on top of the ink.
+  `bend` for a bent paper, `fingers` when a thumb lies on it.
+- **Two faults mended:** a quite black dot in a drawing (a pupil) no longer spoils the light of `--twin`; the gate measures a head that was cut
+  out of a picture or turned upright against that piece, not against the clearest other face in the whole picture.
 - Everything made before stays the same: both are new words, no old one changed.
 
 ## 0.4.0 (31 Dec 2026): the real face with the right feeling, checked before you see it (GR-002, phase 2)

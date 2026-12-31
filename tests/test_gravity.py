@@ -146,6 +146,28 @@ class Build(Folder):
         with self.assertRaises(SystemExit):
             compose.build(r, self.dir)
 
+    def test_a_bent_paper_bends_the_lines_and_a_thumb_stays_in_front(self):
+        paper = np.full((360, 640, 3), 90, np.uint8)
+        paper[40:320, 200:440] = (225, 235, 240)
+        cv2.ellipse(paper, (420, 180), (40, 18), 0, 0, 360, (90, 140, 210), -1)                       # a thumb on the paper's right edge
+        write(self.dir / 'paper.png', paper)
+        c = [[200 / 640, 40 / 360], [440 / 640, 40 / 360], [440 / 640, 320 / 360], [200 / 640, 320 / 360]]
+        plain = {'grain': 0, 'dark_corners': 0, 'clarity': 0, 'sharpness': 0, 'contrast': 1, 'shadow_colour': 0}
+
+        def ink(**more):
+            layers = [{'kind': 'backdrop', 'picture': 'paper.png', 'shapes': False, 'spot': None},
+                      {'kind': 'print', 'corners': c, 'lines': [{'rule': True, 'at': 0.5}], 'strength': 1, **more}]
+            on, _ = compose.build({'size': [640, 360], 'layers': layers, 'finish': plain}, self.dir)
+            off, _ = compose.build({'size': [640, 360], 'layers': layers[:1], 'finish': plain}, self.dir)
+            return np.asarray(off).astype(int).sum(-1) - np.asarray(on).astype(int).sum(-1)
+        row = lambda a, x: int(np.argmax(a[:, x]))
+        straight, bent, thumb = ink(), ink(bend=0.1), ink(fingers=True)
+        self.assertEqual(row(straight, 230), row(straight, 320))
+        self.assertGreater(row(bent, 320) - row(bent, 230), 10)                                        # the middle hangs lower
+        self.assertGreater(straight[176:184, 400:420].max(), 200)                                     # without it the line runs over the thumb
+        self.assertLess(thumb[176:184, 390:425].max(), 30)
+        self.assertGreater(thumb[176:184, 300:360].max(), 200)
+
     def test_every_word_style_draws(self):
         from PIL import Image
         for style in words.STYLES:

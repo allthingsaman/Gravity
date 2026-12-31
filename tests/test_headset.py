@@ -214,6 +214,16 @@ class HeadSet(unittest.TestCase):
         self.assertLess(np.abs(out - drawn)[:, :400].max(), 2)                               # the scene beside him stays
         self.assertLess(np.abs(out - drawn)[600:, :].mean(), 3)                              # and so does the drawn body
 
+    def test_a_quite_black_dot_in_the_drawing_does_not_spoil_the_light(self):
+        real = np.full((200, 200, 3), 120, np.uint8)
+        drawn = np.full((200, 200, 3), 150, np.uint8)
+        drawn[90:110, 90:110] = 0          # a pupil without any light
+        al, core = np.ones((200, 200), np.float32), np.zeros((200, 200), np.float32)
+        core[60:140, 60:140] = 1
+        out = headset.twin_light(real, drawn, al, core, 60)
+        self.assertTrue(np.isfinite(out).all())
+        self.assertGreater(out[30, 30].mean(), 125)          # and the light of the drawing went over
+
     def test_twin_leaves_a_pink_patch_of_the_drawing_behind(self):
         drawn, out, _, _ = self.twin(patch=True)
         pink = lambda i, x, y: float(np.median(i[150 + y - 8:150 + y + 8, 440 + x - 8:440 + x + 8, 2] / i[150 + y - 8:150 + y + 8, 440 + x - 8:440 + x + 8, 1]))

@@ -268,16 +268,30 @@ def finish(F, f):
 
 def printed(F, L):
     """Letters and lines printed on a blank paper, sign or board that is in the picture already (the picture model cannot write). They
-    lie in the thing's own four corners, and only make it darker: its folds, shade and grain stay on top of the ink."""
+    lie in the thing's own four corners, and only make it darker: its folds, shade and grain stay on top of the ink. `bend`: a bent paper,
+    the middle of every line lies lower than its ends by this part of the sheet's height (below 0: higher). `fingers`: a thumb on the
+    paper stays in front of the letters."""
     if len(L.get('corners') or []) != 4:
         raise SystemExit('A "print" layer needs the four "corners" of the paper: top left, top right, bottom right, bottom left (0 to 1).')
     to = np.array([[x * F.W, y * F.H] for x, y in L['corners']], np.float32)
     w = int(max(np.linalg.norm(to[1] - to[0]), np.linalg.norm(to[2] - to[3])))
     h = int(max(np.linalg.norm(to[3] - to[0]), np.linalg.norm(to[2] - to[1])))
     ink = words_mod.sheet((max(w, 8), max(h, 8)), L.get('lines') or [], L.get('font'))
+    if L.get('bend'):
+        yy, xx = np.mgrid[0:ink.shape[0], 0:ink.shape[1]].astype(np.float32)
+        down = L['bend'] * ink.shape[0] * (1 - (2 * xx / ink.shape[1] - 1) ** 2)
+        ink = cv2.remap(ink, xx, yy - down, cv2.INTER_LINEAR, borderValue=(255, 255, 255))
     M = cv2.getPerspectiveTransform(np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float32), to)
     ink = cv2.warpPerspective(ink, M, (F.W, F.H), flags=cv2.INTER_AREA, borderValue=(255, 255, 255)).astype(np.float32) / 255
     ink = cv2.GaussianBlur(ink, (0, 0), L.get('soft', 0.8))
+    if L.get('fingers'):
+        sheet = cv2.fillConvexPoly(np.zeros((F.H, F.W), np.uint8), to.round().astype(np.int32), 1) > 0
+        little = float(np.median(F.pic[sheet])) * 0.04                      # skin is much redder than the paper under the same light
+        r = cv2.GaussianBlur(((F.pic[..., 2] + little) / (F.pic[..., 0] + little)).astype(np.float32), (0, 0), 1.5)
+        skin = ((r > np.median(r[sheet]) * 1.35) & sheet).astype(np.uint8)
+        k = np.ones((max(3, F.W // 500 | 1),) * 2, np.uint8)
+        skin = cv2.morphologyEx(cv2.morphologyEx(skin, cv2.MORPH_OPEN, k), cv2.MORPH_CLOSE, k)
+        ink = 1 - (1 - ink) * (1 - cv2.GaussianBlur(cv2.dilate(skin, k).astype(np.float32), (0, 0), 1.0))[..., None]
     F.pic = F.pic * (1 - (1 - ink) * L.get('strength', 0.92))
     F.facts.setdefault('printed', []).append([str(k.get('text', '')) for k in L.get('lines') or []])
 

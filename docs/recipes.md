@@ -81,6 +81,8 @@ its folds and its shade stay.
 | `corners` | the four corners of the place to print on: top left, top right, bottom right, bottom left |
 | `lines` | the lines, each with `text`, `at` (how far down the sheet, 0 to 1), `size` (the letters' height as a part of the sheet's), `colour`, `align` (`"left"`, `"right"`, else in the middle), `font`; or `"rule": true` for a printed line across |
 | `strength`, `soft` | how dark the ink is (0.92), how soft its edge (0.8) |
+| `bend` | for a bent paper: the middle of every line lies lower than its ends (0.03 = by 3 % of the sheet's height; -0.03 = higher) |
+| `fingers` | `true`: a thumb that lies on the paper stays in front of the letters |
 
 ## The words
 | key | what it does |

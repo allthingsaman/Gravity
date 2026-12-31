@@ -85,6 +85,21 @@ class Gate(unittest.TestCase):
         self.assertNotIn('moved.png', ' '.join(r['real']))
         self.assertNotIn('bigger.png', ' '.join(r['real']))                                 # ... and never shown to the critic as one
 
+    def test_a_piece_turned_upright_is_the_real_picture_itself(self):
+        from gravity import origin
+        both = np.full((480, 800, 3), 120, np.uint8)          # Ram lies on his side, and Raavan is the clearest face in the picture
+        both[:, :400] = drawn_face(**RAAVAN)
+        both[120:320, 480:720] = np.rot90(cv2.resize(drawn_face(**RAM), (200, 240), interpolation=cv2.INTER_AREA))
+        first = write(self.dir / 'both.png', both)
+        origin.mark(first, **{'from': 'game', 'kind': 'playing', 'who': 'Ram'})
+        up = write(self.dir / 'up.png', np.rot90(both[120:320, 480:720], -1).copy())
+        big = write(self.dir / 'up-big.png', cv2.resize(read(up), None, fx=2, fy=2))
+        origin.made(up, first, 'turned upright')
+        origin.made(big, up, 'lift')
+        r = self.run_gate('Ram', drawn_face(mouth=0.9), [self.ram2], source=big)
+        self.assertEqual(Path(r['made_from']).name, 'up.png')                               # not the whole picture, not the enlarged one
+        self.assertTrue(r['by_number'])
+
     def test_under_95_it_is_dropped_whatever_the_number_says(self):
         r = self.run_gate('Ram', drawn_face(mouth=0.9), [self.ram], source=self.ram)
         (self.out / f'{r["look_file"]}.json').write_text('{"same": 94, "why": "the nose is wider"}', encoding='utf-8')

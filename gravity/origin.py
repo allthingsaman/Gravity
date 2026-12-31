@@ -65,6 +65,26 @@ def of(path):
     return {'from': '', 'kind': '', 'who': '', 'first': str(path)}
 
 
+UNTOUCHED = ('crop', 'cropped', 'turned upright')          # a piece of the picture, or turned: every dot of the face is still the first picture's
+
+
+def real_piece(path):
+    """The real picture behind `path`: the first one, or the piece that was only cut out of it or turned upright. That piece is the better
+    witness: in the whole picture somebody else may be the clearest face, and a head on its side is not found at all."""
+    way = [Path(path).resolve()]
+    hows = []
+    for _ in range(12):
+        e = _list(way[-1].parent).get(way[-1].name) or {}
+        if e.get('from') or not e.get('of'):
+            break
+        way.append(Path(e['of']))
+        hows.append(e.get('how', ''))
+    at = len(way) - 1
+    while at > 0 and hows[at - 1] in UNTOUCHED and way[at - 1].exists():
+        at -= 1
+    return way[at]
+
+
 def head_may_be_set(path):
     """A film's actor is never put on a drawn body (`headset` asks this): the owner's head and a game character's may."""
     if of(path)['from'] == 'film':

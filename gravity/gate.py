@@ -102,7 +102,7 @@ Write {answer}:
 
 def _genuine(path):
     """The real picture behind this one: a moved or sharpened face is never its own witness (sources.json knows the way back)."""
-    first = Path(origin.of(path)['first'])
+    first = origin.real_piece(path)
     return first if first.exists() else Path(path)
 
 

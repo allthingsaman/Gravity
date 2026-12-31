@@ -256,7 +256,8 @@ def twin_light(real, drawn, al, core, eye_d, much=1.0, tint=0.75):
     w = (a > 0.6) * np.exp(-((ld - lr - np.median((ld - lr)[c])) / 0.9) ** 2).astype(np.float32)          # where something else is drawn it doesn't count
     gain = np.clip(_guided(lr, ld, w.astype(np.float32), max(2, int(e * 0.30)), 0.02) - lr, -1.3, 1.3)
     gain = cv2.resize(np.exp(cv2.GaussianBlur(gain, (0, 0), e * 0.10) * much), (W, H), interpolation=cv2.INTER_CUBIC)[..., None]
-    own, new = [np.median(i[c] / (i[c] @ grey)[:, None], 0) for i in (r, d)]
+    seen = lambda i: i[c][(i[c] @ grey) > 1e-4]          # a quite black dot (a pupil, a deep shadow) has no colour to measure
+    own, new = [np.median(i / (i @ grey)[:, None], 0) if len(i) else np.ones(3, np.float32) for i in (seen(r), seen(d))]
     t = (new / np.maximum(own, 1e-3)) ** tint
     out = line(real) * gain * (t / ((own * t) @ grey / (own @ grey)))
     out = np.where(out > 0.8, 0.8 + 0.2 * np.tanh((out - 0.8) / 0.2), out)
