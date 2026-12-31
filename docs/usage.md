@@ -42,6 +42,7 @@ the sources. Nothing of yours goes into this repo.
 | `texts.letters` | `"roman"`: Hindi is written in Roman letters, and the check tells you about Hindi letters; `"any"`: it says nothing |
 | `texts.description_language` | `"english"`: the check tells you when the description reads as Hinglish; empty: any language |
 | `tools` | the paths of the big tools (`docs/installation.md`) |
+| `headset` | the four switches of a cleaner join (below, "His head in a drawn scene"); all off as before |
 | `keys_file`, `key_names` | a file with your keys and the names to look for in it |
 | `references` | the folder of other channels' thumbnails for the check |
 | `face_bank` | the folder of your posed expressions |
@@ -99,5 +100,15 @@ Only when an idea needs a scene no real picture gives, with you inside it.
 3. `blend set.png blended.png` (strength 0.25).
 4. `headset <scene> <photo> <cut-out> set.png --core blended.png final.png`: your true eyes, nose and mouth go back.
 5. Use `final.png` as a `picture` layer (or a `backdrop` with `"shapes": false`) in a recipe.
+
+A cleaner join, four switches (all off = the picture is the same as before, dot for dot). In the command, or for good in
+`settings.local.json` as `"headset": {"shirt": true, "soft": true, "fingers": true, "colour": 0.75}`:
+
+| Switch | What it does | When |
+|---|---|---|
+| `--shirt` | the photo's own collar and shirt are taken out by their colour | the photo's shirt shows at the jaw |
+| `--soft` | the fade at the jaw and at the sides is longer | a line shows at the jaw |
+| `--fingers` | drawn fingers on the hair stay in front of it | the stand-in has his hands on his head |
+| `--colour 0.4` | less of the drawn face's colour goes onto the real one (0.75 as before) | a small head in strongly coloured light turns blue or grey |
 
 What fails: only the inner face pasted, a turned stand-in under a straight photo, anything held in front of the face.
