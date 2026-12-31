@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0 (31 Dec 2026): no broken faces (GR-002, phase 3)
+
+"My face got cut and blurred, so I didn't use that": such a thumbnail does not reach him any more.
+- **The guards** (`guards.py`, setting `"guards"`): every `build` looks at each face that is laid in: a piece of the head missing (or a piece of
+  the room hanging on it), a blurred face, a blurred hand, a photo that ends before the frame does and would be stretched into streaks, a face
+  darker than what is behind it. STOP saves it as `...-stopped.jpg` with the line that says what to change; LOOK is a question, and the critic gets
+  it too. `--anyway` builds it all the same. `guard <photo>` asks before a photo is used. The marks come from 504 faces, 38 cut-outs and 35 hands
+  (`docs/research.md`).
+- **Cut first, enlarge after:** `cut` says when a picture was enlarged already; `sharpen` and `lift` take a cut-out and let the picture and its
+  shape grow together. The dark hair that was lost on 28 December stays.
+- **Two ways to cut** (`cut <picture> --ways`), and the usual one is now `"cut_way": "auto"`: one look, and a closer look at the head when the guard finds a
+  dent; the better one stays. A place for a second set of weights (`cutout_model_2`).
+- **`sharpen` keeps a real picture real** (`"sharpen_real": 0.45`): the program left a straight line across a cheek, black shadows and skin like wax;
+  the picture's own light, and part of its own grain, go back in.
+- **The smoothing leaves hands alone** and is off for a photo that is soft already (`"keep_hands"`).
+- **The critic** has two more musts, a cut head and a blurred face, sees every hand large, and answers what code is not sure of. An unanswered
+  question or a guard's stop keeps a thumbnail from being shown (`verdict`).
+- **One cut needed 18 GB of memory; now 7,** the same cut-out dot for dot. Only one big model runs at a time on the whole computer; a second one waits (`memory.py`).
+- One more small model: the hand finder (4 MB, Apache 2.0), fetched by `install.py`.
+- The way back: `"guards": false, "keep_hands": false, "cut_way": "once", "sharpen_real": 0` = 0.4.0, dot for dot (tests hold that for the builder).
+
 ## After 0.4.0 (31 Dec 2026): what the first real use asked for
 
 - **`headset ... --twin`:** the real figure is laid roughly into the scene first, the model finishes that picture, and the real head goes back over

@@ -76,3 +76,10 @@ one side of the hair gone. The small first picture cut: 0.12, all the hair there
 | a game's head, dark hair in front of a dark wall, turned | 0.12 | 0.36: half of the hair gone | one look |
 | the same game, from the front | 0.07 | 0.08, but the top of the head cut off | one look |
 | a real photo, a dark box on a shelf right behind the hair | 0.30: the box stays on the head | 0.22: gone | by itself |
+| two more real photos, and a game's head in front of something light | 0.08, 0.06, 0.07 | 0.06, 0.06, 0.07 | no difference |
+
+So neither wins every time, but the guard's number picks the right one each time: `"cut_way": "auto"` looks closer only when the first look has a dent.
+Other weights of the same model (one for people, one for fine hair) are named in [installation.md](installation.md), not tried yet.
+
+**The memory of one cut.** The model kept every step's memory until the end: 18 GB, on a computer with 15. Told to give it back at once
+it needs 7 GB and gives the same cut-out dot for dot, in the same time (25 s).

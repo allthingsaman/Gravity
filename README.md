@@ -11,7 +11,7 @@ You put all three into YouTube's own test, and the audience decides.
 It is part of the Vishwakarma family of creator tools. A video edited there hands over what it already understood
 (the title, the main point, who is in it, your expressions), so you explain nothing twice.
 
-## What it does today (0.4.0)
+## What it does today (0.5.0)
 
 - **Knows the video:** reads the edit's folder: the title, the main point, the mood, the strongest lines, every
   film and character named.
@@ -22,6 +22,9 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
   number from code, and a fresh pair of eyes that gets two faces and no name. Not him = you never see it.
 - **A scene that does not exist:** the place of the game as guide, the event, a body in the right pose, and the real head set on
   it, in the same light, with the same sharpness and grain.
+- **No broken faces:** code looks at every face that is laid in, yours, an actor's or a game's: a piece of the hair missing, a blurred face or
+  hand, a photo that ends too early and would be stretched, a dark face in front of something bright. Then the build stops and says what
+  to change. Where code cannot be sure (a cap, long hair, arms around the head) it asks the critic instead of stopping.
 - **Thinks before it draws:** the idea in one sentence, the feeling, the one thing that tells the story, what the video really shows.
   Something missing = nothing is drawn.
 - **Your real face:** the frames where your feeling was strongest, cut out cleanly, lit like the scene.
@@ -50,6 +53,8 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
 - **9.5 is a mark, not a promise.** Often the message will be "the best was 8, this is missing".
 - The light on a head that was set in follows the scene's side and colour, but not hard shadows. Close up, the join can be seen in some
   pictures; a soft evening light hides it, a hard sun does not.
+- The guards against broken faces measure sharpness, shape and light. They do not see everything: a strange finger or a wrong
+  shadow is still the critic's work, and yours.
 - A moved face gets teeth that are invented, and no new wrinkles. A real picture with the feeling is better.
 - Your own face: only from your own photos, as they are. The face bank from a posed clip is not built yet.
 - No covers for vertical videos, no page to finish a thumbnail by hand, no series layout for games and live streams.

@@ -9,15 +9,17 @@ When the owner asks for a thumbnail ("make a thumbnail for <video>", "thumbnail 
 idea"), **use the `make-thumbnail` skill** (`.claude/skills/make-thumbnail/SKILL.md`) and follow it end to end. When he asks for a
 title or a description ("write the titles", "a better title", "I don't like the title"): **the `write-titles` skill**.
 
-Status: **0.4.0 (31 Dec 2026; GR-002 phases 1 and 2).** Works: reading what the video is about from the folder EditKaro left
+Status: **0.5.0 (31 Dec 2026; GR-002 phases 1 to 3).** Works: reading what the video is about from the folder EditKaro left
 (`video`), his face by feeling from that folder (`faces`), official stills of a film or show (`stills`), a channel's
 thumbnails by views (`channel`), cut-outs (`cut`), sharpening (`sharpen`), the picture model (`scene`, `blend`), his
 real head into a drawn scene (`headset`), the builder (`build`: a thumbnail from a recipe), the checks (`check`),
 the blind critic (`gravity-critic`), the trends of the week (`trends`), three titles and a description with their checks and
 a page to copy from (`texts`, GR-001 phase 4). Since 0.4.0: the page of ideas before any picture (`idea`), official pictures of a game's
 characters and places (`faces --game`), a feeling on a character's real picture (`feel`), better small pictures (`lift`), a head lit like the
-body (`headset`), the gate for known faces (`gate`), the critic's mark of 9.5 (`verdict`) and the test's result asked for once (`result`). Not
-yet: the face bank from his posed clip, broken-face guards for laid-in stills (GR-002 phase 3), vertical covers, the page to finish by
+body (`headset`), the gate for known faces (`gate`), the critic's mark of 9.5 (`verdict`) and the test's result asked for once (`result`). Since 0.5.0:
+the guards against broken faces (`guards.py`, in every `build`; `guard` before a photo is used), cut first and enlarge after (`cut`, `sharpen`), one
+big model at a time on the whole computer (`memory.py`: always load a big model through it, also in tests). Not
+yet: the face bank from his posed clip, vertical covers, the page to finish by
 hand, the gaming series layout. The plans: tasks GR-001 and GR-002 in Vishwakarma-HQ.
 
 ## The owner's standing rules (always)
