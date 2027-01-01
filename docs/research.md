@@ -169,9 +169,11 @@ The covers we had compared with were mostly no covers: of 70 collected ones only
 | How they look | counted cover by cover: [knowledge/vertical.md](../knowledge/vertical.md) | words above the face for games, a band between two pictures for films |
 | A light around the figure | 22 of 99: 8 in a colour, 14 a pale thin line. 20 of the 22 for games, 17 from two channels | a choice, never the rule; never pale |
 
-**How the glow is drawn.** One soft light looks either like a hard line (narrow) or like fog (wide). Two together read as light: a narrow one, 0.75 % of the shorter side, strong; and a wide
-one, 5 %, weak. Both come from the cut-out's own shape, so they follow every curl, and both lie under the figure, so nothing of it changes. The colour is taken from the ground right
+**How the glow is drawn.** One soft light looks either like a hard line (narrow) or like fog (wide). Two together read as light: a near one, 2 % of the shorter side; and a wide
+one, 8 %. The first try was 0.75 % and 5 %, with the near one nearly solid: a fresh critic saw a thin bright line along the hair (7.5 of 10). Both come from the cut-out's own shape, so they follow every curl, and both lie under the figure, so nothing of it changes. The colour is taken from the ground right
 around the figure and made as bright as it goes; a grey ground takes the scene's light. Time: under one second of an 18 second build at 2160 x 3840.
+
+**Dark on a coloured ground.** A white coat that only gets darker turns grey, and grey on red looks like dirt. So `shade` mixes toward 16 % of the ground's colour there.
 
 **Why not together with "one picture".** That part measures the light of the place and puts it on one side of a person. A light from all sides says the opposite. One of the two must go.
 

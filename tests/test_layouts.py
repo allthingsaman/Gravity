@@ -42,6 +42,21 @@ class Layers(Guarded):
         return {'size': [960, 540], 'light': [255, 255, 255], 'finish': {'grain': 0, 'dark_corners': 0, 'shadow_colour': 0, 'clarity': 0, 'sharpness': 0, 'contrast': 1},
                 'layers': [{'kind': 'strips', 'gap': 0.01, 'strips': [{'picture': f'brother-{n}.png', 'who': f'brother {n}'} for n in range(3)], **more}]}
 
+    def test_a_band_between_two_pictures_says_how_much_room_it_leaves_the_heads(self):
+        from gravity import air
+        r = {**self.strips(rows=True, gap=0.15), 'size': [540, 960]}
+        r['layers'][0]['strips'] = r['layers'][0]['strips'][:2]
+        face = lambda f, y: {'box': (270, y, 110, 130), 'at': (325, y + 60)}                         # in the small frame: 640 wide, 1138 high
+        for top, low, want in ((330, 720, True), (348, 720, False), (330, 680, False), (380, 720, False)):   # the band: 484 to 654
+            with self.subTest(top=top, low=low), unittest.mock.patch.object(air, 'inside', side_effect=[[face(0, top)], [face(1, low)]]):
+                facts = compose.build(r, self.dir, guard='air')[1]
+                line = next(f for f in air.lines(facts['air']) if 'the band' in f[1])
+                self.assertEqual(line[0], want, line)
+                self.assertEqual('cuts into the head' in line[2], top == 380 or low == 680, line)
+        r['layers'][0]['gap'] = 0.01                                                                  # a thin line is no band: there a face may be cut
+        with unittest.mock.patch.object(air, 'inside', side_effect=[[face(0, 420)], [face(1, 700)]]):
+            self.assertNotIn('bands', compose.build(r, self.dir, guard='air')[1]['air'])
+
     def test_strips_stand_side_by_side_with_a_dark_line_between(self):
         img = self.built(self.strips())
         for x, top in ((60, 2), (480, 1), (900, 0)):                                                     # (red, green, blue): the first wall is blue

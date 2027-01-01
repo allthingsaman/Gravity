@@ -51,6 +51,7 @@ class Frame:
         self.shapes = []            # for the guards: what each layer covers (small), and where its picture ends
         self.behind = None         # a real picture as the backdrop: the faces in it
         self.meets = []             # photos that fade into another photo
+        self.ground = None          # the colour of a graphic cover's ground
         self.guard, self.quick, self.still = False, False, None
         self.one, self.laid = one.parts(recipe), []         # what makes it one picture, and for it: what each layer covers, full size
 
@@ -90,12 +91,12 @@ class Frame:
         """Everything the layers so far have left, to go on from here another time."""
         import copy
         return {'pic': self.pic, 'facts': copy.deepcopy(self.facts), 'shapes': list(self.shapes), 'behind': self.behind, 'meets': list(self.meets),
-                'laid': [dict(L) for L in self.laid]}
+                'laid': [dict(L) for L in self.laid], 'ground': self.ground}
 
     def go_on(self, s):
         import copy
         self.pic, self.facts, self.shapes, self.behind = s['pic'], copy.deepcopy(s['facts']), list(s['shapes']), s['behind']
-        self.meets, self.laid = list(s['meets']), [dict(L) for L in s['laid']]
+        self.meets, self.laid, self.ground = list(s['meets']), [dict(L) for L in s['laid']], s['ground']
 
 
 def _k(F, n):
@@ -173,11 +174,11 @@ def person_place(pts, L, W, H):
     return np.array([[k, 0, cx - c[0] * k], [0, k, cy - c[1] * k]], np.float32), k, eye_d
 
 
-def _around(F, L, al):
+def _around(F, L, al, hold=None):
     """The light around a figure of a graphic cover, on what lies under it (glow.py). Only when the layer asks for it."""
     g = glow_mod.wanted(L)
     if g:
-        F.pic, colour = glow_mod.around(F.pic, al, g, min(F.W, F.H), F.light)
+        F.pic, colour = glow_mod.around(F.pic, al, g, min(F.W, F.H), F.light, hold)
         F.facts.setdefault('glow', []).append({'who': L.get('who') or ('the owner' if L['kind'] == 'person' else L['picture']), 'colour': colour,
                                                'strength': round(g['strength'], 2), 'width': round(g['width'], 2)})
 
@@ -192,7 +193,7 @@ def backdrop(F, L):
     person looks like a green screen; shapes do not."""
     W, H = F.W, F.H
     if L.get('colour'):              # a graphic cover's ground: one colour with depth (glow.py)
-        F.pic = glow_mod.ground(W, H, F.xx, F.yy, L)
+        F.pic, F.ground = glow_mod.ground(W, H, F.xx, F.yy, L), np.array(L['colour'][::-1], np.float32) / 255
         return _lay(F, L, np.ones((H, W), np.float32), False)
     tone = np.array((L.get('tone') or [0.58, 0.92, 0.60])[::-1], np.float32)
     level = L.get('level', 0.20)
@@ -299,8 +300,10 @@ def picture(F, L):
         la *= (np.clip(((x0 + mw - W * start) - xr) / (W * L['fade_right']), 0, 1) ** 1.4)[None, :]
     if L.get('fade_top'):
         la *= (np.clip((yr - (y0 + H * start)) / (H * L['fade_top']), 0, 1) ** 1.4)[:, None]
+    sinks = None
     if L.get('fade_bottom') and not ground:
-        la *= (np.clip(((y0 + mh - H * start) - yr) / (H * L['fade_bottom']), 0, 1) ** 1.4)[:, None]
+        sinks = (np.clip(((y0 + mh - H * start) - yr) / (H * L['fade_bottom']), 0, 1) ** 1.4)[:, None]
+        la *= sinks
     la = cv2.GaussianBlur(la, (0, 0), 6 * F.dot)
     if L.get('cutout'):              # a character cut out of its still (python run.py cut): only that shape is laid in
         cut = F.read(L['cutout'], cv2.IMREAD_UNCHANGED)
@@ -325,7 +328,7 @@ def picture(F, L):
             F.facts.setdefault('light', []).append({'who': L.get('who', L['picture']), **done})
     _lay(F, L, la)
     _meets(F, L, layer, la)
-    _around(F, L, la)
+    _around(F, L, la, sinks)
     F.pic = layer * la[..., None] + F.pic * (1 - la[..., None])
     px, py = x0 + ax, y0 + ay
     r = np.sqrt((F.xx - px) ** 2 + (F.yy - py) ** 2)
@@ -347,7 +350,8 @@ def light(F, L):
     elif mode == 'lift':                 # opens the shadows more than the lights (both eyes of a half-lit face)
         F.pic = np.clip(F.pic, 0, 1) ** (1 - np.clip(sp, 0, 0.8))
     elif mode == 'shade':                # makes a part darker (a room that competes with the face)
-        F.pic = F.pic * (1 - np.clip(sp, 0, 1))
+        k = np.clip(sp, 0, 1)
+        F.pic = F.pic * (1 - k) if F.ground is None else F.pic * (1 - k) + F.ground * glow_mod.DEEP * k         # on a coloured ground never to grey: into the ground
     elif mode == 'away':                 # the spot takes the brightness and colour of what lies around it; its own grain stays
         far = _spot(F, L['at'], [v * 1.6 for v in L['size']])[..., None]
         around, wide = np.clip((0.5 - far) * 4, 0, 1), max(F.W * L['size'][0], F.H * L['size'][1]) * 0.9
@@ -569,11 +573,12 @@ def strips(F, L):
     cells = strip_cells(F, L)
     dark = np.array((L.get('line') or [10, 10, 12])[::-1], np.float32) / 255
     first, last, line = cells[0][0], cells[-1][0], L.get('gap', 0.006) * F.wide
+    band = L.get('gap', 0.006) >= air.BAND
     out = np.array([first[0], first[1], last[2], last[3]] if L.get('rows') else [first[0], last[1], last[2], first[3]])      # all of them together, with a line around
     out += np.array([[0, -line], [0, -line], [0, line], [0, line]] if L.get('rows') else [[-line, 0], [line, 0], [line, 0], [-line, 0]], np.float32)
     under = _inside(F, out)
     F.pic = F.pic * (1 - under[..., None]) + dark * under[..., None]
-    for s, (corners, cell) in zip(strips_of(L), cells):
+    for n, (s, (corners, cell)) in enumerate(zip(strips_of(L), cells)):
         s = {**{k: L[k] for k in ('brightness', 'saturation', 'contrast', 'toward_light') if k in L}, **s, 'kind': 'picture'}
         img = F.photo(s)
         h, w = img.shape[:2]
@@ -581,7 +586,7 @@ def strips(F, L):
         img = cv2.resize(img, (max(1, int(round(w * k))), max(1, int(round(h * k)))), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
         img = cv2.warpAffine(img, np.float32([[1, 0, x], [0, 1, y]]), (F.W, F.H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         la = _inside(F, corners)
-        _covers(F, s, la, (x, y, x + w * k, y + h * k), held=True, cell=cell,
+        _covers(F, s, la, (x, y, x + w * k, y + h * k), held=True, cell=cell, bands=(bool(L.get('rows')), n > 0, n < len(cells) - 1) if band else None,
                 faces=air.inside(_prepare(F.read(s['picture']), s), (x, y, x + w * k, y + h * k), F.W, F.H, F.seen_in(s, _prepare(F.read(s['picture']), s)))[:4] if F.guard else [])
         layer = _toned(F, s, img.astype(np.float32) / 255)
         _lay(F, s, la)

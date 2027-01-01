@@ -96,7 +96,7 @@ Every layer takes `"hide": true` (left out, but still in the recipe; words too) 
 | `brightness`, `contrast`, `saturation`, `face_lift`, `face_crisp` | fine tuning; the usual values work for a dark scene |
 
 ### The glow: a graphic cover only
-`"glow": true` on a `picture` or a `person` that has a `cutout`: a narrow strong light at its edge and a wide weak one behind it, drawn from the cut-out's own shape and laid under it.
+`"glow": true` on a `picture` or a `person` that has a `cutout`: a soft light close to it and a wide weak one behind it, no line at the edge, drawn from the cut-out's own shape and laid under it. Where `fade_bottom` lets the figure sink into the ground its light goes too.
 | key | what it does |
 |---|---|
 | `colour` | `"ground"` (the usual): the colour right around the figure, as a light. Or a colour of your own (red, green, blue): orange on blue, `[255, 168, 32]`. White and grey are refused: that looks like a sticker |
@@ -110,7 +110,7 @@ build stops with one sentence: in a picture that should look like one photo a li
 ### light: a pool of light painted on what is there
 | key | what it does |
 |---|---|
-| `mode` | `"dodge"`: makes what is there brighter (a face that sits too dark). `"lift"`: opens the shadows (both eyes of a half-lit face). `"shade"`: makes a part darker (a room that competes). `"screen"`: adds coloured light. `"away"`: takes a small spot of light out (a lamp mirrored in the camera, beside a face); its place takes the colour of what lies around it |
+| `mode` | `"dodge"`: makes what is there brighter (a face that sits too dark). `"lift"`: opens the shadows (both eyes of a half-lit face). `"shade"`: makes a part darker (a room that competes); on a ground with a `colour` it goes into that colour, never to grey. `"screen"`: adds coloured light. `"away"`: takes a small spot of light out (a lamp mirrored in the camera, beside a face); its place takes the colour of what lies around it |
 | `at`, `size`, `strength` | where, how wide and tall, how strong |
 | `colour` | for `screen`: red, green, blue (0 to 255). Left out: the scene's light |
 
@@ -147,7 +147,7 @@ faces are too small on a phone.
 | `box` | the part of the frame they fill: left, top, right, bottom. Left out: the whole frame |
 | `lean` | how much the lines lean: 0 = straight, 0.06 = a little |
 | `gap`, `line` | how wide the line between them is (0.006), its colour (red, green, blue, 0 to 255) |
-| `rows` | `true`: under each other instead of side by side (for a cover). With a wide `gap` (0.15) and a red `line` the words stand on a band between two stills: the most common form of a film's cover |
+| `rows` | `true`: under each other instead of side by side (for a cover). With a wide `gap` (0.15) and a red `line` the words stand on a band between two stills: the most common form of a film's cover. A `gap` of 0.05 or more counts as a band: `check` says how much room it leaves each head (30 dots of 1080 or more) |
 | `brightness`, `contrast`, `saturation` | for all of them; a strip's own number is stronger |
 
 ### Two photos that melt into each other

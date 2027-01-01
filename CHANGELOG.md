@@ -13,6 +13,8 @@ He looked at the covers of other channels beside ours and saw it at once: they w
 - **Never by itself:** a recipe that does not name it builds as before, dot for dot (held against 22 real recipes, pictures and facts, and by tests). With `"one_picture"`'s light it is
   refused in one sentence; white and grey are refused; `check` mentions it on a thumbnail or around more than one figure. The critic knows that it belongs to a graphic cover and is
   still a fault in front of a real place.
+- **Mended after the first three critics** (7.5, 7.5 and 7.2): the glow is softer and wider and has no bright line at the edge any more; `shade` on a coloured ground goes into that colour
+  instead of grey; where a figure sinks into the ground (`fade_bottom`) its light goes with it; `check` measures how much room a band between two pictures leaves the heads.
 
 ## 0.8.1 (1 Jan 2027): he sees it from 8.5 on
 

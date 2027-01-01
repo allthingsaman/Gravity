@@ -35,7 +35,7 @@ class Around(Graphic):
             more = (lit - dark).sum(-1)
             row = more[350]                                                                          # his head's height: wall, edge, face
             edge = int(np.argmax(row[:180]))
-            self.assertGreater(row[edge], 120, kind)
+            self.assertGreater(row[edge], 90, kind)
             self.assertGreater(row[edge], row[max(0, edge - 40)] + 60)                               # weaker further out
             self.assertLess(np.abs(lit - dark)[340:370, 165:195].max(), 3)                           # nothing on his face
             self.assertEqual([(g['who'], g['strength']) for g in facts['glow']], [('Ram', 1.0)])
@@ -64,6 +64,23 @@ class Around(Graphic):
         self.assertGreater(much(width=1.8), much(width=0.6) * 1.3)
         for none in ({'strength': 0}, {'width': 0}):
             self.assertEqual(much(**none), 0)
+
+    def test_no_bright_line_runs_along_his_edge(self):
+        r = {**self.cover(True), 'size': [1080, 1920]}
+        lit, dark = self.built(r)[0].sum(-1), self.built({**self.cover(), 'size': [1080, 1920]})[0].sum(-1)
+        more = (lit - dark)[1050].astype(float)                                                      # the height of his head
+        edge = int(np.argmax(more[:540]))
+        self.assertGreater(more[edge - 16], more[edge] * 0.60)                                       # 1.5 % of the width further out most of it is still there
+        self.assertGreater(more[edge - 50], more[edge] * 0.25)
+        self.assertLess(np.diff(more[:edge]).max(), more[edge] * 0.06)                               # and it never jumps
+
+    def test_where_he_sinks_into_the_ground_his_light_goes_too(self):
+        low = {'width': 0.9, 'at': [0.5, 0.30]}                                                      # the photo ends at 0.64 of the height
+        whole, sunk = (self.built(self.cover(g, fade_bottom=0.25, **low))[0].sum(-1) for g in (None, True))
+        more = (sunk - whole).clip(0)
+        end = int(np.flatnonzero(whole[:, 180] > whole[639, 180] + 40).max())                        # the last row where something of him is seen
+        self.assertLess(more[end - 6:end + 30].max(), 0.35 * more.max())
+        self.assertGreater(more[:end - 90].max(), 0.9 * more.max())
 
     def test_it_looks_the_same_small_and_large(self):
         big = self.built({**self.cover(True), 'size': [1080, 1920]})[0]
@@ -123,6 +140,35 @@ class Ground(Graphic):
         c = self.built(r)[0]
         r['layers'][0].update(seed=9)
         self.assertFalse(np.array_equal(c, self.built(r)[0]))
+
+
+class Darkened(Graphic):
+    SHADE = {'kind': 'light', 'mode': 'shade', 'at': [0.5, 0.5], 'size': [5, 5], 'strength': 0.7}
+
+    def test_what_gets_dark_on_a_coloured_ground_goes_into_the_ground_and_not_to_grey(self):
+        write(self.dir / 'ram.png', np.full((600, 400, 3), 235, np.uint8))                           # a white coat
+        write(self.dir / 'ram-cut.png', np.full((600, 400, 4), 255, np.uint8))
+        for ground, top in (((170, 14, 12), 0), ((16, 30, 170), 2)):
+            r = self.cover(ground=ground)
+            r['layers'].append(self.SHADE)
+            img = self.built(r)[0][320, 180]
+            self.assertEqual(int(img.argmax()), top)
+            self.assertGreater(np.ptp(img), 14)
+            self.assertLess(img.max(), 120)
+
+    def test_without_a_coloured_ground_a_shade_is_what_it_was(self):
+        r = self.recipe()
+        before = self.built(r)[0]
+        r['layers'].append(self.SHADE)
+        self.assertLess(np.abs(self.built(r)[0][20, 20] - before[20, 20] * 0.3).max(), 14)
+
+    def test_the_page_remembers_the_ground_between_two_steps(self):
+        from gravity import shelf
+        r, kept = self.cover(), shelf.Shelf(50_000_000)
+        r['layers'].append(dict(self.SHADE, strength=0.3))
+        self.built(r, wide=180, shelf=kept)
+        r['layers'][-1]['strength'] = 0.7                                                            # only the shade is built again
+        self.assertTrue(np.array_equal(self.built(r, wide=180, shelf=kept)[0], self.built(r, wide=180)[0]))
 
 
 class Checked(Graphic):

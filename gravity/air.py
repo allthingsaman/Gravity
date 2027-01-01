@@ -9,6 +9,8 @@ from .pictures import faces
 LOOK = 640                   # the width the guards keep what a layer covers in
 WORDS = 40                   # from the words, with their dark edge, to a head
 HEADS = 30                   # from one head to another face
+ROOM = 30                    # from a head to a band that stands between two pictures
+BAND = 0.05                  # a gap this wide (in the frame's width) is a band and no line
 COVERED = 0.02               # this share of a face under another head is covered
 
 
@@ -61,6 +63,21 @@ def _head(shape, face, cut):
     return m
 
 
+def _bands(s, named, W, short):
+    """How much room a band between two pictures leaves the heads in them: [{'who', 'dots'}]. Under 0 = the band cuts into the head."""
+    if not s.get('bands'):
+        return []
+    rows, before, after = s['bands']
+    lo, hi = (v * LOOK / W for v in ((s['cell'][1], s['cell'][3]) if rows else (s['cell'][0], s['cell'][2])))
+    out = []
+    for who, f, _, owner in named:
+        if owner is s:
+            x, y, w, h = f['box']
+            a, b = (y - h * 0.30, y + h) if rows else (x - w * 0.10, x + w * 1.10)
+            out.append({'who': who, 'dots': round(min([a - lo] * before + [hi - b] * after) * 1080 / short)})
+    return out
+
+
 def measure(shapes, seen, masks, W, H):
     """{'words': [{'text', 'who', 'dots'}], 'heads': [{'over', 'face', 'covered', 'dots'}]}. `shapes`: what each layer covers and the faces in it
     ("faces"), `seen`: how much of it is still seen, `masks`: (text, x, y, the shape of the words with their edge) as they were drawn."""
@@ -97,6 +114,8 @@ def measure(shapes, seen, masks, W, H):
             if covered > 0.85:                            # quite gone: nobody sees that there was one
                 continue
             out['heads'].append({'over': mine, 'face': who, 'covered': round(covered, 3), 'dots': round(_far(over, face, short) or 0)})
+    if bands := [b for s in shapes for b in _bands(s, named, W, short)]:
+        out['bands'] = bands
     return out
 
 
@@ -106,6 +125,10 @@ def lines(air):
     if air.get('words'):
         near = min(air['words'], key=lambda a: a['dots'])
         out.append((near['dots'] >= WORDS, f'air between the words and a head ({WORDS} dots or more, of 1080)', f'{near["dots"]}: "{near["text"]}" and {near["who"]}'))
+    if air.get('bands'):
+        near = min(air['bands'], key=lambda a: a['dots'])
+        out.append((near['dots'] >= ROOM, f'the band between two pictures leaves the heads room ({ROOM} dots or more, of 1080)',
+                    f'{near["who"]}: {near["dots"]}' + (', the band cuts into the head' if near['dots'] < 0 else '')))
     if air.get('heads'):
         bad = [a for a in air['heads'] if a['covered'] > COVERED or a['dots'] < HEADS]
         say = [f'{a["over"]} covers {a["covered"]:.0%} of {a["face"]}' if a['covered'] > COVERED else f'{a["over"]} is {a["dots"]} dots from {a["face"]}'

@@ -2,7 +2,7 @@
 and not a photo: so it is only there when a recipe asks for it, never together with "one_picture" (there a light all around a person looks like a sticker), and
 never white.
 
-  around   a layer's "glow": drawn from the cut-out's own shape, under the figure: a narrow strong light at its edge and a wide weak one behind it
+  around   a layer's "glow": drawn from the cut-out's own shape, under the figure: a near light and a wide weak one behind it, both so soft that no line is seen
   ground   a backdrop's "colour": one colour with depth: brightest behind the figure, dark at the edges, soft rays and haze in it
 
 Without those two words nothing here runs, and a recipe builds as before, dot for dot."""
@@ -11,8 +11,9 @@ import numpy as np
 
 from .pictures import screen
 
-NARROW, WIDE = 0.0075, 0.050          # how far the two lights reach, in the shorter side of the frame
-STRONG, WEAK = 0.95, 0.62             # how strong they are at the edge
+NARROW, WIDE = 0.020, 0.080           # how far the two lights reach, in the shorter side of the frame (at 0.0075 the near one was a bright line along the hair)
+STRONG, WEAK = 0.62, 0.62             # how strong they are at the edge
+DEEP = 0.16                           # what is darkened on a coloured ground goes toward this much of its colour, never to grey
 PALE, GREY = 0.55, 0.06               # a light paler than the first is made clearer; under the second a colour is none
 MOST = 2.0                            # never stronger or wider than this many times the usual
 TOGETHER = ('A glow around somebody and "one_picture" do not go together: in a picture that should look like one photo, a light all around a person looks like a sticker. '
@@ -67,20 +68,22 @@ def of_ground(pic, al):
     return _clear((px * weight[:, None]).sum(0) / weight.sum())
 
 
-def around(pic, al, g, short, light):
+def around(pic, al, g, short, light, hold=None):
     """The picture with the light around a figure that is laid over it afterwards. `al`: the figure's shape in the frame, `short`: the frame's shorter side in dots,
-    `light`: the scene's light, for a ground that has no colour of its own. Returns (picture, the light's colour as red, green, blue 0 to 255)."""
+    `light`: the scene's light, for a ground that has no colour of its own; `hold`: row by row how much of the figure is there (where it sinks into the ground its
+    light goes too). Returns (picture, the light's colour as red, green, blue 0 to 255)."""
     c = of_ground(pic, al) if g['colour'] == 'ground' else _clear(np.array(g['colour'][::-1], np.float32) / 255)
     if _grey(c) and g['colour'] == 'ground':
         c = _clear(light)
     elif _grey(c):
         raise SystemExit('A white or grey edge around somebody looks like a sticker. Give the glow a colour, or "ground".')
     near, far = (cv2.GaussianBlur(al, (0, 0), max(0.3, short * s * g['width'])) for s in (NARROW, WIDE))
-    hot = np.clip(c + (1 - c) * 0.16, 0, 1)                                  # a touch lighter right at the edge; the colour stays a colour
     far = np.clip(far * 1.55, 0, 1) ** 1.15 * WEAK * min(g['strength'], 1.6)
-    near = np.clip(np.clip(near * 1.9, 0, 1) ** 1.3 * STRONG * g['strength'], 0, 1)
+    near = np.clip(np.clip(near * 1.5, 0, 1) ** 1.3 * STRONG * g['strength'], 0, 1)
+    if hold is not None:
+        near, far = near * hold, far * hold
     pic = screen(np.clip(pic, 0, 1), far[..., None] * c.astype(np.float32))
-    pic = pic * (1 - near[..., None]) + hot.astype(np.float32) * near[..., None]
+    pic = pic * (1 - near[..., None]) + c.astype(np.float32) * near[..., None]
     return pic.astype(np.float32), [int(round(float(v) * 255)) for v in c[::-1]]
 
 
