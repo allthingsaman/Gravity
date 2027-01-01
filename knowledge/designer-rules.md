@@ -33,9 +33,15 @@ made here is in [lessons.md](lessons.md); YouTube's numbers and rules are in [yo
 12. **One colour rules** (the film's, the game's, the mood's), plus one warm accent for the words. The background
     is darker, less colourful and softer than the subject.
 13. **The background has depth, never a flat colour.** Smoke, a room out of focus, a sky. A flat colour behind a
-    cut-out person looks like a green screen.
+    cut-out person looks like a green screen. (A graphic cover has one colour behind the figure, and that colour has
+    depth: bright behind the head, dark at the edges, rays or smoke in it.)
 14. **Light has one direction.** The side of every face toward the light is brighter; the light's colour touches
     the edges that face it. An outline of light all around a cut-out looks like a sticker.
+    **One exception, his word of 1 January 2027: the graphic cover** of a Short or Reel: ONE figure on a ground of one
+    colour. There a soft light in the ground's colour, or in one strong colour, may stand around the figure. Not on
+    every cover, only where it looks good: 22 of 99 designed covers have a light or a line around the figure, nearly all
+    of them for games ([vertical.md](vertical.md)). Never white, never around two, never on a thumbnail or in front of a
+    real place, and around the owner's own face only when he asks for it.
 15. **Real people and characters are real pictures.** An actor, a film character, a player: always an official
     still or poster, never drawn by a model. The picture model is for what no real picture can give: a place,
     smoke, a prop, a body with a stand-in head.
@@ -80,7 +86,7 @@ made here is in [lessons.md](lessons.md); YouTube's numbers and rules are in [yo
 
 ## 5. Never
 
-- A hard white or coloured outline around a cut-out.
+- A hard white or coloured outline around a cut-out. (A soft coloured glow on a graphic cover is none: rule 14.)
 - A cut-out whose light, colour or sharpness is from another photo than the scene's.
 - Pieces covering each other's faces. Blurry cut-outs. A stretched small picture.
 - A model-drawn version of a real person or character.

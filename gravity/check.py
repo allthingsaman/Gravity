@@ -89,6 +89,9 @@ def facts_of(img, made=None, title=None):
         small = min(w['letters'] for w in words) * phone / W
         out.append((small >= 12, f'the smallest letters on a phone (12 px or more at {phone} px wide)', f'{small:.0f} px'))
     out += air.lines((made or {}).get('air') or {})
+    if g := (made or {}).get('glow'):
+        who = ', '.join(q['who'] for q in g)
+        out.append((tall and len(g) == 1, 'the glow stands around one figure, on a cover (more than one, or on a thumbnail: it looks cheap)', who if tall else f'{who}, on a thumbnail'))
     if words:
         if title:
             a = set(re.findall(r'\w+', ' '.join(w['text'] for w in words).lower()))

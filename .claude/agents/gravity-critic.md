@@ -66,7 +66,13 @@ Only when the job says "This is a cover for a vertical video". Everything above 
 - **The corner rule does not hold:** no length sits on a cover. Leave out `corner`.
 - **The face** is measured by the width: 30 % of it or more. "Under a third of the height" does not hold here.
 - **No words is a full answer,** above all for a film. When there are words: 2 to 4, readable at 160 dots wide, not touching the hair or the face.
-- A plain sharp frame of the video is an honest cover. Judge it as a picture beside its neighbours, not by how much work it shows.
+- **A graphic cover** is a poster, not a photo: one person or character cut out, on a ground of ONE colour (rays, smoke, dark edges), with 2 to 4 large words.
+  Other creators' designed covers look like that too. There a soft light in a colour all around the figure belongs to the drawing: it is **no** `pasted`, and the
+  plain ground is no "flat colour behind a cut-out". Judge what it does: does it lift the figure off the ground at 160 dots wide? So strong that it is the first thing
+  you see: `polish`. What stays a `pasted`, also here: a hard white or grey edge, a cut line along the hair, a piece of the old background, light in two tones on one head.
+  In every other picture, where a real place stands behind somebody, a light all around him stays `pasted`.
+- A plain sharp frame of the video is no designed cover, and its neighbours on the sheet are all made by somebody. Judge it by the same marks: it may hold its own
+  by a strong face, but do not give it points for being honest.
 - There is one cover for a clip, no three versions; `"stronger"` is then its own name.
 
 | kind | how bad | look for |

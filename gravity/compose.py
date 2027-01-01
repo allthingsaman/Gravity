@@ -24,7 +24,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from . import air, config, one, shape as shape_mod, shelf as shelf_mod, words as words_mod
+from . import air, config, glow as glow_mod, one, shape as shape_mod, shelf as shelf_mod, words as words_mod
 from .pictures import faces, read, screen
 
 
@@ -173,6 +173,15 @@ def person_place(pts, L, W, H):
     return np.array([[k, 0, cx - c[0] * k], [0, k, cy - c[1] * k]], np.float32), k, eye_d
 
 
+def _around(F, L, al):
+    """The light around a figure of a graphic cover, on what lies under it (glow.py). Only when the layer asks for it."""
+    g = glow_mod.wanted(L)
+    if g:
+        F.pic, colour = glow_mod.around(F.pic, al, g, min(F.W, F.H), F.light)
+        F.facts.setdefault('glow', []).append({'who': L.get('who') or ('the owner' if L['kind'] == 'person' else L['picture']), 'colour': colour,
+                                               'strength': round(g['strength'], 2), 'width': round(g['width'], 2)})
+
+
 def _spot(F, at, size):
     return np.exp(-(((F.xx - F.W * at[0]) / (F.W * size[0])) ** 2 + ((F.yy - F.H * at[1]) / (F.H * size[1])) ** 2))
 
@@ -182,6 +191,9 @@ def backdrop(F, L):
     clouds, a room far out of focus) in one deep colour: it gives depth and never competes. A flat colour behind a
     person looks like a green screen; shapes do not."""
     W, H = F.W, F.H
+    if L.get('colour'):              # a graphic cover's ground: one colour with depth (glow.py)
+        F.pic = glow_mod.ground(W, H, F.xx, F.yy, L)
+        return _lay(F, L, np.ones((H, W), np.float32), False)
     tone = np.array((L.get('tone') or [0.58, 0.92, 0.60])[::-1], np.float32)
     level = L.get('level', 0.20)
     if not L.get('picture'):
@@ -313,10 +325,11 @@ def picture(F, L):
             F.facts.setdefault('light', []).append({'who': L.get('who', L['picture']), **done})
     _lay(F, L, la)
     _meets(F, L, layer, la)
+    _around(F, L, la)
     F.pic = layer * la[..., None] + F.pic * (1 - la[..., None])
     px, py = x0 + ax, y0 + ay
     r = np.sqrt((F.xx - px) ** 2 + (F.yy - py) ** 2)
-    for gl in L.get('glow') or []:       # light that comes out of the anchor point (a glowing eye, a lamp)
+    for gl in L['glow'] if isinstance(L.get('glow'), list) else []:       # light that comes out of the anchor point (a glowing eye, a lamp)
         F.pic = screen(F.pic, (np.exp(-(r / (W * gl['size'])) ** 2) * gl['strength'])[..., None] * F.light)
     F.facts.setdefault('anchors', []).append({'picture': L['picture'], 'at': [round(px), round(py)]})
     if L.get('has_face'):
@@ -434,7 +447,11 @@ def person(F, L):
         F.facts.setdefault('light', []).append({'who': L.get('who', 'the owner'), **done})
     # a soft dark shape behind, so the person stands off what is behind
     shadow = cv2.GaussianBlur(np.roll(h_al, int(40 * F.dot * d), axis=1), (0, 0), 60 * F.dot)[..., None]
-    pic = F.pic * (1 - L.get('shadow', 0.55) * shadow)       # in a bright scene (a sky) set it low: there it is a dirty cloud
+    pic = F.pic * (1 - L.get('shadow', 0 if glow_mod.wanted(L) else 0.55) * shadow)       # in a bright scene (a sky) set it low: there it is a dirty cloud
+    if glow_mod.wanted(L):
+        F.pic = pic
+        _around(F, L, h_al)
+        pic = F.pic
     pic = h_rgb * h_al[..., None] + pic * (1 - h_al[..., None])
     F.pic = screen(pic, (bloom * own['edge_glow'])[..., None] * LIGHT)
     _lay(F, L, h_al)
@@ -643,6 +660,7 @@ def build(recipe, folder, with_words=True, guard=False, wide=None, shelf=None, q
         recipe = json.loads(Path(recipe).read_text(encoding='utf-8'))
     F = Frame(recipe, folder, wide, shelf)
     F.guard, F.quick, F.still = bool(guard), quick, still
+    glow_mod.refuse(recipe, F.one)
     img = _finished(F, recipe, _layers(F, recipe))
     if shapes is not None:
         shapes += F.shapes

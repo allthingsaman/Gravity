@@ -1,0 +1,16 @@
+{
+  "shape": "vertical",
+  "one_picture": {"light": false, "finish": false},
+  "light": [255, 170, 60],
+  "layers": [
+    {"kind": "backdrop", "colour": [22, 62, 150], "at": [0.5, 0.58], "rays": 0.35, "haze": 0.45},
+    {"kind": "picture", "picture": "character.png", "cutout": "character-cut.png", "width": 1.20, "anchor": [0.50, 0.27], "at": [0.5, 0.612],
+     "has_face": true, "who": "the character", "glow": {"colour": [255, 168, 32], "strength": 0.9}},
+    {"kind": "light", "mode": "shade", "at": [0.5, 1.02], "size": [1.2, 0.12], "strength": 0.6}
+  ],
+  "words": [
+    {"text": "TWO WORDS", "style": "outline", "size": 0.150, "align": "middle", "at": [0.5, 0.225]},
+    {"text": "YELLOW?", "style": "outline-yellow", "size": 0.176, "align": "middle", "at": [0.5, 0.322]}
+  ],
+  "finish": {"dark_corners": 0.35, "clarity": 0.14, "sharpness": 0.14}
+}

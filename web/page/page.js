@@ -11,6 +11,7 @@ const pic = $('pic'), over = $('over'), g = over.getContext('2d'), RATIO = D.siz
 let pieces = [], chosen = null, under = null, drag = null, built = null, notes = [], saved = null, told = '', saving = false, info = {}, phone = null;
 const svg = path => { const s = el('span'); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${path}</svg>`; return s.firstChild; };
 const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>';
+const HALO = '<circle cx="12" cy="9" r="3.2"/><path d="M6.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><path d="M5.2 13.6A8.3 8.3 0 1 1 18.8 13.6" stroke-dasharray="1.6 3"/>';
 const of = id => pieces.find(p => p.id === id), now = () => of(chosen);
 
 /* ---- talking with the builder: one step at a time, the newest of a movement wins */
@@ -191,7 +192,7 @@ let shown = '';
 function tools(anew = false) {
   const p = now(), box = $('tools'), t = box.querySelector('input[type=text]');
   const key = p ? [p.id, p.kind, p.hidden, p.kind === 'words' ? JSON.stringify([p.words, p.colour]) : ''].join() : 'none' + info.first;
-  if (!anew && key === shown) { const s = box.querySelector('input[type=range]'); if (s && document.activeElement !== s && p) s.value = Math.log2(p.light) * 100; return; }
+  if (!anew && key === shown) { for (const s of box.querySelectorAll('input[type=range]')) if (p && (told || document.activeElement !== s)) s.value = s.read(p); return; }
   shown = key;
   if (!p) {
     box.replaceChildren(el('span', {textContent: 'Click a piece to choose it.'}), info.first ? el('button', {type: 'button', className: 'back', textContent: 'Back to the first version', onclick: () => step({do: 'first'})}) : null || '');
@@ -208,11 +209,16 @@ function tools(anew = false) {
     else box.replaceChildren(text, ...line, ...dots);
     return;
   }
-  const sun = el('input', {type: 'range', min: -130, max: 130, step: 1, value: Math.log2(p.light) * 100, title: 'Darker, lighter (double-click: as it was)', 'aria-label': 'Darker or lighter'});
-  let hold = fresh();
-  const go = () => step({do: 'light', piece: p.id, times: 2 ** (sun.value / 100), hold});
-  sun.oninput = go; sun.onchange = () => { hold = fresh(); over.focus({preventScroll: true}); }; sun.ondblclick = () => { sun.value = 0; go(); };
-  box.replaceChildren(el('b', {textContent: p.name}), p.hidden ? el('span', {textContent: 'is hidden. H shows it again.'}) : svg(SUN), p.hidden ? '' : sun);
+  if (p.hidden) return box.replaceChildren(el('b', {textContent: p.name}), el('span', {textContent: 'is hidden. H shows it again.'}));
+  const slider = (min, max, read, op, back, title, name) => {
+    const s = el('input', {type: 'range', min, max, step: 1, title, 'aria-label': name});
+    let hold = fresh();
+    const go = () => step({...op(+s.value), piece: p.id, hold});
+    s.read = read; s.value = read(p); s.oninput = go; s.onchange = () => { hold = fresh(); over.focus({preventScroll: true}); }; s.ondblclick = () => { s.value = back; go(); };
+    return s;
+  };
+  box.replaceChildren(el('b', {textContent: p.name}), svg(SUN), slider(-130, 130, q => Math.log2(q.light) * 100, v => ({do: 'light', times: 2 ** (v / 100)}), 0, 'Darker, lighter (double-click: as it was)', 'Darker or lighter'),
+    ...(p.glow === undefined ? [] : [svg(HALO), slider(0, 150, q => q.glow * 100, v => ({do: 'glow', much: v / 100}), 0, 'A glow around it, for a graphic cover (double-click: none)', 'Glow')]));
 }
 function row() {
   const r = $('row'), left = r.scrollLeft;

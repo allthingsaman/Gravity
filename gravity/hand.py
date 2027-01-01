@@ -17,7 +17,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from . import air, check, compose, config, guards, shape, shelf, words
+from . import air, check, compose, config, glow, guards, one, shape, shelf, words
 from .pictures import faces
 
 HAND = '-by-hand'
@@ -92,6 +92,8 @@ def named(recipe):
         L['_id'] = f'p{n}'
         for k, s in enumerate(L.get('strips') or []):
             s.update(_id=f'p{n}.{k}', _light=s.get('brightness', L.get('brightness', 1.0)))
+        if L.get('kind') in ('picture', 'person') and L.get('cutout'):
+            L['_glow'] = L.get('glow')
         L['_light'] = L.get(_bright(L), {'person': 1.04}.get(L.get('kind'), 0.20 if _bright(L) == 'level' else 1.0))
     for n, w in enumerate(r.get('words') or []):
         w['_id'] = f'w{n}'
@@ -100,7 +102,7 @@ def named(recipe):
 
 def _bright(L):
     """The key that says how bright a layer is."""
-    return 'level' if L.get('kind') == 'backdrop' and (L.get('shapes', True) or not L.get('picture')) else 'brightness'
+    return 'level' if L.get('kind') == 'backdrop' and not L.get('colour') and (L.get('shapes', True) or not L.get('picture')) else 'brightness'
 
 
 def _r(v):
@@ -271,6 +273,8 @@ class Desk:
                     p.update(box=b, lines=[[[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]])
             else:
                 p['light'] = _r(L.get(_bright(L), L['_light']) / (L['_light'] or 1))
+                if '_glow' in L:
+                    p['glow'] = _r((glow.wanted(L) or {}).get('strength', 0))
                 if kind != 'backdrop' and g and not L.get('hide'):
                     p['lines'], p['box'] = self._outline(g)
                     p['covered'] = g['covered']
@@ -504,6 +508,24 @@ class Desk:
             raise Cannot('Words have no light.')
         L[_bright(L)] = _r(L['_light'] * _number(m, 'times', 0.3, 3))
 
+    def _glow(self, m):
+        """The light around a figure of a graphic cover: 0 = none. Its colour is the ground's, or the one the recipe names."""
+        L, _, _ = self.piece(m)
+        much, was = _number(m, 'much', 0, glow.MOST), L.get('_glow')
+        if '_glow' not in L:
+            raise Cannot('Only somebody who is cut out can have a glow.')
+        if isinstance(L.get('glow'), list):
+            raise Cannot('This piece has a light of its own already (a glowing eye or a lamp).')
+        on = one.parts(self.recipe)
+        if much and (on.get('light') or on.get('finish')):
+            raise Cannot('This picture is made to look like one photo. A light all around somebody would look like a sticker in it, so there is no glow here.')
+        if was is None and much < 0.02:
+            L.pop('glow', None)
+        elif was is not None and abs(much - (glow.wanted({'glow': was}) or {}).get('strength', 0)) < 0.005:
+            L['glow'] = copy.deepcopy(was)
+        else:
+            L['glow'] = {'colour': 'ground', **(was if isinstance(was, dict) else {}), 'strength': round(much, 2)}
+
     def _order(self, m):
         L, kind, parent = self.piece(m)
         up = _number(m, 'way', -1, 1) > 0
@@ -613,7 +635,7 @@ class Desk:
 
 
 TOWARDS = {'bottom': 'down', 'left': 'to the left', 'right': 'to the right'}
-STEPS = {'move': Desk._move, 'size': Desk._size, 'mirror': Desk._mirror, 'light': Desk._light, 'order': Desk._order, 'hide': Desk._hide, 'text': Desk._text,
+STEPS = {'move': Desk._move, 'size': Desk._size, 'mirror': Desk._mirror, 'light': Desk._light, 'glow': Desk._glow, 'order': Desk._order, 'hide': Desk._hide, 'text': Desk._text,
          'colour': Desk._colour, 'add': Desk._add, 'first': Desk._first}
 
 

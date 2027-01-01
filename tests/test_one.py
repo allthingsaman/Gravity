@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from gravity import air, check, compose, config, guards, one, origin, words
+from gravity import air, check, compose, config, glow, guards, one, origin, words
 from gravity.pictures import write
 from tests.test_guards import Guarded, photo
 
@@ -365,7 +365,10 @@ class Starts(unittest.TestCase):
     def test_every_starting_point_is_one_picture_with_one_ground(self):
         for p in sorted((config.ROOT / 'recipes').glob('*.json')):
             r = json.loads(p.read_text(encoding='utf-8'))
-            self.assertIs(r.get('one_picture'), True, p.name)
+            if glow.glowing(r):                                                                            # a graphic cover: one figure on a coloured ground, no photo
+                self.assertEqual(r['one_picture'], {'light': False, 'finish': False}, p.name)
+            else:
+                self.assertIs(r.get('one_picture'), True, p.name)
             for L in r['layers']:
                 self.assertFalse(L['kind'] == 'picture' and L.get('fade_bottom'), p.name)       # nothing sharp that melts into another photo below it
         self.assertTrue(config.settings()['one_picture'])

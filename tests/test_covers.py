@@ -178,7 +178,7 @@ class Checked(Command):
         self.assertIn('420 to 1500', text)
 
     def test_the_two_starting_points_are_covers_inside_their_safe_part(self):
-        found = sorted((config.ROOT / 'recipes').glob('cover-*.json'))
+        found = [p for p in sorted((config.ROOT / 'recipes').glob('cover-*.json')) if not p.name.startswith('cover-glow-')]       # those two: test_glow
         self.assertEqual(len(found), 2)
         for p in found:
             r = json.loads(p.read_text(encoding='utf-8'))
