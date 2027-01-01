@@ -45,7 +45,7 @@ aside{flex:none;overflow:hidden}
 /* a cover stands: what can be done lies beside it, so the picture keeps the whole height */
 .stands #left{flex-direction:row;gap:20px}
 .stands #tools{height:auto;min-height:46px;flex-wrap:wrap;white-space:normal;gap:10px;padding:0 3px 12px 0}
-.stands #tools input[type=text]{flex:1 1 100%}.stands #tools input[type=range]{flex:1 1 120px;width:auto}
+.stands #tools input[type=text]{flex:1 1 100%}.stands #tools input[type=range]{flex:1 1 86px;width:86px}.stands #tools>b{flex:1 1 100%;max-width:100%}
 .stands #row{flex-direction:column;height:auto;max-height:45%;align-items:flex-start;overflow:auto}
 .stands #row button{max-width:100%}
 .stands #says{padding-top:12px}

@@ -97,6 +97,7 @@ function paint() {
     g.save(); g.clip(s); g.globalAlpha = .85; g.drawImage(alone(p, w, h), x0 * w, y0 * h, (x1 - x0) * w, (y1 - y0) * h); g.restore();
     for (const q of pieces.slice(pieces.indexOf(p) + 1)) if (q.lines && !q.hidden) { g.save(); g.clip(line(q, still)); g.drawImage(pic.kept, 0, 0, w, h); g.restore(); }      /* what is in front stays in front */
   }
+  if (sliding) return;                     /* a slider is held: no frame over the edge, so the glow is seen */
   edge(s, 2, '#ffd21f');
   if (p.box) for (const [x, y] of corners(p).map(c => f(...c))) { g.fillStyle = '#ffd21f'; g.strokeStyle = '#17181a'; g.lineWidth = 2; g.beginPath(); g.rect(x * w - 6, y * h - 6, 12, 12); g.fill(); g.stroke(); }
 }
@@ -188,7 +189,7 @@ function choose(id, typed = false) {
 }
 const write = () => { const i = $('tools').querySelector('input[type=text]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
 const rgb = c => `rgb(${c.join(',')})`;
-let shown = '';
+let shown = '', sliding = false;
 function tools(anew = false) {
   const p = now(), box = $('tools'), t = box.querySelector('input[type=text]');
   const key = p ? [p.id, p.kind, p.hidden, p.kind === 'words' ? JSON.stringify([p.words, p.colour]) : ''].join() : 'none' + info.first;
@@ -213,8 +214,9 @@ function tools(anew = false) {
   const slider = (min, max, read, op, back, title, name) => {
     const s = el('input', {type: 'range', min, max, step: 1, title, 'aria-label': name});
     let hold = fresh();
-    const go = () => step({...op(+s.value), piece: p.id, hold});
-    s.read = read; s.value = read(p); s.oninput = go; s.onchange = () => { hold = fresh(); over.focus({preventScroll: true}); }; s.ondblclick = () => { s.value = back; go(); };
+    const go = () => { sliding = true; paint(); step({...op(+s.value), piece: p.id, hold}); };
+    const rest = () => { if (sliding) { sliding = false; paint(); } };
+    s.read = read; s.value = read(p); s.oninput = go; s.onchange = () => { hold = fresh(); rest(); over.focus({preventScroll: true}); }; s.onblur = rest; s.ondblclick = () => { s.value = back; go(); rest(); };
     return s;
   };
   box.replaceChildren(el('b', {textContent: p.name}), svg(SUN), slider(-130, 130, q => Math.log2(q.light) * 100, v => ({do: 'light', times: 2 ** (v / 100)}), 0, 'Darker, lighter (double-click: as it was)', 'Darker or lighter'),

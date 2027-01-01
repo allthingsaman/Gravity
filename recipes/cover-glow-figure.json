@@ -4,13 +4,13 @@
   "light": [255, 60, 30],
   "layers": [
     {"kind": "backdrop", "colour": [176, 14, 12], "at": [0.5, 0.36], "rays": 0.3},
-    {"kind": "picture", "picture": "character.png", "cutout": "character-cut.png", "width": 1.51, "anchor": [0.50, 0.27], "at": [0.5, 0.385],
+    {"kind": "picture", "picture": "character.png", "cutout": "character-cut.png", "width": 1.535, "anchor": [0.50, 0.27], "at": [0.5, 0.370],
      "has_face": true, "who": "the character", "glow": {"colour": "ground"}},
     {"kind": "light", "mode": "shade", "at": [0.5, 1.0], "size": [1.2, 0.22], "strength": 0.75}
   ],
   "words": [
-    {"text": "ONE WORD", "style": "outline", "size": 0.150, "align": "middle", "at": [0.5, 0.580]},
-    {"text": "*ONE* MORE", "style": "outline", "second": [255, 214, 0], "size": 0.176, "align": "middle", "at": [0.5, 0.677]}
+    {"text": "ONE WORD", "style": "outline", "size": 0.142, "align": "middle", "at": [0.5, 0.596]},
+    {"text": "*ONE* MORE", "style": "outline", "second": [255, 214, 0], "size": 0.168, "align": "middle", "at": [0.5, 0.686]}
   ],
   "finish": {"dark_corners": 0.35, "clarity": 0.14, "sharpness": 0.14}
 }
