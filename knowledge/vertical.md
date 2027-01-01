@@ -1,6 +1,6 @@
 # Covers for vertical videos (Shorts and Reels)
 
-Researched on 31 December 2026. Check the first table again every few months: the platforms change it without telling.
+Researched on 31 December 2026, the designed covers counted on 1 January 2027. Check the first table again every few months: the platforms change it without telling.
 
 ## Honest first
 **There is no measured proof that a cover changes how often a Short or a Reel is watched.** Most views come from the feed, where the video simply
@@ -39,14 +39,35 @@ A cover is cut in the middle, and each place cuts it differently. On a picture o
 nothing may depend on it. These numbers are worked out, not published: the safe areas platforms do publish are for adverts while they
 play. There is no length in the corner, so that rule does not hold here.
 
-## What big Hindi channels do
-Seen on the first 14 vertical videos of each of five channels, looked at as pictures. That shows habits, not what wins: the views were not in the list.
-- **Gaming, talking to the camera:** about half have a designed cover, all in one form: the game's picture or the thing in the upper half,
-  2 to 4 thick words in white and yellow in the middle, the host from the chest up in the lower half with a clear reaction. The rest are frames.
-- **Gaming, cut from a stream:** no designed cover, a frame with the webcam above and the game below.
-- **Gaming, only playing:** a title of 1 to 6 words on black above the picture, one word yellow.
-- **Film, first channel:** always a sharp frame of the host with a lively face and one coloured light behind him; no words.
-- **Film, second channel:** frames; the best ones show the film's still behind and the host in front.
+## What designed covers look like
+**Counted on 99 covers that somebody made** (1 January 2027): 46 for games, 53 for films and entertainment, from 20 channels and search pages, nearly all
+Indian. They were picked by eye out of about 2,800 covers of Shorts. The rest are frames the platform took from the clip, some with a caption on them, and a
+frame says nothing about covers. That shows habits, not what wins: nobody has measured that.
+
+| | Games (46) | Films (53) |
+|---|---|---|
+| The large words stand | in the top third 23, the middle 13, the bottom 8; none 2 | **in the middle 30**, the top 16, the bottom 7 |
+| How many words in them | 3 in the middle of the list (half have 3 to 5) | 4 in the middle of the list (half have 2 to 7); 8 have a whole sentence of 10 to 16 |
+| All words on the cover | up to 4: 26 covers, more than 8: 12 | up to 4: 21, more than 8: 18 |
+| The largest letters | 8.5 % of the height (15 % of the width) | 8 % of the height |
+| White and yellow together | 31 | 29 |
+| The largest face | 27 % of the width, its middle at 53 % of the height | 29 % of the width, its middle at 27 % |
+| The ground | a picture of the game or a place 35, black or nearly 7, one colour 4 | **two pictures with the words between them 25**, one picture 17, one colour 10, black 1 |
+| Around the figure | a coloured light 7, a pale line 13, light of the scene from behind 8, nothing 18 | a coloured light 1, a pale line 1, light of the scene from behind 25, nothing 26 |
+| Letters | English 36, Hindi in English letters 5, Hindi letters 3 | English 20, Hindi in English letters 14, Hindi letters 19 |
+
+What that says, and what it does not:
+- **Games: the words above, the host or the character below, a strong face.** His face sits lower than on a film's cover, because the words have the top.
+- **Films: a picture above, the words as a band in the middle, a second picture below.** Or one large face with the title under it.
+- **Few words are the habit, not a law.** 64 of the 97 covers with words have 1 to 4. The ones with a sentence look full at phone size.
+- **A glow is a choice, not the rule.** 22 of 99 have a light or a line around the figure, 20 of them for games, and most of those come from two channels. So: take it when
+  one figure stands on a plain or dark ground and would sink into it. Films do it with the scene's own light from behind instead.
+- **Most of them ignore the cuts:** only 41 of 97 keep their words between 0.22 and 0.78 of the height; 39 begin above it. Ours stay inside, so nothing is cut anywhere.
+- **The face is smaller than our mark:** 32 of 83 measured faces have 30 % of the width or more. We keep the mark; it is what reads at 160 dots.
+- **Most channels make no cover at all.** Of the 8 newest Shorts of about 100 large channels, most of them Hindi, nearly every picture was a frame. A designed cover stands out there already.
+- Many of these covers are drawn or redrawn by a picture model. We take the layout from them, never that look: real people and characters stay real pictures.
+
+Collect more: `python run.py channel "<link to a Shorts page>" <folder>`, look at the sheets, then `python run.py channel <folder> --designed 2 5 6`: only those stand beside yours in `check` and on the page.
 
 ## Three ways to a cover
 
@@ -54,7 +75,10 @@ Seen on the first 14 vertical videos of each of five channels, looked at as pict
 |---|---|---|
 | **A: the thing, the words, the host** | gaming, news, "look at this" | `recipes/cover-thing-words-face.json`: an official picture of the game above, 2 to 4 words in two lines, the host's own photo below |
 | **B: the still behind, the host in front** | film reviews and theories | `recipes/cover-still-and-face.json`: a real still fills the frame, the host in front, no words |
-| **The best frame** | the clip's own picture is good already, or time is short | `python run.py cover <folder> --take 3`. An honest cover: half of the big channels use nothing else |
+| **C: the graphic cover** | one character is the whole story: a villain, a surprise guest, "who is that?" | `recipes/cover-glow-figure.json` (the figure above, the words on his chest) or `recipes/cover-glow-words-above.json` (the words above, the figure below): an official picture, cut out, on one colour with rays, with a soft glow |
+
+**The best frame** (`python run.py cover <folder> --take 3`) is the way out when time is short or the clip's own picture is strong already. It is no designed cover. An older version of
+this page called it "half of the big channels use nothing else": that was counted on frames nobody had chosen, and it is taken back.
 
 What was learned while making the first two:
 - **The host from the uncut recording.** A finished clip is a narrow piece of the recording: his shoulders end at its edges, and a cut-out would end in the air.

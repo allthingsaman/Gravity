@@ -139,10 +139,14 @@ A vertical video gets **one** cover (no platform tests two), 9:16, laid out new:
    Take one with a feeling, eyes to the viewer and clean glasses. None there: run `cover` on the whole recording, or on another recording of the same day; the
    better frame is worth the minutes. Code misses a soft lamp shine on the glasses: look at the frame at full size.
 2. **Choose the way:** gaming or news = recipe A (the thing above, words in the middle, he below); a film = recipe B (a real still behind, he in
-   front, no words); the clip's own picture is strong, or he wants it quick = the best frame: `cover "<folder>" --take 3`. Say which and why in one line.
+   front, no words); one character is the whole story = recipe C, the graphic cover (`cover-glow-figure.json`, `cover-glow-words-above.json`): an official picture cut out on
+   one colour. What other creators' designed covers look like is counted in `knowledge/vertical.md`. Short of time = the best frame: `cover "<folder>" --take 3`.
+   Say which and why in one line.
+   **The glow** (`"glow"` on the figure) is his wish, "where it looks good", not on every cover: for ONE figure on a plain or dark ground that would sink into it. Build it with
+   and without, look at both at phone size, take it only when it helps. Never around his own face unless he asks, never with a real place behind, never white.
 3. **The pictures** as in step 3 above: the game's official ones, a film's real stills, his photos from the face bank. No face bank yet: the best frame of this
    very clip is fine for a cover. For a cut-out take it uncut from the recording: `cover "<folder>" --wide 9`, then `guard`, then `cut`.
-4. **Build:** copy `recipes/cover-*.json` into the folder, name the pictures, `build`, look, change. The face and the words stay between y 0.22 and 0.78 of the
+4. **Build:** copy one of `recipes/cover-*.json` into the folder, name the pictures, `build`, look, change. The face and the words stay between y 0.22 and 0.78 of the
    height. A line that is too wide gets smaller by itself and says so: fewer words are larger words. The guards hold here too.
 5. **Check and critic** as in step 5: `check <cover>.jpg --like gaming --about "<two sentences>"` (the title comes from the clip), a fresh `gravity-critic` with the job's path,
    `verdict`. The same mark: under 8.5 he does not see it; the best frame is then the honest answer, and it goes past the critic as well.
