@@ -10,7 +10,7 @@ idea"), **use the `make-thumbnail` skill** (`.claude/skills/make-thumbnail/SKILL
 title or a description ("write the titles", "a better title", "I don't like the title"): **the `write-titles` skill**. "A cover for this Short / Reel": the
 `make-thumbnail` skill too, its part about covers.
 
-Status: **0.8.1 (1 Jan 2027; GR-002 phases 1 to 5).** Works: reading what the video is about from the folder EditKaro left
+Status: **0.9.0 (1 Jan 2027; GR-002 phases 1 to 6).** Works: reading what the video is about from the folder EditKaro left
 (`video`), his face by feeling from that folder (`faces`), official stills of a film or show (`stills`), a channel's
 thumbnails by views (`channel`), cut-outs (`cut`), sharpening (`sharpen`), the picture model (`scene`, `blend`), his
 real head into a drawn scene (`headset`), the builder (`build`: a thumbnail from a recipe), the checks (`check`),
@@ -24,7 +24,10 @@ big model at a time on the whole computer (`memory.py`: always load a big model 
 `knowledge/vertical.md`; one cover for a clip, never promise views). Since 0.7.0: one picture (`one.py`, `"one_picture": true` in every new recipe: speckles, the light of the
 place, one grain; without the word a recipe builds dot for dot as before), `"ground"`, measured air (`air.py`), and which frame of him (`moment.py`). Since 0.8.0: the page to
 finish a thumbnail by hand (`page "<folder>"`; `page.py`, `hand.py`, `web/page/`; every picture on it comes from `compose.build` at a small size, never a second way of drawing;
-`shelf.py` keeps the layers; ports 8900 to 8909), his version is `<name>-by-hand.json` and no rule ever undoes what is in it, the layers `grey` and `strips`, `*word*`. Not
+`shelf.py` keeps the layers; ports 8900 to 8909), his version is `<name>-by-hand.json` and no rule ever undoes what is in it, the layers `grey` and `strips`, `*word*`. Since 0.9.0: only
+covers somebody made stand beside his (`channel <folder> --designed`, `designed.json`, `"designed_only"`; what they look like is counted in `knowledge/vertical.md`), and the
+graphic cover (`glow.py`: a layer's `"glow"`, a backdrop's `"colour"`, `recipes/cover-glow-*.json`, a slider on the page): only when a recipe or he asks, never with
+`"one_picture"`'s light, never white, never around his own face by itself. Not
 yet: the face bank from his posed clip, the gaming series layout, letters for Hindi words. The plans: tasks GR-001 and GR-002 in Vishwakarma-HQ.
 
 ## The owner's standing rules (always)

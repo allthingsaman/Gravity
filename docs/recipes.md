@@ -57,6 +57,11 @@ Every layer takes `"hide": true` (left out, but still in the recipe; words too) 
 | `level` | how bright (0.20 is dark) |
 | `blur`, `strength` | how soft the shapes are, how strong |
 | `spot` | a little light behind the main face: `at`, `size`, `floor` (how dark far away), `gain`. `null`: none |
+| `colour` | **the ground of a graphic cover:** one colour (red, green, blue, 0 to 255) with depth instead of a picture. With it only the next four keys and `brightness` count |
+| ... `at` | where it is brightest: behind the head, `[0.5, 0.36]` |
+| ... `rays`, `haze` | soft rays from that point, soft smoke (0.35 each; 0 = none) |
+| ... `dark` | how dark the frame's edges are (0.78) |
+| ... `seed` | another number = other rays and smoke; the same number always gives the same picture |
 
 ### picture: a real still, poster or prop
 | key | what it does |
@@ -72,7 +77,7 @@ Every layer takes `"hide": true` (left out, but still in the recipe; words too) 
 | `fade_left`, `fade_right`, `fade_top`, `fade_bottom` | melt that edge into what is under it (0.16 = over 16 % of the frame) |
 | `brightness`, `contrast`, `saturation` | 1 = as it is |
 | `toward_light` | lays the scene's colour over the picture's own (0.14 = a little), so two stills share one air |
-| `glow` | light coming out of the anchor point (a glowing eye): a list of `size` and `strength` |
+| `glow` | **a soft light around the figure**, for a graphic cover: below, "The glow". A list of `size` and `strength` is the older word for something else: light that comes out of the anchor point (a glowing eye) |
 | `has_face`, `who` | says a face is in it, for the checks |
 
 ### person: someone photographed apart (the owner)
@@ -89,6 +94,18 @@ Every layer takes `"hide": true` (left out, but still in the recipe; words too) 
 | `edge_light`, `edge_glow`, `wrap` | the thin light on the edge that faces the light (0.16: keep it low, a bright line looks like a sticker), its glow, the background's colour on the edges |
 | `shadow` | the soft dark shape behind the person (0.55 fits a dark scene). In a bright scene (a sky) set it low, about 0.10: there it looks like a dirty cloud |
 | `brightness`, `contrast`, `saturation`, `face_lift`, `face_crisp` | fine tuning; the usual values work for a dark scene |
+
+### The glow: a graphic cover only
+`"glow": true` on a `picture` or a `person` that has a `cutout`: a narrow strong light at its edge and a wide weak one behind it, drawn from the cut-out's own shape and laid under it.
+| key | what it does |
+|---|---|
+| `colour` | `"ground"` (the usual): the colour right around the figure, as a light. Or a colour of your own (red, green, blue): orange on blue, `[255, 168, 32]`. White and grey are refused: that looks like a sticker |
+| `strength` | 1 = as usual, 0.5 = half, up to 2. 0 = none |
+| `width` | how far it reaches: 1 = as usual, up to 2 |
+
+It is a drawing trick, as on a poster. So it is never there by itself, `check` mentions a glow on a thumbnail or around more than one figure, and with `"one_picture": true` the
+build stops with one sentence: in a picture that should look like one photo a light all around somebody gives it away. A graphic cover says `"one_picture": {"light": false, "finish": false}`
+(the clean edge of the hair stays). Around your own face only when you ask for it.
 
 ### light: a pool of light painted on what is there
 | key | what it does |
@@ -130,7 +147,7 @@ faces are too small on a phone.
 | `box` | the part of the frame they fill: left, top, right, bottom. Left out: the whole frame |
 | `lean` | how much the lines lean: 0 = straight, 0.06 = a little |
 | `gap`, `line` | how wide the line between them is (0.006), its colour (red, green, blue, 0 to 255) |
-| `rows` | `true`: under each other instead of side by side (for a cover) |
+| `rows` | `true`: under each other instead of side by side (for a cover). With a wide `gap` (0.15) and a red `line` the words stand on a band between two stills: the most common form of a film's cover |
 | `brightness`, `contrast`, `saturation` | for all of them; a strip's own number is stronger |
 
 ### Two photos that melt into each other
@@ -169,5 +186,7 @@ contrast, dark corners, a little grain. It has good usual values. To change one,
 
 For a cover:
 `recipes/cover-thing-words-face.json` (gaming: the thing above on its own ground, two lines of words, the host below) and `recipes/cover-still-and-face.json` (film: a still
-fills the frame, the host in front). On a cover the face and the words stay between 0.22 and 0.78 of the height, and words do not lean (`"tilt"` is 0 there). All of them have `"one_picture": true`; with it the numbers `side_shade`, `side_light` and `edge_light` count only
+fills the frame, the host in front). On a cover the face and the words stay between 0.22 and 0.78 of the height, and words do not lean (`"tilt"` is 0 there). 
+`recipes/cover-glow-figure.json` (the figure above, the words on his chest, red ground) and `recipes/cover-glow-words-above.json` (the words above, the figure below, blue ground, orange
+glow) are graphic covers: one official picture, cut out. Change `colour` to the game's or the film's own. All the others have `"one_picture": true`; with it the numbers `side_shade`, `side_light` and `edge_light` count only
 where the place has no clear light side.

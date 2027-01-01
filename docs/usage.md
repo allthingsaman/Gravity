@@ -21,6 +21,7 @@ the sources. Nothing of yours goes into this repo.
 | `stills "<film>" "<folder>"` | the film's official posters and stills as two numbered sheets (`--show` for a series, `--year 2026`) | 1 min |
 | `stills --get P7 S12 "<folder>"` | downloads poster 7 and still 12 in full size | seconds |
 | `channel "<videos page link>" <folder>` | a channel's thumbnails, the most watched first. A link to its Shorts page (`.../shorts`): the covers of its vertical videos | 1 min |
+| `channel <that folder> --designed 2 5 6` | which covers on the sheets somebody made (the numbers on the sheets, or the files' names; `--designed` alone: none). Most covers of Shorts are only a frame of the clip, some with a caption on it: those never stand beside yours | 1 s |
 | `trends "<film or game>" "<folder>"` | what India talks about this week, for the trend thumbnail: memes about the video's own subject in the news, the gaming videos trending on YouTube in India, new memes, the top searches; saved as `trends.md` (`--no-gaming` leaves the gaming list out). It sends only the subject you type | 10 s |
 | `guard <photo> <photo> ...` | before a photo is used: is the face sharp, does a hand blur, is the head whole, how far down does the photo go? (`--cutout <its cut-out>`) | 2 s |
 | `cut <picture>` | the person or thing cut out: `<name>-cut.png`, and `<name>-cut-see.jpg` to check the edges. **Cut first, enlarge after:** give it the first, small picture. It says so when a picture was enlarged already, and when a piece of the head is gone | 30-60 s |
@@ -74,6 +75,7 @@ the sources. Nothing of yours goes into this repo.
 | `headset` | the parts of the clean join (below, "A real head in a drawn scene"). They are on since 0.4.0; all `false` and `"colour": 0.75` = the picture of 0.3.0, dot for dot |
 | `keys_file`, `key_names` | a file with your keys and the names to look for in it |
 | `references` | the folder of other channels' thumbnails and covers for the check |
+| `designed_only` | `true`: beside a cover of yours stand only covers somebody made (`channel <folder> --designed`); none named yet = none is shown, and `check` says so. `false`: every collected cover, frames of a clip too |
 | `clips` | the folder where ClipKaro puts your finished clips: `cover` lists them. It is only read |
 | `covers` | where covers are made, a folder for each clip (empty: Gravity's cache folder) |
 | `face_bank` | the folder of your posed expressions |
@@ -175,7 +177,8 @@ One cut needs about 7 GB of memory: a second one waits until the first is done.
 ## Finish it by hand
 `python run.py page "<the thumbnail's folder>"` prints one address. Click it. Nobody else can open it: it works only on this computer, and nothing is sent anywhere.
 - **Choose a piece:** click it in the picture, or its name under the picture. **Move it:** drag. **Size:** the mouse wheel, or pull a corner.
-- **Lighter or darker:** the slider under the picture. **Words:** click them and type; click one word to give it another colour; `T+` adds a line.
+- **Lighter or darker:** the slider under the picture. **A glow:** the second slider, for a person or thing that was cut out, on a graphic cover (double-click: none); while you hold it the
+  frame around the piece goes away. In a picture that should look like one photo it says why not. **Words:** click them and type; click one word to give it another colour; `T+` adds a line.
 - **The keys:** arrows move (with Shift more), `+` and `-` the size, `M` mirrors, `H` hides, `[` and `]` one step back or to the front, `Ctrl+Z` / `Ctrl+Y`
   undo and redo, `Ctrl+S` saves, `Esc` lets go. The `?` at the top shows this list.
 - **Beside it** you always see it at phone size between other channels' thumbnails; a cover also as it is cut on your page (3:4), in a feed (4:5) and as a square.
@@ -195,7 +198,8 @@ Say **"a cover for this Short"**, or by hand:
    them. Sorted by code: sharp, a strong feeling, open eyes, a large face. Without a face in the clip: the sharpest and most colourful ones.
    Beside each frame it says what weakens it: **eyes aside** or **eyes down**, **glasses mirror** (a bright screen in the glasses), **mid-word** (the mouth is
    open as in a word, without a smile), **hand blurred** (a hand that waved; **hand soft**: look at it). "eyes to us" is the good one. Nothing beside a frame: code could not say. A whole recording works too, and often has a better one.
-2. The frame itself: `cover "<folder>" --take 3`. Or a designed one: copy `recipes/cover-thing-words-face.json` (gaming) or `recipes/cover-still-and-face.json` (film)
+2. The frame itself: `cover "<folder>" --take 3`. Or a designed one: copy `recipes/cover-thing-words-face.json` (gaming), `recipes/cover-still-and-face.json` (film)
+   or a graphic cover, one character on one colour with a soft glow (`recipes/cover-glow-figure.json`, `recipes/cover-glow-words-above.json`),
    into the folder, put the pictures beside it, `python run.py build "<folder>/<name>.json"`: `cover-<name>.jpg`.
 3. `python run.py check "<folder>/cover-<name>.jpg" --like gaming`: on a channel's page among others (3:4), in a search (9:16), cut to 4:5 and to a square, in grey,
    tiny. It says when a cut takes a word or a piece of the face away, when a word runs out of the frame, when letters are too small, and how much air there is:

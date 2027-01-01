@@ -11,7 +11,7 @@ You put all three into YouTube's own test, and the audience decides.
 It is part of the Vishwakarma family of creator tools. A video edited there hands over what it already understood
 (the title, the main point, who is in it, your expressions), so you explain nothing twice.
 
-## What it does today (0.8.1)
+## What it does today (0.9.0)
 
 - **Knows the video:** reads the edit's folder: the title, the main point, the mood, the strongest lines, every
   film and character named.
@@ -42,7 +42,9 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
   instead of a weak picture.
 - **A cover for a Short or Reel:** laid out new in 9:16, never a thumbnail squeezed. It takes the finished clip, finds its best frames (sharp, a
   strong feeling, eyes to the viewer, no screen in the glasses), and makes the frame itself or a designed cover, with your face and the words where no app cuts them off. The check
-  shows it on a channel's page, in a search and as a square.
+  shows it on a channel's page, in a search and as a square, between covers that somebody really made.
+- **A graphic cover, where it suits:** one character cut out on one colour with rays, and a soft light around the figure, like a poster. It is never there by itself: a recipe
+  asks for it, or you move a slider. Never white, never in a picture that should look like one photo.
 - **A picture model on your graphics card** (4 GB is enough) for what no real picture can give: a place, smoke, a
   prop. Nothing is sent anywhere.
 - **The trend of the week:** what India talks about right now (memes about the video's own film or game, the
@@ -66,7 +68,8 @@ It is part of the Vishwakarma family of creator tools. A video edited there hand
 - Your own face: only from your own photos, as they are. The face bank from a posed clip is not built yet.
 - Nobody has measured that a cover brings a Short or Reel more views: it makes your page look good, no more is promised. Instagram takes only a
   frame of the video, not a designed picture.
-- No page to finish a thumbnail by hand, no series layout for games and live streams.
+- A glow makes a figure stand out. Nobody has measured that it brings views either: of 99 designed covers we counted, 22 have a light or a line around the figure.
+- No series layout for games and live streams.
 
 ## Start
 

@@ -158,3 +158,21 @@ line of light). So the page asks the real builder for a small picture after ever
 the small picture, so it is left out there) and half a dot at the letters' edges.
 
 **The address:** ports 8900 to 8909, because EditKaro's own pages use 8700 and up. A fixed key, this computer only, and only pictures from the opened recipe's folder.
+
+## Designed covers and the glow (1 January 2027)
+The covers we had compared with were mostly no covers: of 70 collected ones only seven were made by somebody, the rest were frames of the clip. So they were collected again.
+
+| Question | Found | Decided |
+|---|---|---|
+| Can code tell a designed cover from a frame | not reliably: a frame can have a caption, a title bar or a webcam in it, a designed cover can be one photo with a word | a person (or Claude) looks at the numbered sheets and names them: `channel <folder> --designed`. Nobody looked = it does not count |
+| How many big channels make one | of the 8 newest Shorts of about 100 large channels nearly all were frames; most designed ones came from smaller channels found through search pages | 99 in all, at most 10 of one channel; about 2,800 covers looked through |
+| How they look | counted cover by cover: [knowledge/vertical.md](../knowledge/vertical.md) | words above the face for games, a band between two pictures for films |
+| A light around the figure | 22 of 99: 8 in a colour, 14 a pale thin line. 20 of the 22 for games, 17 from two channels | a choice, never the rule; never pale |
+
+**How the glow is drawn.** One soft light looks either like a hard line (narrow) or like fog (wide). Two together read as light: a narrow one, 0.75 % of the shorter side, strong; and a wide
+one, 5 %, weak. Both come from the cut-out's own shape, so they follow every curl, and both lie under the figure, so nothing of it changes. The colour is taken from the ground right
+around the figure and made as bright as it goes; a grey ground takes the scene's light. Time: under one second of an 18 second build at 2160 x 3840.
+
+**Why not together with "one picture".** That part measures the light of the place and puts it on one side of a person. A light from all sides says the opposite. One of the two must go.
+
+**Why the ground is a `backdrop` and no new kind:** everything that works on a background (the page, the order of the layers, brightness) works on it too.

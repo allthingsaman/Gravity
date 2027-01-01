@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0 (1 Jan 2027): real covers as the measure, and the glow (GR-002, phase 6)
+
+He looked at the covers of other channels beside ours and saw it at once: they were no covers, only frames of their clips.
+- **Only covers somebody made stand beside yours,** in `check` and on the page: `channel <folder> --designed 2 5 6` names them by the numbers on the sheets. Nobody named any:
+  none is shown, and `check` says so. A frame never stands in. The way back: `"designed_only": false`.
+- **99 designed covers were collected and counted** (46 for games, 53 for films, nearly all Indian): where the words stand, how many, how large, how large the face, which ground, how many
+  have a light around the figure ([knowledge/vertical.md](knowledge/vertical.md)). The old sentence "the best frame is an honest answer, half of the big channels use nothing else" is
+  taken back: it was counted on frames.
+- **The glow,** his wish, "where it looks good": `"glow"` on a figure that is cut out, in the ground's colour or one of your own, with its strength and width. And a ground for it:
+  a backdrop's `"colour"`, one colour with rays, smoke and dark edges. Two starting points: `cover-glow-figure.json`, `cover-glow-words-above.json`. A slider on the page.
+- **Never by itself:** a recipe that does not name it builds as before, dot for dot (held against 22 real recipes, pictures and facts, and by tests). With `"one_picture"`'s light it is
+  refused in one sentence; white and grey are refused; `check` mentions it on a thumbnail or around more than one figure. The critic knows that it belongs to a graphic cover and is
+  still a fault in front of a real place.
+
 ## 0.8.1 (1 Jan 2027): he sees it from 8.5 on
 
 - **`"min_score"` is 8.5** (his word; before: 9.5). 9.5 stays the goal: `verdict` asks for the mark and what is missing beside every picture under it. A "must", a
