@@ -57,6 +57,8 @@ frame says nothing about covers. That shows habits, not what wins: nobody has me
 | Letters | English 36, Hindi in English letters 5, Hindi letters 3 | English 20, Hindi in English letters 14, Hindi letters 19 |
 
 What that says, and what it does not:
+- **Few makers stand behind these numbers.** 38 of the 46 covers for games come from four channels, 36 of the 53 for films from four others. 16 of the 23 games with the words on
+  top are from two channels; so are 17 of the 25 films with two pictures and a band. Read the lines below as "this is done", not as "everybody does it".
 - **Games: the words above, the host or the character below, a strong face.** His face sits lower than on a film's cover, because the words have the top.
 - **Films: a picture above, the words as a band in the middle, a second picture below.** Or one large face with the title under it.
 - **Few words are the habit, not a law.** 64 of the 97 covers with words have 1 to 4. The ones with a sentence look full at phone size.
