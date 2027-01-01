@@ -1,4 +1,5 @@
-"""The mark: under `"min_score": 9.5` a thumbnail is not shown to the owner (31 Dec 2026: "95 % same ... ratings 9.5 out of 10").
+"""The mark: under `"min_score": 8.5` a thumbnail is not shown to the owner (his word, 1 Jan 2027; before that 9.5). 9.5 stays the GOAL: what is
+shown under it comes with its mark and what is missing. The critic is never told the mark for showing, so it has no reason to round up.
 
 `check --about` writes the critic's job: what the video is about, the check sheet, the likeness sheets, never the maker's reasons.
 The critic writes critic.json. Then this file says for every thumbnail one of three things:
@@ -15,6 +16,7 @@ from pathlib import Path
 from . import config, gate, guards, ideas
 
 JOB = 'critic-job.json'
+GOAL = 9.5                    # what every thumbnail aims at; settings "min_score" only says from where on he sees it
 BAD = {'must': 0, 'should': 1, 'could': 2}
 TEXT = """You are the gravity-critic helper: your instructions are in {agent}.
 
@@ -116,7 +118,7 @@ def judge(folder, say=print):
     """Reads critic.json and the gate's answers. Returns {thumbnail: {'do': 'show' | 'fix' | 'hold' | 'wait', ...}}."""
     folder = Path(folder)
     s, j = config.settings(), _load(folder / JOB)
-    least, most = float(s.get('min_score', 9.5)), int(s.get('max_fix_rounds', 3))
+    least, most = float(s.get('min_score', 8.5)), int(s.get('max_fix_rounds', 3))
     if not j:
         raise SystemExit(f'No critic\'s job in {folder} yet: python run.py check <thumbnails> --title "..." --about "..."')
     critic = _load(folder / 'critic.json')
@@ -142,7 +144,8 @@ def judge(folder, say=print):
         do = 'show' if good else 'fix' if fixes < most else 'hold'
         out[name] = {'do': do, 'score': score, 'best': best, 'fix_rounds': fixes, 'missing': lacks}
         if do == 'show':
-            say(f'{name}: SHOW it. {score:g} of 10 (the mark is {least:g}).' + (' Still open: ' + '; '.join(w for _, w, _ in lacks[:3]) if lacks else ''))
+            say(f'{name}: SHOW it. {score:g} of 10 (the mark is {least:g}).' + (' Still open: ' + '; '.join(w for _, w, _ in lacks[:3]) if lacks else '')
+                + (f' Tell him the mark and what is missing for {GOAL:g}.' if 0 < least <= score < GOAL else ''))
         elif do == 'fix':
             say(f'{name}: {score:g} of 10, the mark is {least:g}. Not shown. Fix round {fixes + 1} of {most}:')
             for b, what, fix in lacks[:5] or [('should', 'nothing named: ask the critic what a 9.5 would need', '')]:

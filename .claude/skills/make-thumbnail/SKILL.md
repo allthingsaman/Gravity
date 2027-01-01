@@ -114,12 +114,12 @@ video, and look for the trend fresh every time (`knowledge/trends.md`): a trend 
   `check.jpg`: the phone-size one among the others first. Fix every `LOOK` line or know why it is fine.
 - Start a fresh `gravity-critic` helper with the path of `critic-job.txt` and **not one word more**: never the idea, never your
   reasons, never "I fixed the jaw".
-- `python run.py verdict "<folder>"` says for each: **show**, **fix** (what, the worst first) or **hold**. The mark is 9.5
-  (settings `"min_score"`). Fix, build, gate, check again, a fresh critic: at most 3 rounds (`"max_fix_rounds"`). A round that only
+- `python run.py verdict "<folder>"` says for each: **show**, **fix** (what, the worst first) or **hold**. He sees it
+  from 8.5 on (settings `"min_score"`, his word of 1 Jan 2027); 9.5 stays the goal. Fix, build, gate, check again, a fresh critic: at most 3 rounds (`"max_fix_rounds"`). A round that only
   moves a number is wasted: when the critic names the idea, take another idea.
 
 ## Step 6: show him
-- **Only what `verdict` says to show.** On hold: no picture, one plain message with the best mark it reached and what is missing. He may
+- **Only what `verdict` says to show,** each with its mark and, under 9.5, what is missing. On hold: no picture, one plain message with the best mark it reached and what is missing. He may
   ask to see it anyway.
 - The ones that passed with their full paths, each also built with `--no-words`. For each: the idea in one sentence, the critic's
   mark, and **what is weak**, honestly. Say which one you would pick and why.
@@ -145,7 +145,7 @@ A vertical video gets **one** cover (no platform tests two), 9:16, laid out new:
 4. **Build:** copy `recipes/cover-*.json` into the folder, name the pictures, `build`, look, change. The face and the words stay between y 0.22 and 0.78 of the
    height. A line that is too wide gets smaller by itself and says so: fewer words are larger words. The guards hold here too.
 5. **Check and critic** as in step 5: `check <cover>.jpg --like gaming --about "<two sentences>"` (the title comes from the clip), a fresh `gravity-critic` with the job's path,
-   `verdict`. The same mark: under 9.5 he does not see it; the best frame is then the honest answer, and it goes past the critic as well.
+   `verdict`. The same mark: under 8.5 he does not see it; the best frame is then the honest answer, and it goes past the critic as well.
 6. **Tell him how it gets there:** in PostKaro at the clip, "Upload image", for YouTube and Facebook. Instagram takes only a frame of the video: name the second of the best one.
    Never promise views: nobody has measured that covers bring any.
 

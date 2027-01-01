@@ -98,7 +98,7 @@ The first thumbnails where Gravity made its own picture instead of laying found 
 - The mouth was shut in a scene of shock: the feeling of the face must fit the scene. The laptop cannot do this yet without
   losing the face: the trial night of GR-002 measures the ways.
 - "There is no meaning of just generating random thumbnail": research and a plan first, then build.
-- The mark to reach is 9.5, and the critic must judge whether the thumbnail suits the video.
+- The mark to reach is 9.5, and the critic must judge whether the thumbnail suits the video. He sees it from 8.5 on (1 Jan 2027).
 
 **What I learned making them**
 - Words that describe the face make it worse ("stubble" drew a beard): say what changes, never what he looks like.

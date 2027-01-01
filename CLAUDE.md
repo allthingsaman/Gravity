@@ -10,14 +10,14 @@ idea"), **use the `make-thumbnail` skill** (`.claude/skills/make-thumbnail/SKILL
 title or a description ("write the titles", "a better title", "I don't like the title"): **the `write-titles` skill**. "A cover for this Short / Reel": the
 `make-thumbnail` skill too, its part about covers.
 
-Status: **0.8.0 (1 Jan 2027; GR-002 phases 1 to 5).** Works: reading what the video is about from the folder EditKaro left
+Status: **0.8.1 (1 Jan 2027; GR-002 phases 1 to 5).** Works: reading what the video is about from the folder EditKaro left
 (`video`), his face by feeling from that folder (`faces`), official stills of a film or show (`stills`), a channel's
 thumbnails by views (`channel`), cut-outs (`cut`), sharpening (`sharpen`), the picture model (`scene`, `blend`), his
 real head into a drawn scene (`headset`), the builder (`build`: a thumbnail from a recipe), the checks (`check`),
 the blind critic (`gravity-critic`), the trends of the week (`trends`), three titles and a description with their checks and
 a page to copy from (`texts`, GR-001 phase 4). Since 0.4.0: the page of ideas before any picture (`idea`), official pictures of a game's
 characters and places (`faces --game`), a feeling on a character's real picture (`feel`), better small pictures (`lift`), a head lit like the
-body (`headset`), the gate for known faces (`gate`), the critic's mark of 9.5 (`verdict`) and the test's result asked for once (`result`). Since 0.5.0:
+body (`headset`), the gate for known faces (`gate`), the critic's mark (`verdict`: shown from 8.5 on, 9.5 is the goal) and the test's result asked for once (`result`). Since 0.5.0:
 the guards against broken faces (`guards.py`, in every `build`; `guard` before a photo is used), cut first and enlarge after (`cut`, `sharpen`), one
 big model at a time on the whole computer (`memory.py`: always load a big model through it, also in tests). Since 0.6.0: covers for Shorts and Reels
 (`cover`, `"shape": "vertical"`; `shape.py` is the one place that knows which shape a picture has: ask it, never write 1280 or 16:9 anywhere else;
@@ -58,7 +58,7 @@ Every thumbnail follows `knowledge/designer-rules.md`, after his own wishes in `
   rides a trend of the moment in India. He puts all three into YouTube's test. What works for the audience
   decides, not what he or Claude likes: follow what is working, and say so when his own taste goes against it
   (he asked for that guidance: his own thumbnails were cluttered with hooks).
-- **Judged at phone size among other thumbnails,** then by a fresh blind critic, before he sees it. Under 9.5 it is not shown: one plain
+- **Judged at phone size among other thumbnails,** then by a fresh blind critic, before he sees it. Under 8.5 it is not shown: one plain
   message with the best mark and what is missing (`verdict`). Say honestly what is weak; never praise your own picture.
 - **His verdict and the test's result go into `knowledge/lessons.md`** every time, so the same mistake is not made
   twice. A new rule for everyone needs his yes (rule 2). `python run.py result` at the start of a thumbnail job names whose YouTube test to ask about, each once.

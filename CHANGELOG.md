@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 (1 Jan 2027): he sees it from 8.5 on
+
+- **`"min_score"` is 8.5** (his word; before: 9.5). 9.5 stays the goal: `verdict` asks for the mark and what is missing beside every picture under it. A "must", a
+  picture for another video or an unproved face still keeps it back. The critic is not told the mark for showing. The way back: `"min_score": 9.5`.
+
 ## 0.8.0 (1 Jan 2027): finish it by hand (GR-002, phase 5b)
 
 The best pictures got 8 to 8.5 of 10, and he could change nothing himself.

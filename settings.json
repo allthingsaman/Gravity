@@ -10,7 +10,7 @@
   "keep_hands": true,
   "cut_way": "auto",
   "sharpen_real": 0.45,
-  "min_score": 9.5,
+  "min_score": 8.5,
   "max_fix_rounds": 3,
   "move_faces": true,
   "lift": true,

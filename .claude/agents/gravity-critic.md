@@ -97,5 +97,5 @@ Use the files' exact names. The score is out of 10, against what professional ch
 - **9 = a professional channel would upload it as it is;**
 - 9.5 = and you would click it first of all on the sheet, and nothing in it gives away how it was made.
 Any "must", or a no to one of the first two questions: under 7. Don't round up to be kind, and don't hold back a 9.5 that is
-earned: under 9.5 the owner does not see the picture, so for everything below it name what is missing for it, concretely.
+earned: 9.5 is the goal, so for everything below it name what is missing for it, concretely.
 Then answer in two lines: the stronger one and the one change that helps most.

@@ -79,6 +79,18 @@ class Mark(unittest.TestCase):
         self.assertIn('8.5 of 10', self.said[-1])
         self.assertIn('two things fight', self.said[-1])
 
+    def test_from_the_mark_on_he_sees_it_with_what_is_missing_for_the_goal(self):
+        with mock.patch.object(config, 'settings', return_value={'max_fix_rounds': 2, 'gate': False}):            # no setting: 8.5
+            face = {'kind': 'flat', 'how_bad': 'should', 'what': 'the face is calm', 'fix': 'a livelier photo'}
+            self.assertEqual(self.critic(t('thumbnail-a.jpg', 8.4, [face]))['thumbnail-a.jpg']['do'], 'fix')
+            self.assertEqual(self.critic(t('thumbnail-a.jpg', 8.5, [face]))['thumbnail-a.jpg']['do'], 'show')
+            self.assertIn('the face is calm', self.said[-1])
+            self.assertIn('missing for 9.5', self.said[-1])
+            self.critic(t('thumbnail-a.jpg', 9.5))
+            self.assertNotIn('missing for', self.said[-1])
+            self.assertEqual(self.critic(t('thumbnail-a.jpg', 9, [dict(face, how_bad='must')]))['thumbnail-a.jpg']['do'], 'fix')
+        self.assertNotIn('8.5', (config.ROOT / '.claude' / 'agents' / 'gravity-critic.md').read_text(encoding='utf-8'))    # a critic that knows it rounds up
+
     def test_the_way_back_shows_everything(self):
         with mock.patch.object(config, 'settings', return_value={'min_score': 0, 'gate': False}):
             self.assertEqual(self.critic(t('thumbnail-a.jpg', 5, suits=False))['thumbnail-a.jpg']['do'], 'show')

@@ -62,7 +62,7 @@ the sources. Nothing of yours goes into this repo.
 | `keep_hands` | `true`: the smoothing of skin and cloth leaves hands alone, and a photo that is soft already gets none. `false`: as in 0.4.0, dot for dot |
 | `cut_way` | `"auto"`: one look; the closer look too when the head seems bitten, and the better one stays. `"once"`: as in 0.4.0. `"closer"`, `"second"` (with `tools.cutout_model_2`) |
 | `sharpen_real` | how much of a picture's own skin and grain `sharpen` keeps: `0.45`; `0` = as in 0.4.0 |
-| `min_score` | the mark a thumbnail needs from the critic before it is shown: `9.5`; `0` = everything is shown |
+| `min_score` | the mark a thumbnail needs from the critic before it is shown: `8.5`, with its mark and what is missing beside it (the goal stays 9.5); `0` = everything is shown |
 | `max_fix_rounds` | how often it is fixed and looked at again before it is held back: `3` |
 | `move_faces` | `false`: `feel` takes only real pictures |
 | `lift` | `false`: `lift` is off; `sharpen` enlarges as before |
@@ -212,7 +212,7 @@ that a cover brings views; it makes your page look good. More: [knowledge/vertic
    100: dropped.
 3. `check --about`: the critic gets the video's title, two sentences and the sheets, never the maker's reasons. He says first
    whether the thumbnail suits this video and keeps its promise, then gives a mark. 9 = a professional channel would upload it.
-4. `verdict`: 9.5 and no "must" = it is shown. Else it is fixed and looked at again, at most three times. Then one plain message: the
+4. `verdict`: 8.5 or more and no "must" = it is shown, with its mark and what is missing for 9.5. Else it is fixed and looked at again, at most three times. Then one plain message: the
    best mark, and what is missing. You can always ask to see it.
 
 A strict mark means that some videos end with fewer than three thumbnails, or none, and the message says why.
