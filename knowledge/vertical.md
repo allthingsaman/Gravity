@@ -2,6 +2,10 @@
 
 Researched on 31 December 2026, the designed covers counted on 1 January 2027. Check the first table again every few months: the platforms change it without telling.
 
+> **On hold (1 January 2027): the counted covers below are no model.** The owner looked at them: most look made by a picture model. What was counted from them (where
+> the words stand, how large the face is, the glow) says what such covers do, not what makes people click. Don't copy it and don't put these covers beside a new one.
+> New examples come from him; then this page is written again.
+
 ## Honest first
 **There is no measured proof that a cover changes how often a Short or a Reel is watched.** Most views come from the feed, where the video simply
 starts and no cover is shown. A cover helps where people choose: on the channel's page, in a search, in the grid of a profile. It makes the

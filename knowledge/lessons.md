@@ -125,3 +125,8 @@ One row per video: what was written, his words, what the test said. Rules: [pack
 **What came of it**
 - A summary is no title. One moment is.
 - Hinglish hook, English description (his wish, 28 Dec).
+
+## Look at what you compare with (1 January 2027)
+Three rounds of covers were judged beside 99 covers that somebody had "designed". Most of them looked made by a picture model. Whoever measures against bad work makes
+worse work: the marks of that day (7.0 to 8.6) say nothing. **Before anything stands beside a thumbnail, ask of it: is it real work, would a person who knows good
+thumbnails be proud of it? If not, it goes.** Only examples the owner named, or that he said yes to, count.
