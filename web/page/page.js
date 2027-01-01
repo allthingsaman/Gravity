@@ -257,7 +257,7 @@ function beside(high) {
   const mine = D.tall ? 1 : Math.floor(n / 2) - (cols === 2 ? 1 : 0), all = [];
   for (let i = 0, o = 0; i < n; i++) all.push(el('img', i === mine ? {className: 'mine', src: phone || '', alt: 'Yours'} : {src: `/beside/${D.tall ? 'tall' : 'wide'}/${o++}.jpg`, alt: ''}));
   const grid = el('div', {className: 'grid', style: `grid-template-columns:repeat(${cols},max-content)`}, ...all);
-  const parts = [el('div', {}, el('p', {textContent: D.real ? 'On a phone, among other channels' : 'On a phone (no other channels\' pictures here yet)'}), grid)];
+  const parts = [el('div', {}, el('p', {textContent: D.real ? 'On a phone, among other channels' : D.tall ? 'On a phone (no designed covers of other channels here yet)' : 'On a phone (no other channels\' pictures here yet)'}), grid)];
   if (D.tall) parts.push(el('div', {className: 'cuts'}, ...[['3:4', 'Your page, 3:4', 173], ['4:5', 'A feed, 4:5', 163], ['1:1', 'Square', 130]].flatMap(([c, say, h]) => [el('p', {textContent: say}), el('img', {id: 'cut' + c, alt: say, src: cut[c] || 'data:,', style: `width:130px;height:${h}px`})])));
   box.replaceChildren(...parts);
 }

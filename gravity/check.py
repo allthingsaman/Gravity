@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import air, alike, config, guards, shape
+from . import air, alike, channel, config, guards, shape
 from .pictures import faces, read, write
 
 
@@ -28,12 +28,19 @@ def _same(a, b):
     return float(np.abs(a - b).mean()) < SAME
 
 
-def _neighbours(n, seed, like=None, tall=False, never=()):
-    """Thumbnails of other channels to stand between. `like`: only those whose folder's name has this word
-    ("movies", "gaming"), so a film review stands between film thumbnails. `tall`: covers (the folders "covers").
-    `never`: the pictures being judged; the same picture beside itself would say nothing."""
+def beside(tall=False):
+    """The pictures of other channels that may stand beside ours, and how many covers stay out because nobody has said that somebody made them (a frame the
+    platform took from a clip says nothing about covers). Settings "designed_only": false = every collected one, as before 0.9.0."""
     ref = config.settings().get('references') or ''
     files = sorted(p for p in Path(ref).rglob('*.jpg') if p.parent.name == ('covers' if tall else 'thumbs')) if ref and Path(ref).exists() else []
+    return channel.real_covers(files) if tall and config.settings().get('designed_only', True) else (files, 0)
+
+
+def _neighbours(n, seed, like=None, tall=False, never=()):
+    """Thumbnails of other channels to stand between. `like`: only those whose folder's name has this word
+    ("movies", "gaming"), so a film review stands between film thumbnails. `tall`: covers (the folders "covers"), the designed ones.
+    `never`: the pictures being judged; the same picture beside itself would say nothing."""
+    files, _ = beside(tall)
     if like:
         files = [p for p in files if like.lower() in p.parent.parent.name.lower()] or files
     random.Random(seed).shuffle(files)
@@ -183,7 +190,10 @@ def _one(p, img, made, title, report, real, tall=False):
         print(f'  {"ok  " if ok else "LOOK"} {what}: {val}')
     guards.tell(broken)
     if not real:
-        print('  (no ' + ('covers' if tall else 'thumbnails') + ' of other channels to stand between: set "references" in settings.local.json'
+        out = beside(tall)[1]
+        print(f'  (no designed covers of other channels to stand between: {out} are collected, and nobody has said which ones somebody made. Look at their sheets, then: '
+              'python run.py channel "<their folder>" --designed 2 5 6)' if out else
+              '  (no ' + ('covers' if tall else 'thumbnails') + ' of other channels to stand between: set "references" in settings.local.json'
               + (', then: python run.py channel <a channel\'s Shorts page> <folder>)' if tall else ')'))
 
 

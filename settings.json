@@ -7,6 +7,7 @@
   "gate": true,
   "guards": true,
   "one_picture": true,
+  "designed_only": true,
   "keep_hands": true,
   "cut_way": "auto",
   "sharpen_real": 0.45,

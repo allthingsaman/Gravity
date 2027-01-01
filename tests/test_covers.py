@@ -319,10 +319,59 @@ class Neighbours(Guarded):
             channel.fetch('https://example.org/@ram/videos', self.dir / 'gaming-ram', 5)
             self.assertTrue((self.dir / 'gaming-ram' / 'thumbs' / 'aaa.jpg').exists())
         self.assertEqual(read(self.dir / 'gaming-ram' / 'sheet-1.jpg').shape[1], 1920)
+        channel.mark(self.dir / 'gaming-ram', [1, 2], lambda *_: None)
         with mock.patch.object(config, 'settings', return_value=dict(config.settings(), references=str(self.dir))):
             tall, real = check._neighbours(3, 1, 'gaming', tall=True)
             self.assertEqual((real, tall[0].shape, int(tall[0].mean())), (True, (568, 320, 3), 77))
             self.assertEqual(check._neighbours(3, 1, 'gaming')[0][0].shape, (180, 320, 3))
+
+
+class Designed(Command):
+    """Only covers somebody made stand beside ours; a frame the platform took from a clip never does."""
+    def setUp(self):
+        super().setUp()
+        for folder, names in (('gaming-ram', 'abcd'), ('movies-sita', 'ef')):
+            for n, name in enumerate(names):
+                write(self.dir / folder / 'covers' / f'{name}.jpg', np.full((96, 54, 3), 40 + 20 * n, np.uint8))
+        write(self.dir / 'gaming-ram' / 'thumbs' / 't.jpg', np.full((90, 160, 3), 200, np.uint8))
+        self.settings = mock.patch.object(config, 'settings', return_value=dict(config.settings(), references=str(self.dir), gate=False, designed_only=True))
+        self.settings.start()
+        self.addCleanup(mock.patch.stopall)
+
+    def seen(self, n=4, **more):
+        pics, real = check._neighbours(n, 1, tall=True, **more)
+        return sorted(int(p.mean()) for p in pics), real
+
+    def test_nobody_looked_yet_then_none_stands_there_and_it_is_said(self):
+        self.assertEqual(self.seen(), ([40] * 4, False))                                          # empty places
+        write(self.dir / 'mine' / 'cover-lanka.jpg', np.random.default_rng(3).integers(0, 255, (960, 540, 3), np.uint8))
+        code, said = self.run_('check', self.dir / 'mine' / 'cover-lanka.jpg')
+        self.assertIn('6 are collected, and nobody has said which ones somebody made', said)
+        self.assertTrue(check._neighbours(1, 1)[1])                                               # thumbnails of long videos are made by somebody: as before
+
+    def test_only_the_ones_that_were_named(self):
+        code, said = self.run_('channel', self.dir / 'gaming-ram', '--designed', 2, 'd.jpg')      # without a sheet: in the order of their names
+        self.assertIn('2 of 4 covers are designed', said)
+        self.assertEqual(self.seen(), ([40, 40, 60, 100], True))
+        self.assertEqual(self.seen(2, like='gaming'), ([60, 100], True))
+        self.assertEqual(self.seen(2, like='movies'), ([60, 100], True))                          # none of a film is designed: rather another kind than a snapshot
+        self.run_('channel', self.dir / 'gaming-ram', '--designed')
+        self.assertFalse(self.seen()[1])
+        self.assertEqual(channel.marks(self.dir / 'gaming-ram' / 'covers'), {'designed': [], 'looked_at': ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg']})
+
+    def test_the_numbers_are_those_of_the_sheet(self):
+        rows = [{'n': n, 'id': i} for n, i in enumerate('dacb', 1)]                                # the most watched first
+        (self.dir / 'gaming-ram' / 'videos.json').write_text(json.dumps(rows), encoding='utf-8')
+        channel.mark(self.dir / 'gaming-ram', [1, 3], lambda *_: None)
+        self.assertEqual(channel.marks(self.dir / 'gaming-ram' / 'covers')['designed'], ['c.jpg', 'd.jpg'])
+        for wrong in (lambda: channel.mark(self.dir / 'gaming-ram', [9]), lambda: channel.mark(self.dir / 'mine', [1]), lambda: self.run_('channel', self.dir)):
+            with self.assertRaises(SystemExit):
+                wrong()
+
+    def test_the_way_back_shows_every_collected_one(self):
+        config.settings()['designed_only'] = False
+        pics, real = check._neighbours(6, 1, tall=True)
+        self.assertEqual((sorted(int(p.mean()) for p in pics), real), ([40, 40, 60, 60, 80, 100], True))
 
 
 class Told(unittest.TestCase):

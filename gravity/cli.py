@@ -14,6 +14,7 @@ HELP = """Gravity: thumbnails made on your own computer, from real pictures, and
   python run.py stills "<film or show>" <folder> [--show] [--year 2026]   official posters and stills, as sheets
   python run.py stills --get P7 S12 <folder>               download the chosen ones in full size
   python run.py channel <link to a channel's videos page> <folder>   what works there: its thumbnails by views
+  python run.py channel <that folder> --designed 2 5 6    which covers on its sheets somebody made: only those stand beside yours (the rest are frames of a clip)
   python run.py trends ["<film or game of the video>"] [<folder>] [--no-gaming]   what India talks about this week, for the trend thumbnail
   python run.py cut <picture> [<out.png>] [--way closer]   cut a person or a thing out of its background (cut first, enlarge after)
   python run.py cut <picture> --ways                       the same picture cut in every way there is, side by side
@@ -108,10 +109,15 @@ def main(argv=None):
                 raise SystemExit('Like this: python run.py stills "<film or show>" <folder>')
             stills.find(a.names[0], a.names[1], a.show, a.year)
     elif cmd == 'channel':
-        p.add_argument('url'); p.add_argument('out'); p.add_argument('--most', type=int, default=36)
+        p.add_argument('url'); p.add_argument('out', nargs='?'); p.add_argument('--most', type=int, default=36); p.add_argument('--designed', nargs='*')
         a = p.parse_args(rest)
         from . import channel
-        channel.fetch(a.url, a.out, a.most)
+        if a.designed is not None:
+            channel.mark(a.out or a.url, a.designed)
+        elif not a.out:
+            raise SystemExit('Like this: python run.py channel <link to a channel\'s page> <folder>')
+        else:
+            channel.fetch(a.url, a.out, a.most)
     elif cmd == 'trends':
         p.add_argument('subject', nargs='?'); p.add_argument('out', nargs='?'); p.add_argument('--no-gaming', action='store_true')
         a = p.parse_args(rest)
